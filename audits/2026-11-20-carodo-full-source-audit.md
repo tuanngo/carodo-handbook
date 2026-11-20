@@ -25,6 +25,7 @@ chips' tick, OdometerSheet on `rollingDigits`). Left: the XC-8 sites that only f
 Group 3 (decisions before code, with recommendations): [`plans/audit-2026-11-20-group-3.md`](../plans/audit-2026-11-20-group-3.md).
 Group 4 **fixed** 2026-11-20 ([`plans/audit-2026-11-20-group-4.md`](../plans/audit-2026-11-20-group-4.md)): DAT-6
 (carodo-ios `db1e208`, `35c788b`; device check PV-44), DAT-9 (`fc59082`), XC-1's remaining dates (`d5566b2`).
+Group 5 (UIB-3, UIB-4, UIB-5, UIA-3, UIB-8, UIB-10, XC-13, TRK-3; planned 2026-11-20): [`plans/audit-2026-11-20-group-5.md`](../plans/audit-2026-11-20-group-5.md).
 Everything else is open, waiting for the owner's pick.
 
 ## Summary
