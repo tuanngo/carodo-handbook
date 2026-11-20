@@ -23,6 +23,8 @@ xxxLarge), XC-8 for what moves (PlaceEditorView camera, the heading cone, the cl
 chips' tick, OdometerSheet on `rollingDigits`). Left: the XC-8 sites that only fade or change colour
 (RootView, JourneyDayView, MapStatusViews), which Reduce Motion allows.
 Group 3 (decisions before code, with recommendations): [`plans/audit-2026-11-20-group-3.md`](../plans/audit-2026-11-20-group-3.md).
+Group 4 **fixed** 2026-11-20 ([`plans/audit-2026-11-20-group-4.md`](../plans/audit-2026-11-20-group-4.md)): DAT-6
+(carodo-ios `db1e208`, `35c788b`; device check PV-44), DAT-9 (`fc59082`), XC-1's remaining dates (`d5566b2`).
 Everything else is open, waiting for the owner's pick.
 
 ## Summary

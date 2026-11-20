@@ -1,6 +1,6 @@
 # Audit 2026-11-20 — group 3: decisions before code
 
-Status: **waiting for the owner's decisions** (2026-11-20). Groups 1 and 2 of the
+Status: **done (2026-11-20)**: A, B, C1 (accepted, TD-81), C2 (carodo-app `31a149a`), C3 (`38f22f4`), C4 (P9 wording: carodo-ios `149fcde`, carodo-app `b95670e`, workspace `AGENTS.md`), C5, C6 and D (`design-one-card-screens.md`). Groups 1 and 2 of the
 [2026-11-20 full source audit](../audits/2026-11-20-carodo-full-source-audit.md) are fixed (carodo-ios
 `5aae671`, `8f4fef9`). This file is the handoff for a fresh session: what group 3 holds, the owner's
 decisions each item needs (each with a recommendation), and how to take each workstream. No code
@@ -24,6 +24,13 @@ Suggested order: **B** (iCloud sync, the heaviest data risk) → **A** → **C1 
 
 ### A1 · TRK-4 — "short drive" is judged by three different rules
 
+**Done 2026-11-20** (carodo-ios `ffd973a`; owner approved A1-a and A1-b). One test,
+`Configuration.isShort(DriveFigures, vehicleID:, vehicleClass:)`, for live, resume and recovery.
+An unreadable class takes the bicycle's floor. The missed start comes from the previous drive's
+end (`trips.end_latitude`, no schema change). Recovered short drives are still held and judged by
+`HeldFragment` as before. Device check still required: kill the app mid-drive and relaunch
+(resume), and kill it a few hundred metres into a bicycle ride (recovery).
+
 - Today: live uses the vehicle class's rules plus the missed start
   (`DriveSessionManager.isShortDrive`); recovery always uses the car's thresholds and no missed
   start (`TripReplay.swift`); `resume(_:)` restores neither `missedStartM` nor `fastFixes`.
@@ -40,6 +47,11 @@ Suggested order: **B** (iCloud sync, the heaviest data risk) → **A** → **C1 
 - Proof: unit tests for all three paths; **device check** (kill the app mid-drive, relaunch).
 
 ## B. iCloud sync
+
+**Done 2026-11-20** (owner approved B1, B2 (a), B3, B4; column named `skipped_payload_version`):
+carodo-ios `3642cd7` (B1 + B3 + DAT-5 + B4) and `4118449` (B2). B1 restores the engine state saved
+when the fetch round began and stops the engine until its next start (no immediate retry: a lasting
+failure would loop). Also TD-80 (`revision` on the four other synced tables, `a3966bd`). Left open: TD-79 (`.carodo` restore stores tracks unchecked), PV-43 (B4 on two iPhones).
 
 All four make the owner's devices silently diverge. B1, B3 and B4 need no schema change; B2 does.
 Tests use two in-memory databases and out-of-order batches; `docs/sync.md` changes in the same commit.
@@ -79,6 +91,10 @@ Suggested commits: B1 + B3 (+ DAT-5) + B4 together; B2 on its own if (a).
 
 ### C1 · API-1 (P9) — an edit to a visible drive moves the Feed at the moment it arrives
 
+**Accepted as a risk 2026-11-20 (owner): TD-81.** A new `visible_at` would take the drive off the
+Feed at the arrival moment (P9 again), and the app never republishes an edited published drive
+today. The fix when it does: hold the revision until the next quarter (schema).
+
 - Proposal: when a revision moves `ended_at` later or changes `local_date`, recompute
   `visible_at = visibleAt(new endedAt, now)`; otherwise keep the old one. Pure server logic, no
   contract change. Also check whether the app really sends a later `endedAt` for a published trip
@@ -107,6 +123,8 @@ Suggested commits: B1 + B3 (+ DAT-5) + B4 together; B2 on its own if (a).
 
 ### C5 · Contract wording (P6)
 
+**Done 2026-11-20** (carodo-ios `507fb29`, contract 0.29.1-draft; the workspace `AGENTS.md` edited in place).
+
 - API-6: list 400 `username_invalid` on `PUT /v1/me/profile`.
 - API-8: "a taken name may carry suggestions" (reserved names get none).
 - API-9: the iOS `docs/api/carodo-api.yaml` is the only copy; fix the root `AGENTS.md` recipe that
@@ -115,12 +133,22 @@ Suggested commits: B1 + B3 (+ DAT-5) + B4 together; B2 on its own if (a).
 
 ### C6 · Small items
 
+**Done 2026-11-20, carodo-app `dd89a8f`** (owner approved all three): API-10 `secureHeaders` with a
+nonce CSP on carodo-web; API-11 `toHex`; API-12 `countsByItem` (and `groupBy` without copying);
+API-5 accepted as TD-82. Browser check of the CSP still to do.
+
 - API-10: `secureHeaders()` and a CSP on carodo-web before share pages ship. *Recommended: yes.*
 - API-11, API-12: `toHex(bytes)` and `countsByItem(rows)`. *Recommended: yes.*
 - API-5: a tombstone planted on a guessed trip id. *Recommended: accept the risk* (UUIDv4, needs a
   leaked id) and record it in `technical-debt.md`.
 
 ## D. Design system (XC-3, XC-5, XC-9)
+
+**Decided 2026-11-20:** one card (`.carodoCard()`, elevated + 60 % hairline), screen by screen with
+before/after screenshots, spacing doc only. **Foundation done** (carodo-ios `a710127`):
+`DisclosureChevron`, the doc. Settings keeps the system list chevron (`.tertiary`). Open:
+the screens one by one; `VehicleDetailView` seems unreachable from the UI (no `.vehicle` route is
+pushed), to check before it is converted. Handoff for the screens: [design-one-card-screens.md](design-one-card-screens.md).
 
 - Today: about 30 cards drawn by hand in two fills and three hairline strengths; 24 disclosure
   chevrons in six styles; about 1,040 raw spacing numbers, many off the grid.
