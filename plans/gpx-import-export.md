@@ -1,7 +1,7 @@
 # GPX import and export
 
 Status: Approved (owner, 2026-11-22): decisions 1-6 as recommended; horizontal accuracy becomes
-nullable at rest (below, Accuracy): done (carodo-ios `d82df11`). Slice 1 (export) done: carodo-ios `d850196`. Slice 2 (reader) done: carodo-ios `ddb4ea6`. Next: slice 3 (import). Spec:
+nullable at rest (below, Accuracy): done (carodo-ios `d82df11`). Slice 1 (export) done: carodo-ios `d850196`. Slice 2 (reader) done: carodo-ios `ddb4ea6`. Slice 3 (import) done: carodo-ios `ddf7101`. Left: slice 4 (Open in Carodo, after TestFlight feedback). Spec:
 [`../drafts/gpx.md`](../drafts/gpx.md). Needed before the first TestFlight build.
 
 ```text
