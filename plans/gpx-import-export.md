@@ -177,6 +177,8 @@ offsets and no absolute times.
    Privacy). *Recommend: yes.*
 2. **Export default**: Hide start and end **on**, a switch to include them. P5 asks for it; off by
    default would be a shared route without its trim. *Recommend: on.*
+   *Changed 2026-11-22 (owner): off by default, the person's own data; the trip id is left out
+   when the ends are hidden (TD-83).*
 3. **Duplicate rule**: same `carodo:tripId`, or overlap ≥ 50 % of the shorter journey.
    *Recommend: as written; a partial overlap below that imports.*
 4. **Imported drives on the Feed**: never (anyone can write a GPX). *Recommend: never, for V1.*
