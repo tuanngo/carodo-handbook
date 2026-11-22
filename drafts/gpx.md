@@ -1,6 +1,6 @@
 # GPX: export a journey, import drives
 
-Status: Draft (2026-11-22). Plan: [`../plans/gpx-import-export.md`](../plans/gpx-import-export.md).
+Status: Moved to `carodo-ios/docs/specs/gpx.md` (built 2026-11-22), which wins; this draft is history. Plan: [`../plans/gpx-import-export.md`](../plans/gpx-import-export.md).
 Lands in `carodo-ios/docs/specs/gpx.md` with its first code. Builds on the decided GPX shape in
 `carodo-ios/docs/specs/account.md` (Decided, GPX) and the three ways data leaves the device in
 `carodo-ios/docs/specs/backup.md`.
