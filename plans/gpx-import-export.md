@@ -1,7 +1,7 @@
 # GPX import and export
 
 Status: Approved (owner, 2026-11-22): decisions 1-6 as recommended; horizontal accuracy becomes
-nullable at rest (below, Accuracy). Not started. Spec:
+nullable at rest (below, Accuracy): done (carodo-ios `d82df11`). Next: slice 1. Spec:
 [`../drafts/gpx.md`](../drafts/gpx.md). Needed before the first TestFlight build.
 
 ```text
