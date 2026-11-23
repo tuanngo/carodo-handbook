@@ -1,6 +1,13 @@
 # Tunnels and toll stations on a journey — bundled OSM layers, matched on the device
 
-Status: **design approved (owner, 2026-11-23); implementation plan next.** Approach 1 chosen,
+Status: **S1–S4 built and committed (2026-11-23); S5 (Replay and the video) next.** Commits:
+`carodo-geodata` `f8d3604` (tunnels), `372306c` (tolls); `carodo-ios` `8663bff` (decode + bundle),
+`519e387` (`NearRouteIndex`), `e8c9689` (`PassageAnalysis`), `c8534cb` (tunnel gaps), `332cfc5`
+(`trip_passages`, `road_match`), `9b40e8a` (15 m margin, owner), `d88e47e` (Journey Detail: map,
+timeline, cards; a tapped line zooms to its point, 5 km, owner). Implementation plan and ledger:
+[tunnels-and-tolls-implementation.md](tunnels-and-tolls-implementation.md) (Task 9 and the final
+whole-branch review left). Open: TD-91, TD-92, KL-12, PV-47. **Handoff (2026-11-23):** see the end
+of this file. Approach 1 chosen,
 `trip_gaps.status` value `tunnel` approved, the video plays along a tunnel (Q1), passages stored
 for a year's figures (owner, 2026-11-23); `trip_passages` and `road_match` approved (owner, 2026-11-23). No code yet. Narrows
 [geodata-osm.md](geodata-osm.md) for tunnels and tolls, as
@@ -255,3 +262,21 @@ barrier for a station on the stops' Charcoal disc, and the copy on the board.
   a healed gap stays straight.
 - **Q2 Schema:** the `trip_passages` table and the `road_match` enrichment kind (5.5, P6).
   **Approved (owner, 2026-11-23).**
+
+## Handoff (2026-11-23)
+
+- **Next: Task 9** of the implementation plan (Replay and the video): a `tunnel` gap plays along its
+  tube under `ReplayTimeline.Roads.recorded` too (a healed gap stays a straight glide), and a chip
+  names the tunnel or the station while the wheel passes (`ReplayViewModel.passing`, from
+  `TripPassageStore.passages(forJourney:)`); `docs/specs/replay.md`, `docs/specs/share.md`. The
+  approved board: `design/mockups/journeys/tunnels-and-tolls.png` section 4 (copy without "no GPS
+  inside", owner). Screenshots on one `Carodo <task>` simulator, deleted at handover (AGENTS.md).
+- **Then the final whole-branch review** (executing-plans): review package from `82fc487` to HEAD in
+  carodo-ios and `fef2b27`..HEAD in carodo-geodata, the plan's Review Focus, the ledger's rulings
+  (`carodo-ios/.superpowers/sdd/tunnels-and-tolls-implementation/progress.md`, git-ignored).
+- **Later, its own plan:** the year's figures on the Passport, reading
+  `TripPassageStore.passageCounts(kind:from:to:)`; fees by the published tariffs on the server.
+- **Decisions taken with the owner on the way:** QL51 and Xuân Lộc's slip roads are not passages
+  (15 m); no "no GPS inside"; a timeline line zooms to its point (5 km, a tunnel whole); one shared
+  simulator for tests, at most one per session for screenshots (carodo-ios `32a4fa3`).
+- Nothing is pushed.
