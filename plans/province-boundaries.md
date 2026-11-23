@@ -11,7 +11,12 @@ on a map shows Hoàng Sa and Trường Sa as Vietnam's. **S3 done 2026-11-23** (
 matches every cell against `ProvinceBoundaries` first, a cell within 100 m of two provinces closed,
 Apple only outside the boundaries; share card ends take Provinces Crossed's province first; replay
 of 33 real drives: all resolved offline, 6 shown, no lookup; 2,868 tests pass; TD-90, PV-46).
-Next: S4. Narrows
+**S4 data done 2026-11-23** (carodo-ios `78dd5ba`: `PassportAnalysis.namingEndProvinces`
+names each drive's end on the boundaries, `Province.match` shared with Provinces Crossed; "New
+province" shows again, on the owner's data TP. Hồ Chí Minh, 1 Nov, after Đồng Nai, Lâm Đồng and
+Khánh Hòa on 30 Oct; 2,874 tests pass; `task warnings` not run, the disk was full: an incremental
+build of the files touched showed no warning). **Next (owner, 2026-11-23): polish the Passport's
+province presentation** (a lifetime list of provinces, the stamp row's order), then S5. Narrows
 [geodata-osm.md](geodata-osm.md) for provinces: the boundaries ship **inside the app**, so no server
 and no download are needed (owner question, 2026-11-23). Tunnels and tolls stay in that plan.
 
