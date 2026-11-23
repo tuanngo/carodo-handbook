@@ -4,6 +4,9 @@ Status: **proposal, awaiting the owner's decisions (2026-11-15).** No code. Need
 `carodo-app/docs/decisions/` (and a carodo-ios one for the app side) once the decisions below are
 made.
 
+**Provinces (2026-11-23):** proposed separately, bundled in the app with no server or download:
+[province-boundaries.md](province-boundaries.md). Tunnels and tolls stay here.
+
 **Owner decisions already made (2026-11-15):** the app never calls an outside service directly;
 OSM and any other provider are reached through the Carodo backend. The first OSM data: **city
 boundaries, tunnels and toll stations.**
