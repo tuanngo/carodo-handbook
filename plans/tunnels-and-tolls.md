@@ -220,6 +220,10 @@ tunnels and stations rarely change, only the passages add up.
 - Settings → Acknowledgements already credits OpenStreetMap; its line names tunnels and toll
   stations too.
 
+**Mockup approved (owner, 2026-11-23):** `design/mockups/journeys/tunnels-and-tolls.png`: the
+tunnel's stretch drawn dashed as every estimated stretch (A), an arch glyph for a tunnel and a
+barrier for a station on the stops' Charcoal disc, and the copy on the board.
+
 ## 6. Slices
 
 - **S1 data** (`carodo-geodata`): the two layers, checks, README; report counts, sizes, the

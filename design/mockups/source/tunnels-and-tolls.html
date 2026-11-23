@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tunnels and toll stations on a journey</title>
+<style>
+  :root { --charcoal:#242321; --copper:#BD8053; --ivory:#F3EEE5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1a1917; color:var(--ivory); font-family:-apple-system,"SF Pro Text",system-ui,sans-serif; padding:44px 40px 60px; width:2310px; }
+  h1 { font-size:30px; margin:0 0 6px; font-weight:700; }
+  h2 { font-size:22px; margin:52px 0 6px; font-weight:650; }
+  p.lead { margin:0 0 18px; color:#b9b3a8; font-size:15px; max-width:1800px; line-height:1.45; }
+  .row { display:flex; gap:34px; align-items:flex-start; }
+  figure { margin:0; flex:none; }
+  figcaption { font-size:13.5px; color:#b9b3a8; margin-top:10px; line-height:1.45; width:393px; }
+  figcaption b { color:var(--ivory); font-weight:650; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; padding:2px 7px; border-radius:6px; margin-right:6px; }
+  .tag.rec { background:var(--copper); color:var(--charcoal); }
+  .tag.alt { background:#3a3835; color:#cfc9be; }
+  .notes { font-size:14.5px; color:#cfc9be; line-height:1.55; max-width:1800px; margin:22px 0 0; padding-left:20px; }
+  .notes b { color:var(--ivory); }
+  code { font-size:13px; color:#e3c7ad; }
+
+  .phone { position:relative; width:393px; height:852px; overflow:hidden; border-radius:44px; border:1px solid #3a3835; }
+  .phone.light { --bg:243,238,229; --card:251,248,242; --stroke:222,214,201; --text:36,35,33; --text2:119,115,109; --accent:150,94,54; --map:236,233,222; --road:255,255,255; --road2:214,208,195; --water:178,207,222; --green:214,226,196; --hill:222,216,198; }
+  .phone.dark  { --bg:30,29,27; --card:40,38,35; --stroke:78,74,68; --text:243,238,229; --text2:164,158,149; --accent:208,146,100; --map:38,52,55; --road:70,84,88; --road2:56,68,71; --water:24,38,52; --green:40,60,52; --hill:48,62,60; }
+  .phone { background:rgb(var(--map)); color:rgb(var(--text)); }
+  svg.map { position:absolute; left:0; top:0; width:393px; height:852px; }
+  .status { position:absolute; top:0; left:0; right:0; height:54px; padding:18px 34px 0; font-weight:650; font-size:16px; display:flex; justify-content:space-between; z-index:5; }
+  .status i { font-style:normal; font-size:12px; letter-spacing:1px; padding-top:2px; }
+
+  /* Markers: the design system's discs (StopMapMarker: Charcoal, an Ivory rim) */
+  .pin { position:absolute; transform:translate(-50%,-50%); z-index:3; }
+  .mk { width:26px; height:26px; border-radius:50%; background:var(--charcoal); border:2.4px solid var(--ivory); display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .mk svg { width:14px; height:14px; stroke:var(--ivory); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .mk.sel { width:32px; height:32px; }
+  .mk.sel svg { width:17px; height:17px; }
+  .end { width:18px; height:18px; border-radius:50%; background:var(--copper); border:3px solid var(--ivory); box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .end.start { background:var(--ivory); border-color:var(--charcoal); }
+
+  /* MapKit's callout, laid out as every place callout */
+  .callout { position:absolute; z-index:6; width:270px; background:rgba(var(--card),.98); border-radius:16px; box-shadow:0 6px 24px rgba(0,0,0,.22); padding:12px 14px 13px; }
+  .callout::after { content:""; position:absolute; left:50%; bottom:-8px; transform:translateX(-50%) rotate(45deg); width:16px; height:16px; background:rgba(var(--card),.98); border-radius:3px; }
+  .callout b { display:block; font-size:16px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .callout .k { display:flex; gap:7px; align-items:center; margin-top:4px; font-size:13.5px; color:rgb(var(--accent)); font-weight:600; }
+  .callout .k svg { width:15px; height:15px; stroke:rgb(var(--accent)); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .callout .m { margin-top:4px; font-size:13.5px; color:rgb(var(--text2)); line-height:1.35; font-variant-numeric:tabular-nums; }
+
+  /* The sheet */
+  .sheet { position:absolute; z-index:5; background:rgba(var(--card),.97); box-shadow:0 -6px 30px rgba(0,0,0,.16); padding:8px 22px 40px; overflow:hidden; }
+  .sheet.large { left:0; right:0; bottom:0; top:150px; border-radius:30px 30px 0 0; }
+  .grab { width:36px; height:5px; border-radius:3px; background:rgba(var(--text2),.35); margin:0 auto 14px; }
+  .fade { position:absolute; left:0; right:0; bottom:0; height:60px; background:linear-gradient(rgba(var(--card),0),rgba(var(--card),1)); }
+  .h3 { font-size:22px; font-weight:700; letter-spacing:-.3px; }
+  .sub { font-size:14.5px; color:rgb(var(--text2)); margin-top:3px; }
+
+  /* The route timeline: a dot and a hairline rail */
+  .tl { margin-top:18px; }
+  .tl .c { position:relative; padding:0 0 17px 28px; }
+  .tl .c::before { content:""; position:absolute; left:3px; top:5px; width:9px; height:9px; border-radius:5px; background:rgba(var(--text2),.6); }
+  .tl .c::after { content:""; position:absolute; left:7px; top:20px; bottom:2px; width:1px; background:rgba(var(--text2),.28); }
+  .tl .c:last-child::after { display:none; }
+  .tl .c.ep::before { background:var(--copper); }
+  .tl .c.ic::before { display:none; }
+  .tl .c .g { position:absolute; left:-3px; top:-1px; width:21px; height:21px; border-radius:50%; background:var(--charcoal); border:1.6px solid var(--ivory); display:flex; align-items:center; justify-content:center; }
+  .phone.dark .tl .c .g { border-color:rgba(243,238,229,.8); }
+  .tl .c .g svg { width:11px; height:11px; stroke:var(--ivory); fill:none; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+  .tl .tm { font-size:14px; font-weight:600; color:rgb(var(--accent)); font-variant-numeric:tabular-nums; }
+  .tl .t { font-size:16.5px; font-weight:650; margin-top:3px; }
+  .tl .m { font-size:14px; color:rgb(var(--text2)); margin-top:3px; font-variant-numeric:tabular-nums; line-height:1.35; }
+  .tl .tunnelband { position:absolute; left:6px; top:21px; bottom:-2px; width:3px; border-radius:2px; background:repeating-linear-gradient(rgba(var(--text2),.7) 0 4px, transparent 4px 8px); }
+
+  /* Replay */
+  .replay { background:#111; }
+  .chip { position:absolute; z-index:6; left:50%; transform:translateX(-50%); display:flex; gap:8px; align-items:center; padding:9px 14px 9px 10px; border-radius:22px; background:rgba(36,35,33,.88); color:var(--ivory); font-size:14.5px; font-weight:600; white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,.3); }
+  .chip .mk { width:22px; height:22px; border-width:1.8px; }
+  .chip .mk svg { width:12px; height:12px; }
+  .chip span { color:#cfc9be; font-weight:500; }
+  .hud { position:absolute; left:16px; right:16px; bottom:30px; z-index:6; border-radius:24px; background:rgba(36,35,33,.86); color:var(--ivory); padding:14px 18px; }
+  .hud .fig { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
+  .hud .fig b { font-size:22px; font-weight:650; } .hud .fig small { display:block; font-size:12px; color:#b9b3a8; font-weight:600; }
+  .bar { margin-top:12px; height:4px; border-radius:2px; background:#4a4743; position:relative; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; width:42%; background:var(--copper); border-radius:2px; }
+  .bar u { position:absolute; top:-3px; height:10px; width:2px; background:#cfc9be; }
+  .bar s { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(90deg,#9d978d 0 3px,transparent 3px 6px); }
+  .wheel { width:30px; height:30px; border-radius:50%; background:var(--copper); border:3px solid var(--ivory); box-shadow:0 0 0 6px rgba(189,128,83,.25),0 2px 8px rgba(0,0,0,.4); }
+  .wheel.ghost { opacity:.75; box-shadow:0 0 0 6px rgba(189,128,83,.15); }
+  .video { width:393px; height:698px; border-radius:22px; }
+  .wm { position:absolute; right:16px; bottom:14px; font-size:12px; letter-spacing:2px; font-weight:700; color:rgba(243,238,229,.8); z-index:6; }
+</style>
+</head>
+<body>
+<h1>Tunnels and toll stations on a journey</h1>
+<p class="lead">For the owner's review (2026-11-23, plan <code>plans/tunnels-and-tolls.md</code>, Tasks 8 and 9). A synthetic drive, Đà Nẵng to Huế through Hầm Hải Vân (6.3 km, no GPS inside) and Trạm thu phí Phú Bài (stopped 35 s); never a real trace. What the person sees: the tunnel and the station on Journey Detail's map, a line each on the route timeline, the tunnel named in Replay and the video. Markers are the design system's discs (Charcoal, an Ivory rim), as the stops' are; the glyphs are proposals.</p>
+
+<h2>1 · The map: how a tunnel's stretch is drawn</h2>
+<p class="lead">The route keeps its speed colours outside the tunnel. Inside, the stretch was not recorded: it follows the tunnel's tube from the bundled map data. Two ways to draw it; a small tunnel marker sits at its middle, a toll marker at the station.</p>
+<div class="row" id="maps"></div>
+
+<h2>2 · Tapped: the callout</h2>
+<p class="lead">A tap grows the marker and opens MapKit's callout, laid out as every place callout: the name, what it is in Copper, then what happened and when. The tunnel's line says how its stretch is known ("no GPS inside" / "không có GPS trong hầm").</p>
+<div class="row" id="callouts"></div>
+
+<h2>3 · The route timeline</h2>
+<p class="lead">A line per tunnel and per station, in time order with the stops. A stop at a station (the booth) is the station's line, never a stop and a station. How the car went through: <b>stopped 35 s</b>, <b>slowed to 17 km/h</b>, or <b>drove through</b>; nothing when the fixes there cannot tell. Times are the person's own, to the minute (never on a share card or the Feed).</p>
+<div class="row" id="timelines"></div>
+
+<h2>4 · Replay and the video</h2>
+<p class="lead">Inside the tunnel the wheel moves along the tube, drawn lighter as estimated, and a chip names it; the scrubber marks the tunnel's stretch dashed and a station with a tick. The exported video plays the tunnel along its tube too, with its name (owner, 2026-11-23); a gap Apple routed stays a straight glide there.</p>
+<div class="row" id="replays"></div>
+
+<ul class="notes">
+  <li><b>Decided (owner, 2026-11-23):</b> the tunnel's stretch <b>A</b> (dashed, as every estimated stretch); the two glyphs (an arch for a tunnel, a barrier for a station) and the copy below.</li>
+  <li><b>Kept out:</b> fees (later, on the server, by the published tariffs); a passage the fixes cannot confirm (a slip road beside the expressway the car stayed on is not a passage, owner 2026-11-23); any time or place on a share card, the Feed or the backend.</li>
+  <li><b>Copy (English / Vietnamese):</b> "Phú Bài toll station" / "Trạm thu phí Phú Bài"; "Stopped 35 s" / "Dừng 35 giây"; "Slowed to 17 km/h" / "Giảm tốc còn 17 km/h"; "Drove through" / "Chạy thẳng qua"; "Through Hải Vân Tunnel" / "Qua hầm Hải Vân"; "6.3 km · 6 min · no GPS inside" / "6,3 km · 6 phút · không có GPS trong hầm".</li>
+</ul>
+
+<script>
+const tunnelGlyph = `<svg viewBox="0 0 16 16"><path d="M2.5 14V8a5.5 5.5 0 0 1 11 0v6"/><path d="M6 14V9.5a2 2 0 0 1 4 0V14"/></svg>`;
+const tollGlyph = `<svg viewBox="0 0 16 16"><path d="M3 14V3"/><path d="M3 5.5h10.5"/><path d="M6.5 5.5v2.2M10 5.5v2.2"/><path d="M1.5 14h4"/></svg>`;
+const pauseGlyph = `<svg viewBox="0 0 16 16"><path d="M6 4v8M10 4v8"/></svg>`;
+const mk = (glyph, x, y, sel) => `<div class="pin" style="left:${x}px;top:${y}px"><div class="mk${sel ? ' sel' : ''}">${glyph}</div></div>`;
+const end = (x, y, start) => `<div class="pin" style="left:${x}px;top:${y}px"><div class="end${start ? ' start' : ''}"></div></div>`;
+const status = (t) => `<div class="status"><span>${t}</span><i>●●● ▮</i></div>`;
+const fig = (inner, cap) => `<figure>${inner}<figcaption>${cap}</figcaption></figure>`;
+
+// The synthetic road: south-east to north-west, the pass (hills) in the middle.
+const before = "M330 760 C 300 700, 310 640, 270 590 S 230 520, 236 470";
+const tunnel = "M236 470 C 240 420, 200 380, 186 330";
+const after = "M186 330 C 170 280, 120 250, 110 190 S 80 110, 60 60";
+const oldPass = "M236 470 C 300 430, 320 380, 280 350 S 220 300, 186 330";
+function map(variant, opts = {}) {
+  const tunnelStroke = variant === 'A'
+    ? `<path d="${tunnel}" stroke="#BD8053" stroke-width="4.5" fill="none" stroke-dasharray="2 7" stroke-linecap="round" opacity=".95"/>`
+    : `<path d="${tunnel}" stroke="#242321" stroke-width="9" fill="none" stroke-linecap="round" opacity=".85"/>
+       <path d="${tunnel}" stroke="#BD8053" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".55"/>
+       <path d="M228 476 a10 10 0 0 1 17 -4" stroke="#F3EEE5" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+       <path d="M180 337 a10 10 0 0 1 14 -11" stroke="#F3EEE5" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  return `<svg class="map" viewBox="0 0 393 852">
+    <path d="M-20 520 C 60 470, 120 520, 170 470 S 260 330, 330 300 S 400 260, 420 280 L 420 -10 L -20 -10z" fill="rgb(var(--hill))" opacity=".7"/>
+    <path d="M300 120 C 360 100, 400 140, 420 130 L 420 -10 L 280 -10z M-20 700 C 40 680, 90 760, 60 870 L -20 870z" fill="rgb(var(--water))"/>
+    <path d="M40 560 h110 v80 h-110z M250 180 h120 v90 h-120z" fill="rgb(var(--green))" opacity=".8"/>
+    <g stroke="rgb(var(--road2))" stroke-width="2" fill="none"><path d="M0 640 L393 600 M0 260 L393 300 M120 0 L150 852 M360 0 L330 852"/></g>
+    <path d="${oldPass}" stroke="rgb(var(--road))" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g stroke="rgb(var(--road))" stroke-width="8" fill="none" stroke-linecap="round"><path d="${before}"/><path d="${after}"/></g>
+    <path d="${before}" stroke="#BD8053" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="${after}" stroke="#BD8053" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    ${tunnelStroke}
+  </svg>${end(330, 760, true)}${end(60, 60)}${mk(tunnelGlyph, 212, 404, opts.selTunnel)}${mk(tollGlyph, 117, 212, opts.selToll)}${mk(pauseGlyph, 278, 600)}`;
+}
+const phone = (theme, inner, cls = '') => `<div class="phone ${theme} ${cls}">${inner}</div>`;
+
+document.getElementById('maps').innerHTML = [
+  fig(phone('light', status('9:41') + map('A')), '<span class="tag rec">A · recommended</span><b>Dashed, as estimated.</b> The tunnel reads like every stretch Carodo did not record (a healed gap, a lead-in): one rule for "not seen by GPS". The marker names it.'),
+  fig(phone('light', status('9:41') + map('B')), '<span class="tag alt">B</span><b>Carried through, cased darker,</b> with a mark at each portal: reads as "underground", but a second style for an estimated stretch.'),
+  fig(phone('dark', status('9:41') + map('A')), '<b>A in Dark.</b> The markers keep their Charcoal disc and Ivory rim on the dark map.'),
+  fig(phone('dark', status('9:41') + map('B')), '<b>B in Dark.</b>'),
+].join('');
+
+const callout = (x, y, name, kind, glyph, meta) => `<div class="callout" style="left:${x}px;top:${y}px"><b>${name}</b><div class="k">${glyph}${kind}</div><div class="m">${meta}</div></div>`;
+document.getElementById('callouts').innerHTML = [
+  fig(phone('light', status('9:41') + map('A', { selToll: true }) + callout(12, 92, 'Phú Bài toll station', 'Toll station', tollGlyph, 'Stopped 35 s · 10:42')), '<b>A station, English, Light.</b> What happened and when, as a stop reads ("Stopped 12 min · 08:12").'),
+  fig(phone('dark', status('9:41') + map('A', { selTunnel: true }) + callout(78, 284, 'Hầm Hải Vân', 'Hầm', tunnelGlyph, '6,3 km · 6 phút · không có GPS trong hầm<br>10:21 – 10:27')), '<b>The tunnel, Vietnamese, Dark.</b> Its length, how long it took, and how its stretch is known.'),
+  fig(phone('light', status('9:41') + map('A', { selToll: true }) + callout(12, 92, 'Trạm thu phí Phú Bài', 'Trạm thu phí', tollGlyph, 'Chạy thẳng qua · 10:42')), '<b>Driven through at speed</b> (an open or ETC lane): "Drove through" / "Chạy thẳng qua".'),
+].join('');
+
+const line = (cls, time, title, meta, glyph, band) => `<div class="c ${cls}">${glyph ? `<div class="g">${glyph}</div>` : ''}${band ? '<div class="tunnelband"></div>' : ''}<div class="tm">${time}</div><div class="t">${title}</div>${meta ? `<div class="m">${meta}</div>` : ''}</div>`;
+const sheet = (head, sub, lines) => `<div class="sheet large"><div class="grab"></div><div class="h3">${head}</div><div class="sub">${sub}</div><div class="tl">${lines.join('')}</div><div class="fade"></div></div>`;
+const en = [
+  line('ep', '09:58', 'Start', 'Sơn Trà, Đà Nẵng'),
+  line('', '10:12', 'Stopped 6 min', 'Liên Chiểu'),
+  line('ic', '10:21', 'Through Hải Vân Tunnel', '6.3 km · 6 min · no GPS inside', tunnelGlyph, true),
+  line('ic', '10:42', 'Phú Bài toll station', 'Stopped 35 s', tollGlyph),
+  line('ic', '10:55', 'An Dương toll station', 'Drove through', tollGlyph),
+  line('ep', '11:19', 'End', 'Phú Hội, Huế'),
+];
+const vi = [
+  line('ep', '09:58', 'Bắt đầu', 'Sơn Trà, Đà Nẵng'),
+  line('', '10:12', 'Dừng 6 phút', 'Liên Chiểu'),
+  line('ic', '10:21', 'Qua hầm Hải Vân', '6,3 km · 6 phút · không có GPS trong hầm', tunnelGlyph, true),
+  line('ic', '10:42', 'Trạm thu phí Phú Bài', 'Dừng 35 giây', tollGlyph),
+  line('ic', '10:55', 'Trạm thu phí An Dương', 'Giảm tốc còn 17 km/h', tollGlyph),
+  line('ep', '11:19', 'Kết thúc', 'Phú Hội, Huế'),
+];
+document.getElementById('timelines').innerHTML = [
+  fig(phone('light', status('9:41') + map('A') + sheet('Đà Nẵng to Huế', '96.4 km · 1 h 21 min', en)), '<b>English, Light.</b> The tunnel\'s rail is dashed for its stretch, as its route is on the map.'),
+  fig(phone('dark', status('9:41') + map('A') + sheet('Đà Nẵng đến Huế', '96,4 km · 1 giờ 21 phút', vi)), '<b>Vietnamese, Dark.</b> One line each, the glyph on the rail where the dot would be.'),
+  fig(phone('light', status('9:41') + map('A') + `<div class="sheet large" style="font-size:125%"><div class="grab"></div><div class="h3" style="font-size:27px">Đà Nẵng to Huế</div><div class="sub" style="font-size:18px">96.4 km · 1 h 21 min</div><div class="tl" style="zoom:1.22">${en.slice(1, 5).join('')}</div><div class="fade"></div></div>`), '<b>xxxLarge.</b> A line wraps, never cut; nothing on the line is tappable but the line itself (it opens the callout).'),
+].join('');
+
+function replayMap(variant) {
+  return `<svg class="map" viewBox="0 ${variant === 'video' ? 77 : 0} 393 ${variant === 'video' ? 698 : 852}">
+    <rect x="0" y="0" width="420" height="900" fill="#26353a"/>
+    <path d="M-20 520 C 60 470, 120 520, 170 470 S 260 330, 330 300 S 400 260, 420 280 L 420 -10 L -20 -10z" fill="#2f4043"/>
+    <path d="${oldPass}" stroke="#3c4c50" stroke-width="5" fill="none"/>
+    <path d="${before}" stroke="#BD8053" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="${tunnel}" stroke="#BD8053" stroke-width="5" fill="none" stroke-dasharray="2 8" stroke-linecap="round" opacity=".9"/>
+    <path d="${after}" stroke="#6d5a4b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${variant === 'station' ? `<path d="M186 330 C 170 280, 120 250, 117 212" stroke="#BD8053" stroke-width="5" fill="none" stroke-linecap="round"/>` : ''}
+  </svg>`;
+}
+const hud = (l1, v1, l2, v2, l3, v3) => `<div class="hud"><div class="fig"><div><small>${l1}</small><b>${v1}</b></div><div><small>${l2}</small><b>${v2}</b></div><div><small>${l3}</small><b>${v3}</b></div></div><div class="bar"><i></i><s style="left:34%;width:8%"></s><u style="left:62%"></u></div></div>`;
+document.getElementById('replays').innerHTML = [
+  fig(phone('dark', status('10:24') + replayMap() + `<div class="pin" style="left:214px;top:410px"><div class="wheel ghost"></div></div><div class="chip" style="top:70px"><div class="mk">${tunnelGlyph}</div>In Hải Vân Tunnel <span>· no GPS</span></div>` + hud('Distance', '41.7 km', 'Speed', '—', 'Time', '10:24'), 'replay'), '<b>Replay, in the tunnel.</b> The wheel moves along the tube, lighter (estimated); speed unknown ("—", never 0). The scrubber: the tunnel dashed, the station a tick.'),
+  fig(phone('dark', status('10:42') + replayMap('station') + `<div class="pin" style="left:117px;top:212px"><div class="wheel"></div></div><div class="chip" style="top:70px"><div class="mk">${tollGlyph}</div>Phú Bài toll station <span>· stopped 35 s</span></div>` + hud('Distance', '63.0 km', 'Speed', '0 km/h', 'Time', '10:42'), 'replay'), '<b>Replay, at the station.</b> The chip shows while the wheel is within 150 m of it.'),
+  fig(`<div class="phone dark video" style="position:relative">${replayMap('video')}<div class="pin" style="left:214px;top:333px"><div class="wheel ghost"></div></div><div class="chip" style="top:28px"><div class="mk">${tunnelGlyph}</div>Hầm Hải Vân</div><div class="wm">CARODO</div></div>`, '<b>The video (9:16), in the tunnel.</b> It plays along the tube with the tunnel\'s name and no time of day; a gap Apple routed stays a straight glide here.'),
+].join('');
+</script>
+</body>
+</html>
