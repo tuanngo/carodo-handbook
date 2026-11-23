@@ -1,8 +1,10 @@
 # Milestone medals (Passport): from the v3 baseline to SwiftUI
 
-Status: approved by the owner (2026-11-23): S1–S3; S4's direction, not yet its metric. S1 built,
-waiting for the owner's review (simulator evidence done, device check pending). Visual baseline:
-`design/medals/medals.html` (v3), fixed by the owner the same day: no further redesign.
+Status: approved by the owner (2026-11-23): S1–S3; S4's direction, not yet its metric. S1 done
+(carodo-ios `ebd1914`, the Hybrid Solid Illustrated Medal below; checked on the owner's iPhone).
+History: `design/medals/medals.html` (v3) was the first baseline; the owner then chose Concept A
+(`design/medals/Carodo Milestones Badge System-1.png`) with v3's metal ring, settled through
+simulator renders.
 
 ## Outcome
 
@@ -65,6 +67,10 @@ Milestones page follow the baseline, and Provinces becomes a medal.
 - The Milestones page (All): the latest medal as the hero with a faint glow, the tally with one dot
   per medal in its kind's colour, one section per kind (one per car for Faithful Car), a grid of
   medals with the day reached or what is left.
+- Records (First drive, Longest drive, …): the emblem's form comes back as their mark (owner,
+  2026-11-23): a copper rim, a recessed ivory face, the record's symbol. One metal, no tier, no
+  progress, no scene, so a record has the medals' depth yet never reads as one (it can move to a
+  newer drive). Replaces the flat `RecordMark`; the shape is `AchievementEmblem` before `ebd1914`.
 - The sheet: the medal large, drag to tilt (`rotation3DEffect`, spring back), one turn and a light
   across the metal when an earned medal opens, a success haptic; Reduce Motion rests.
 
@@ -91,9 +97,17 @@ No change to how distance is earned or counted; no SceneKit; no Feed publishing 
    definition, its source, what confirms a province was driven, GPS noise, recompute, and
    boundary changes.
 
+4. S1's visual (owner, 2026-11-23, the Hybrid Solid Illustrated Medal): Concept A's solid artwork
+   with v3's cast metal ring; the figure on an ivory label inside the bottom of the face, no ribbon
+   or tails, no tier stars; the mark's wheel alone as the sun, about 15 % of the face; Faithful Car
+   in the vehicle's own paint (`#CB5255` only for its progress and chip); Road Miles keeps the
+   Earth at 40,075 km; Next's progress is a fine track inside the ring, which is never cut.
+5. PathTracker (PolyForm Noncommercial) was studied for technique only: no code, path or asset
+   is taken from it.
+
 ## Open
 
-- A Faithful Car medal for a motorbike or bicycle still draws a car (the baseline has only a car):
+- A Faithful Car medal for a motorbike or bicycle still draws a car (the medal has only a car):
   a two-wheeler picture is new artwork, the owner's call.
 - The All page's progress bars stay Copper for every kind while the medal's arc takes the kind's
   colour; S3 settles the bars with the page.
