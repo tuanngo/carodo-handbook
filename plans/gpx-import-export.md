@@ -57,7 +57,6 @@ Constraints: P1 (offline, no account), P3 (UTC, SI), P5 (privacy trim by default
 | | Export | Import | Take |
 |---|---|---|---|
 | Driveline | hand-written XML, `trkseg` split on a time gap, stats in its own namespace, speed in `TrackPointExtension` **v1** (where `speed` is not defined) | none | segment split; file naming and sanitising; typed export errors |
-| PathTracker | `Transferable` `FileRepresentation` built when the target is picked; hides private zones before export | `XMLParser` delegate; `trk`/`rte`/`wpt`; duplicate = 80 % of the span already recorded | `Transferable`; the parser's shape; the duplicate rule (tightened) |
 | OutRun | through GPXKit (a package) | GPXKit → workout, `type` mapped | nothing: a package is a P6 cost for ~300 lines we can own |
 
 Carodo does better than each on: bounds on a foreign file, no external entities, v2 extension,
@@ -124,8 +123,8 @@ Its own commit before slice 3 (a schema and codec change, iOS invariant 6, pre-r
 
 ## Organisation
 
-Three layers, each answering one question (OutRun's split of format model and domain mapping;
-PathTracker's lazy `Transferable`; Driveline's file naming). Not taken: Driveline's
+Three layers, each answering one question (OutRun's split of format model and domain mapping; a lazy
+`Transferable`; Driveline's file naming). Not taken: Driveline's
 `ExportingDrive` protocol (one format, so no protocol: Conventions, "Protocols only at real
 boundaries") and its stats block in the file (figures are derived again on import).
 

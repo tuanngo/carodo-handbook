@@ -9,7 +9,7 @@ structure, the kind colours, the metal tiers and the layout are fixed; the Swift
 ## The medal
 
 - **Shape:** a round ring in the tier's metal around a painted scene, the number on a banner across
-  the lower face (after PathTracker's banner). No ribbon.
+  the lower face. No ribbon.
 - **The tier is the metal:** Bronze (deep, satin) · Copper (bright, polished) · Pewter · Graphite
   (copper inlay) · Brass · Pearl. Tiers 5 and 6 exist only on Road Miles. The scene's light follows
   the tier: dawn, midday, golden hour, dusk, night, then the Earth.
@@ -24,5 +24,5 @@ structure, the kind colours, the metal tiers and the layout are fixed; the Swift
 - **Motion:** once, never forever: the medal turns once when opened and a light crosses the metal;
   a drag tilts it; Reduce Motion rests. SwiftUI only, no SceneKit.
 
-`#v1` and `#v2` in the page's address show the two directions left behind: v1 was PathTracker's
-anatomy (rosette, scroll, ribbons, stars), v2 a tyre.
+`#v1` and `#v2` in the page's address show the two directions left behind: v1 was a classic
+rosette (scroll, ribbons, stars), v2 a tyre.

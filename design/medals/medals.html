@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carodo Medals</title>
-<!-- Mockup for the Passport's Milestones rework (2026-11-23): a medal set in Carodo's own metals,
-     after PathTracker's illustrated medals. Every medal is drawn by medal() below from the brand
+<!-- Mockup for the Passport's Milestones rework (2026-11-23): an illustrated medal set in Carodo's
+     own metals. Every medal is drawn by medal() below from the brand
      tokens and the mark; nothing is an image asset. An idea, not a spec. -->
 <style>
   :root {
@@ -129,12 +129,11 @@
 <body>
 <div class="sheet">
   <h1>Carodo Medals</h1>
-  <p class="lede">A medal set for the Passport's Milestones, after PathTracker's illustrated medals but in Carodo's
-    own metals. <b>The kind is the colour</b> (the picture, the progress and the section's chip), <b>the tier is the ring's metal</b> and the time of day in the scene; the mark's wheel is the sun on every medal.
+  <p class="lede">An illustrated medal set for the Passport's Milestones, in Carodo's own metals. <b>The kind is the colour</b> (the picture, the progress and the section's chip), <b>the tier is the ring's metal</b> and the time of day in the scene; the mark's wheel is the sun on every medal.
     Each medal is personal and private (Feed V1 publishes no badge). Records stay flat cards and never look like medals.</p>
 
   <h2>0 · v1, v2, v3</h2>
-  <p class="note"><b>v1</b> is PathTracker's anatomy in Carodo's metals: recognisably theirs. <b>v2</b> (dropped: heavy, the kind's colour lost) made the medal a tyre. <b>v3</b>, drawn below, makes the medal <b>the mark</b>:
+  <p class="note"><b>v1</b> (dropped) was a classic rosette with a scroll, ribbons and stars. <b>v2</b> (dropped: heavy, the kind's colour lost) made the medal a tyre. <b>v3</b>, drawn below, makes the medal <b>the mark</b>:
     its ring is the bezel in the tier's metal and its wheel is the sun (the moon at night). The number is on a banner across the face, no ribbon; each kind has one sign: Road Miles a plain road to the horizon, Faithful Car the car, Provinces the mountains; progress fills the ring.
     Opening a medal replays the mark's own entrance, quietly: the wheel in the sky turns once and settles, the copper light crosses the ring.
     <span style="display:none">
@@ -145,7 +144,7 @@
 
   <h2>1 · The metal ladder: one metal per tier, the same in every kind</h2>
   <p class="note">The ring is the tier's metal; the scene's light moves with it. Tiers 5 and 6 exist only on
-    Road Miles. The scene's light moves through the day as tiers rise, like PathTracker: dawn, midday, golden hour, dusk, night, then the Earth.</p>
+    Road Miles. The scene's light moves through the day as tiers rise: dawn, midday, golden hour, dusk, night, then the Earth.</p>
   <div class="ladder" id="ladder"></div>
 
   <h2>2 · The three kinds, every state</h2>
@@ -290,7 +289,7 @@ function short(n) {
   return String(n);
 }
 
-/** v1: PathTracker's anatomy (rosette, scroll, ribbons, stars). */
+/** v1: a classic rosette, scroll, ribbons and stars (dropped). */
 function medalV1(kindKey, tier, state = "earned", share = 0, opts = {}) {
   const k = KINDS[kindKey], m = METALS[tier], id = ++uid;
   const grey = state !== "earned";
@@ -564,7 +563,7 @@ const CHIP = {
 
 // ——— Section 0: comparison ———
 document.getElementById("compare").innerHTML = [
-  ["road",2,"earned",0,"v1","v1 · PathTracker's anatomy"],["road",2,"earned",0,"v2","v2 · the tyre (dropped)"],
+  ["road",2,"earned",0,"v1","v1 · the rosette (dropped)"],["road",2,"earned",0,"v2","v2 · the tyre (dropped)"],
   ["road",2,"earned",0,"v3","v3 · the number on a banner"],["road",3,"next",.28,"v3","v3 · next, the ring fills"],
   ["car",0,"earned",0,"v3","v3 · Faithful Car"],["prov",0,"earned",0,"v3","v3 · Provinces"],
 ].map(([k,i,st,sh,style,label]) => `<div class="rung">${medal(k,i,st,sh,{style})}<h3>${label}</h3></div>`).join("");

@@ -40,10 +40,8 @@ Carodo names provinces only from Apple's reverse geocoding, and Apple's answers 
 Province boundaries we own answer all three: matched on the device, offline, nothing sent, and a
 province code may be kept for good because it is our data, not Apple's.
 
-PathTracker (studied 2026-11-23) keeps Apple's answers for good in its database (what TD-2 rules
-out) and names provinces by matching Apple's text against a hard-coded list; it bundles only
-country polygons, to draw its map. The lessons taken: a catalogue with a stable id per province,
-and bundled polygons; not taken: keeping Apple's answers.
+The choices: a catalogue with a stable id per province, and bundled polygons; never keeping Apple's
+answers for good (TD-2) nor matching its text against a hard-coded list.
 
 ## 2. What was checked (2026-11-23)
 
@@ -186,13 +184,13 @@ Provinces are the first **geodata layer**; countries (S6), tunnels and toll stat
 - **S4 Passport:** lifetime provinces and "newest province" back; `docs/specs/passport.md`;
   screenshots (Light, Dark, xxxLarge, Vietnamese).
 - **S5 Acknowledgement** in Settings → About (the publication itself is S1).
-- **S6 Countries** (added 2026-11-23, after the owner asked about PathTracker's World): country
+- **S6 Countries** (added 2026-11-23, at the owner's question): country
   borders bundled the same way, matched by `ProvinceBoundaries`' point-in-polygon, so the countries
   a drive crossed ("VN → KH → VN" in Provinces Crossed) come from our data, not Apple's 7-day
   answers, and are kept for good. Source: **Natural Earth** admin 0 at 1:50m (public domain, no
   share-alike), the **Vietnam point-of-view** edition (Hoàng Sa and Trường Sa as Vietnam's), as a
   map shown in Vietnam must. The Passport gains "Countries driven" with a stamp per country, shown
-  only from two countries. Not in S6: a World screen of its own (PathTracker's), worth it only once
+  only from two countries. Not in S6: a World screen of its own, worth it only once
   people drive in many countries. Before building: confirm the point-of-view file's licence and
   size, and whether the OSM province polygons include the two archipelagos before any of them is
   drawn on a map (matching a drive does not depend on it).
