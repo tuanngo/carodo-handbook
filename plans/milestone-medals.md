@@ -4,7 +4,8 @@ Status: S1–S3 done (owner, 2026-11-23); S4's direction approved, not yet its m
 S1 `ebd1914` (the medal view, checked on the owner's iPhone), S2 `f9f1ed0` (Road Miles in six
 tiers, ADR 0013 rewritten), S3a `b62810a` (the Milestones page, the medal's sheet, the records'
 emblem), S3b `eba1655` (the Passport's strip, Next line and records card, the records' page), S3
-closed by `626ae82` (the latest medal's entrance), all carodo-ios.
+closed by `626ae82` (the latest medal's entrance), S3c `7f62b9c` (the Passport before the first
+drive: Road Miles' six medals locked, "100 km to go", the records' card waiting), all carodo-ios.
 History: `design/medals/medals.html` (v3) was the first baseline; the owner then chose Concept A
 (`design/medals/Carodo Milestones Badge System-1.png`) with v3's metal ring, settled through
 simulator renders.
@@ -86,8 +87,8 @@ Milestones page follow the baseline, and Provinces becomes a medal.
 
 ## Handoff (2026-11-23, for the next session)
 
-S1–S3 are done. Next, in this order: **S3c** (the Passport before the first drive in the new style),
-then polish the owner asks for, then **S4** only after the owner approves its metric. Read this
+S1–S3c are done. Next: polish the owner asks for, then **S4** only after the owner approves its
+metric (Decided 3). Read this
 plan, then carodo-ios `docs/specs/passport.md` (sections 4 and All), `docs/design-system.md#milestone-medals`
 and `docs/decisions/0013-*`. Carodo's own style decides; no other app is a reference, and none is
 named in code, comments, docs or this handbook (owner, 2026-11-23).
@@ -101,10 +102,11 @@ named in code, comments, docs or this handbook (owner, 2026-11-23).
   `MilestoneMedalSheet` (the fitted glass sheet, `MedalShine`, and the `milestoneMedalSheet(...)`
   modifier both pages use), `PassportMilestones` (the Passport's strip, Next line, count),
   `PassportRecordsCard` + `PassportRecordsView` (`AppRoute.passportRecords`),
-  `PassportFirstDriveNote` (the empty Passport, still the old card; it holds `StampCell`).
+  `PassportFirstDriveNote` (the empty Passport: `PassportMedalStrip` locked, `NextMilestone`,
+  `PassportRecordsWaiting`).
   `PassportStampsPage.isNew` decides a medal's new dot; `App/PushRoute.swift` lets a sheet's button
   push on the tab's stack.
-- **Sizes in use:** 40 (Journey Detail), 46 (the empty Passport's tiles), 72 (the Passport's strip),
+- **Sizes in use:** 40 (Journey Detail), 72 (the Passport's strip, before the first drive too),
   92 (the page's grid), 150 (hero), 180 (sheet).
 - **Decided in S3** (owner, 2026-11-23): no tally dots; the sheet is as tall as its content, never
   full height, on the system's glass, its reached pill wears the Milestones' seal, the next tier
