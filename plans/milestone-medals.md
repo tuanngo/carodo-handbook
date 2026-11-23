@@ -81,6 +81,34 @@ Milestones page follow the baseline, and Provinces becomes a medal.
   published. Tests on both sides of each threshold, the backfill, and sync with two in-memory
   databases.
 
+## Handoff (2026-11-23, for the next session)
+
+Start with S2, then S3; S4 only after the owner approves its metric. Read this plan, then
+carodo-ios `docs/design-system.md#milestone-medals` and `docs/decisions/0013-*`.
+
+- **Where S1 left the code** (`ebd1914`): `Carodo/DesignSystem/Medal/` (`CarodoMedal`,
+  `MedalScene`, `MedalPalette`), `RecordMark`, `MilestoneProgressBar`;
+  `MilestonePresentation.medal(_:vehicle:isNew:)` maps a `MilestoneProgress` to a medal (tier by
+  stable id; a retired tier takes its place by threshold). Sizes in use: 40 (Journey Detail), 46
+  (Passport tiles), 68 (All page), 112 (detail).
+- **The visual is fixed; do not reopen it.** No tier stars, no ribbon or tails; the wheel-only
+  mark as the sun at about 15 % of the face; Faithful Car in the vehicle's paint; Next's track
+  inside the ring. Only polish the owner asks for.
+- **How it was checked:** the opt-in render test, matrix plus a Next-only sheet:
+  `TEST_RUNNER_CARODO_MEDAL_RENDER=1 TEST_RUNNER_CARODO_MEDAL_OUT=<folder> xcodebuild test …
+  -only-testing:CarodoTests/CarodoMedalRenderTests`, on a simulator of the session's own; app
+  screens reached with AXe (`-carodo.hasCompletedOnboarding YES -carodo.sampleData YES`; on
+  Journey Detail swipe below the map, a swipe on the map pans it).
+- **S2** as written above. The detail page still says "3 of 7" and lists 25,000 km: S2 fixes
+  that. Tier ids are data (never renamed); the new `km_40075` needs its English and Vietnamese name.
+- **S3 layout** is section 3 of `design/medals/medals.html` (Light and Dark phones): the Passport
+  row on the page's background like Your regular places, the All page (hero, tally dots, a section
+  per kind, one per car), the sheet (tilt, one turn and a light sweep once, a haptic; Reduce Motion
+  rests). Inspired by PathTracker's page, never copied (its licence is PolyForm Noncommercial).
+  Records take the emblem's form (above).
+- **Working tree:** other sessions commit here in parallel; stage your own paths, and for a
+  generated `project.pbxproj` regenerate it on a clean worktree of HEAD plus your files.
+
 ## Non-goals
 
 No change to how distance is earned or counted; no SceneKit; no Feed publishing of medals; no Cities
