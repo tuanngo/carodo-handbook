@@ -1,6 +1,6 @@
 # Milestone medals (Passport): from the v3 baseline to SwiftUI
 
-Status: S1–S3c done (owner, 2026-11-23); S4's plan approved (2026-11-23), in progress.
+Status: S1–S4 done (owner, 2026-11-23); S4 `5c78924` (Provinces, a private medal, global).
 S1 `ebd1914` (the medal view, checked on the owner's iPhone), S2 `f9f1ed0` (Road Miles in six
 tiers, ADR 0013 rewritten), S3a `b62810a` (the Milestones page, the medal's sheet, the records'
 emblem), S3b `eba1655` (the Passport's strip, Next line and records card, the records' page), S3
@@ -168,8 +168,8 @@ the medal counts them.
 
 ## Handoff (2026-11-23, for the next session)
 
-S1–S3c are done. Next: polish the owner asks for, then **S4** only after the owner approves its
-metric (Decided 3). Read this
+S1–S4 are done. Next: polish the owner asks for; a country's boundary layer (carodo-geodata)
+widens Provinces with no code change beyond bundling it in `ProvinceBoundaries`. Read this
 plan, then carodo-ios `docs/specs/passport.md` (sections 4 and All), `docs/design-system.md#milestone-medals`
 and `docs/decisions/0013-*`. Carodo's own style decides; no other app is a reference, and none is
 named in code, comments, docs or this handbook (owner, 2026-11-23).
@@ -243,6 +243,9 @@ device (owner, 2026-11-23); no Feed publishing of medals; no Cities
   a two-wheeler picture is new artwork, the owner's call.
 
 ## Device checks (still required)
+
+The Provinces medal at 40 and 72 pt (Light, Dark); a real drive ending in a new province adds to
+the count after it ends.
 
 On an iPhone, Light and Dark: the medal at 40 and 46 pt (ring edge, banner number, Next vs Locked);
 the Passport's strip scrolling, then at rest under 1 % CPU; the sheet's tilt, turn, light and
