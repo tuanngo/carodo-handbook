@@ -1,6 +1,6 @@
 # Milestone medals (Passport): from the v3 baseline to SwiftUI
 
-Status: S1–S3c done (owner, 2026-11-23); S4's metric approved, its plan awaiting approval.
+Status: S1–S3c done (owner, 2026-11-23); S4's plan approved (2026-11-23), in progress.
 S1 `ebd1914` (the medal view, checked on the owner's iPhone), S2 `f9f1ed0` (Road Miles in six
 tiers, ADR 0013 rewritten), S3a `b62810a` (the Milestones page, the medal's sheet, the records'
 emblem), S3b `eba1655` (the Passport's strip, Next line and records card, the records' page), S3
@@ -78,13 +78,18 @@ Milestones page follow the baseline, and Provinces becomes a medal.
 - The sheet: the medal large, drag to tilt (`rotation3DEffect`, spring back), one turn and a light
   across the metal when an earned medal opens, a success haptic; Reduce Motion rests.
 
-### S4 · Provinces, a medal (metric approved by the owner, 2026-11-23; plan awaiting approval)
+### S4 · Provinces, a medal (plan approved by the owner, 2026-11-23)
 
 **Decided (owner, 2026-11-23):** (1) a province counts once a drive **ended** in it, matched
 against the bundled boundaries as the "new province" record is, never a guess; (2) tiers
 `prov_5`, `prov_10`, `prov_20`, `prov_34`; (3) deleting drives never takes a medal back (the count
 may fall below a tier reached, as Road Miles' distance may); (4) a new boundary layer never
-changes an unlock already recorded; only later crossings follow it.
+changes an unlock already recorded; only later crossings follow it; (5) **global**: one badge
+counting first-level regions (provinces, states) in any country, keyed `<country>-<region>` as
+the layers' ids are (`VN-01`); 5/10/20/34 are the base tiers, more may be added later. Only
+regions with a bundled boundary layer count (Vietnam today); a country's layer added later counts
+its past drives then (inserted as a backfill, never removing one). No Apple geocoding for it:
+not the same on two devices, and needs the network.
 
 **Audit (carodo-ios at `7f62b9c`).**
 - The offline geodata is reused as it is: `Resources/Geo/vn-provinces.json` (34 features, stable
@@ -154,12 +159,12 @@ Milestones page's Provinces section and its sheet (Light, Dark, xxxLarge, Vietna
 data whose ends fall in several provinces (synthetic coordinates, never real ones); a device check
 of the Provinces medal at 40 and 72 pt.
 
-**Tier names (drafts, the owner's call):** `prov_5` New Horizons · Chân trời mới; `prov_10`
+**Tier names (approved, 2026-11-23):** `prov_5` New Horizons · Chân trời mới; `prov_10`
 Many Lands · Qua nhiều miền đất; `prov_20` Across the Country · Dọc ngang đất nước; `prov_34`
-Every Province · Trọn 34 tỉnh thành.
+Far and Wide · Khắp muôn nơi (not "34": the badge is global).
 
-**Open for the owner:** the four names above; whether the "new province" record stays on the
-records page beside the medal (proposed: yes, it names the latest one; the medal counts them).
+The "new province" record stays on the records page (owner, 2026-11-23): it names the latest,
+the medal counts them.
 
 ## Handoff (2026-11-23, for the next session)
 
