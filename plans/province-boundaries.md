@@ -16,7 +16,11 @@ names each drive's end on the boundaries, `Province.match` shared with Provinces
 province" shows again, on the owner's data TP. Hồ Chí Minh, 1 Nov, after Đồng Nai, Lâm Đồng and
 Khánh Hòa on 30 Oct; 2,874 tests pass; `task warnings` not run, the disk was full: an incremental
 build of the files touched showed no warning). **Next (owner, 2026-11-23): polish the Passport's
-province presentation** (a lifetime list of provinces, the stamp row's order), then S5. Narrows
+province presentation** (a lifetime list of provinces, the stamp row's order). **S5 done
+2026-11-23, before the polish (owner)**: the web's privacy policy names OpenStreetMap
+(carodo-app `bb69561`, section 4, dated 23 November 2026; not deployed); Settings → About →
+Acknowledgements credits it with "© OpenStreetMap contributors" and links the copyright page and
+`carodo-geodata` (carodo-ios `82fc487`; 2,874 tests, `task warnings` clean, which also covers S4). Narrows
 [geodata-osm.md](geodata-osm.md) for provinces: the boundaries ship **inside the app**, so no server
 and no download are needed (owner question, 2026-11-23). Tunnels and tolls stay in that plan.
 
