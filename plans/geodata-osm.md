@@ -5,7 +5,15 @@ Status: **proposal, awaiting the owner's decisions (2026-11-15).** No code. Need
 made.
 
 **Provinces (2026-11-23):** proposed separately, bundled in the app with no server or download:
-[province-boundaries.md](province-boundaries.md). Tunnels and tolls stay here.
+[province-boundaries.md](province-boundaries.md). Tunnels and tolls stay here, **next session
+(owner, 2026-11-23)**. What they reuse, built for provinces: the public `carodo-geodata` repository
+(one `build.mjs`, a folder per layer under `layers/`, catalogue checks before writing), format 1
+(header + features with a stable `id`; `line` and `point` geometries are declared but
+`GeoLayer.decode` refuses them until a reader exists), and on the device `GeoLayer` + a box index
+(`Core/Geodata/`). New for them: the "near the route" question (a line or point within a distance
+of a drive, tunnels at a GPS gap's ends), its own index beside `BoundaryIndex`, not inside it.
+Still open from §4: D1 is answered for provinces only (bundled); tunnels and tolls may be larger
+and change more often, so bundle or server packs is decided again.
 
 **Owner decisions already made (2026-11-15):** the app never calls an outside service directly;
 OSM and any other provider are reached through the Carodo backend. The first OSM data: **city
