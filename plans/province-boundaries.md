@@ -7,7 +7,11 @@ Apple cache cells and 76/76 real trip ends match; KL-11). **S2 done 2026-11-23**
 `0314106`: `Core/Geodata/` `GeoLayer` + `BoundaryIndex`, latitude strips of 0.01°; a 230 km line
 of 2,097 points matched in 163 ms in Debug on the Simulator, 4.1 s before the strips; decode
 130 ms, index 35 ms; 2,863 tests pass). Next: S3. **Owner, 2026-11-23:** whatever draws a layer
-on a map shows Hoàng Sa and Trường Sa as Vietnam's. Narrows
+on a map shows Hoàng Sa and Trường Sa as Vietnam's. **S3 done 2026-11-23** (carodo-ios `3be2dce`: `RouteProvinceSource`
+matches every cell against `ProvinceBoundaries` first, a cell within 100 m of two provinces closed,
+Apple only outside the boundaries; share card ends take Provinces Crossed's province first; replay
+of 33 real drives: all resolved offline, 6 shown, no lookup; 2,868 tests pass; TD-90, PV-46).
+Next: S4. Narrows
 [geodata-osm.md](geodata-osm.md) for provinces: the boundaries ship **inside the app**, so no server
 and no download are needed (owner question, 2026-11-23). Tunnels and tolls stay in that plan.
 
