@@ -3,7 +3,11 @@
 Status: **Approved (owner, 2026-11-23): D1–D7 as recommended, S6 added. S1 done 2026-11-23**
 (`carodo-geodata` `d4d81c1`, public at github.com/tuanngo/carodo-geodata: 34 features, 43,462
 vertices, 909 KB; every administrative centre and inner point in its own province only; 45/45
-Apple cache cells and 76/76 real trip ends match; KL-11). Next: S2. Narrows
+Apple cache cells and 76/76 real trip ends match; KL-11). **S2 done 2026-11-23** (carodo-ios
+`0314106`: `Core/Geodata/` `GeoLayer` + `BoundaryIndex`, latitude strips of 0.01°; a 230 km line
+of 2,097 points matched in 163 ms in Debug on the Simulator, 4.1 s before the strips; decode
+130 ms, index 35 ms; 2,863 tests pass). Next: S3. **Owner, 2026-11-23:** whatever draws a layer
+on a map shows Hoàng Sa and Trường Sa as Vietnam's. Narrows
 [geodata-osm.md](geodata-osm.md) for provinces: the boundaries ship **inside the app**, so no server
 and no download are needed (owner question, 2026-11-23). Tunnels and tolls stay in that plan.
 
