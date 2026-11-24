@@ -1,6 +1,6 @@
 # Passport Footprint redesign and the Footprint Explorer
 
-Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); **S3 done** (`7d08bc0`, glow revised in Addendum D, look kept by the owner); next S4 with D8.
+Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); **S3 done** (`7d08bc0`, glow revised in Addendum D, look kept by the owner); **S4 done** (`b2c7efd`, with D8; every period names its days, a fitted dates sheet with Apply, selection haptics, rolling figures); a review and polish pass in a later session; next S5.
 
 Outcome: Passport's "Your Footprint" becomes an editorial section: a heading, a large all-time map,
 two figures under it. Tapping it opens a **Footprint Explorer**, a full-screen map presented from
