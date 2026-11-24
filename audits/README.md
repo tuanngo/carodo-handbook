@@ -18,4 +18,5 @@ caught in review instead of found again in the next audit.
 | [2026-11-18 app composition audit](2026-11-18-ios-app-composition-audit.md) | `carodo-ios` | 4 findings, 1 idea | D1–D4 approved; steps 1–3 done, step 4 (F3, F4) not started |
 | [2026-11-19 Auto Mode wake / battery audit](2026-11-19-ios-auto-mode-battery-audit.md) | `carodo-ios` | 5 findings, 3 ideas + §6 hybrid balance | F1 done; §6 Shortcuts + OwnTracks-light recommended (D3/D6); F2–F5 open |
 | [2026-11-20 full source audit](2026-11-20-carodo-full-source-audit.md) | `carodo-ios`, `carodo-app` | 1 High, 20 Medium, 59 Low | Groups 1 and 2 fixed (carodo-ios 5aae671, 8f4fef9); the rest open |
+| [2026-11-24 Journey Detail composition](2026-11-24-ios-journey-detail-audit.md) | `carodo-ios` | 7 findings + god-split spike | 001–002 done (`5713df9`); 003–008 open — plans in `plans/journey-detail-composition-2026-11-24/` |
 | [2026-11-07 backend source audit](../plans/backend-source-audit.md) | `carodo-app` | 6 | Open (still in `plans/`) |
