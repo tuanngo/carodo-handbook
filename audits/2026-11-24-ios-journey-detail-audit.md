@@ -38,7 +38,9 @@ See [`plans/journey-detail-composition-2026-11-24/README.md`](../plans/journey-d
 ## God object (owner question)
 
 **Yes, eventually — after 003–007.** Prefer extract loaders / observation surfaces; do not
-big-bang rewrite `JourneyDetailView` in the same change as drag isolation. Spike = plan 008.
+big-bang rewrite `JourneyDetailView` in the same change as drag isolation. Spike = plan 008
+([`008-result.md`](../plans/journey-detail-composition-2026-11-24/008-result.md): PR A loaders → B
+MapHost → C StoryHost; veto rewrite of map coordinator / timeline / Replay).
 
 ## Related
 
