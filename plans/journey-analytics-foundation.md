@@ -1,7 +1,9 @@
 # Journey Analytics Foundation — architecture
 
-Status: **built (owner, 2026-11-24)** — Phase 0–2 + Phase 4 docs landed; Phase 3 **DEFERRED** (D2/P6);
-Phase 5 follow-ups recorded (TD-104 provinces); PV-50 open. Ready for Detail Composition 008 (D6).
+Status: **closed / built (owner, 2026-11-25)** — Phase 0–2 + Phase 4 docs; Foundation Final benchmark
+recorded; Phase 3 **DEFERRED** (D2/P6); PV-50 + TD-104 open. Detail Composition uses Final as baseline;
+see [`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md)
+before any further 008 work.
 Implementation ledger:
 [`journey-analytics-foundation-implementation.md`](journey-analytics-foundation-implementation.md).
 Schema, detection-rule and UI changes outside the approved phases need a **separate review**.

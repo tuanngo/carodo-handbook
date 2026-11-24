@@ -49,3 +49,11 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)
 ## God object answer (owner question)
 
 **Yes, eventually — after 001–007.** Split loaders / observation surfaces behind the generation token and characterization tests. Do **not** start 008 as a full rewrite of the 1040-line view in the same change as drag isolation. See `plans/008-spike-split-detail-god-objects.md`.
+
+**Analytics (separate programme):** Journey Analytics Foundation is **built** (Phase 0–2 + docs;
+Phase 3 deferred). Detail loaders already consume `JourneyAnalytics` / `JourneyAnalyticsSession`.
+Do not invent a parallel Detail-only analytics refactor. **Baseline for further composition work:**
+Foundation Final figures in
+[`../journey-analytics-foundation-implementation.md`](../journey-analytics-foundation-implementation.md)
+(not Phase 0 alone). Post-Foundation plan deltas before any new 008 work:
+[`008-foundation-delta.md`](008-foundation-delta.md).
