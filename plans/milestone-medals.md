@@ -168,7 +168,7 @@ the medal counts them.
 
 ## Handoff (2026-11-23, for the next session)
 
-S1–S4 are done. Next: polish the owner asks for; a country's boundary layer (carodo-geodata)
+S1–S4 are done; the presentation's cleanup after S4 (`a07833a`: one `MilestoneKind`, medal sizes in `CarodoMedal.Size`; an unknown badge id is TD-93). Next: polish the owner asks for; a country's boundary layer (carodo-geodata)
 widens Provinces with no code change beyond bundling it in `ProvinceBoundaries`. Read this
 plan, then carodo-ios `docs/specs/passport.md` (sections 4 and All), `docs/design-system.md#milestone-medals`
 and `docs/decisions/0013-*`. Carodo's own style decides; no other app is a reference, and none is
