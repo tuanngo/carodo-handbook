@@ -1,6 +1,6 @@
 # Passport Footprint redesign and the Footprint Explorer
 
-Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); next S2.
+Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); next S3.
 
 Outcome: Passport's "Your Footprint" becomes an editorial section: a heading, a large all-time map,
 two figures under it. Tapping it opens a **Footprint Explorer**, a full-screen map presented from
@@ -210,6 +210,15 @@ Map tab untouched (`interval` nil).
 *Done 2026-11-24 (`1ceb60b`):* 6 tests; the Map's focus now asks the atlas for its bounds (the copy in `MapAtlasViewModel` removed). Debug, simulator, 2,000 drives: this month 5 ms filtered vs 9 ms rebuilt, this year 34 vs 80 ms, three years 68 vs 227 ms. One period's squares are kept at a time.
 
 **S2 — Extract shared map controls from `MapAtlasView`.** Section 3.3, no behaviour change.
+*Owner, 2026-11-24:* the Explorer lives in **`Features/Map`** (`FootprintExplorerView`,
+`FootprintExplorerModel`), beside `AtlasMapView`: a feature never uses another feature's views,
+and the Passport opens it through `AppDestination` / `MainTabView` (cross-feature navigation is
+wired in `App/`). This replaces "`Features/Passport/ViewModels/`" in section 3 and S3.
+*Done 2026-11-24:* `DiscoveryLegend`, `MapLayersButton` (own file; the places switch stays, the
+Explorer uses it for Visited Places, D15), `AtlasViewport.settled` (tested), `AtlasMapStyle`
+(lifted out of `MapAtlasViewModel`, kept in `Features/Map` since both screens are there). Not
+extracted: the `mapIsDark` rule, because the Explorer is always dark (D13) and shares no rule with the
+Map tab. Map tab screenshots before and after identical (Routes, Discovery, Footprint; Light, Dark).
 *Accept:* `task test`, `task warnings`, `task lint` pass; Map tab screenshots (Routes, Discovery,
 Footprint; Light, Dark) identical before and after.
 
