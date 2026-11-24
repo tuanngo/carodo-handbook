@@ -103,6 +103,8 @@ Checked and sound: geodata layers load once off the main actor and stay resident
 ## Suggested groups (one commit each)
 
 Groups 1–3 are briefed in [plans/audit-2026-11-24-groups-1-3.md](../plans/audit-2026-11-24-groups-1-3.md).
+Groups 4–6 are briefed in [plans/audit-2026-11-24-groups-4-6.md](../plans/audit-2026-11-24-groups-4-6.md).
+Group 7 is briefed in [plans/audit-2026-11-24-group-7.md](../plans/audit-2026-11-24-group-7.md).
 
 1. **Privacy first:** A1 (GPX export race), the two `.public` log keys, A22.
 2. **Places:** A2, A3, A4, and the dead code in `PlaceDetection`.
