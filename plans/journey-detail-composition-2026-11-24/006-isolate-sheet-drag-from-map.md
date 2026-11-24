@@ -4,6 +4,7 @@
 
 ## Status
 
+- **DONE** (2026-11-24): `JourneySheetDrag` + `JourneySheetRide` isolate drag observation; `JourneyMapState: Equatable` + skip equal `apply` in `updateUIView`. Device Instruments count still recommended.
 - **Priority**: P1 · **Effort**: M · **Risk**: MED · **Depends on**: 001, 002 · **Category**: perf
 - **Planned at**: commit `6c297b8`, 2026-11-24
 
@@ -32,9 +33,9 @@
 
 ## Done criteria
 
-- [ ] Changing only `dragTranslation` does not change map host inputs (or `apply` no-ops without work)
-- [ ] Settle / recenter / route display still update map
-- [ ] lint + build; README → DONE
+- [x] Changing only `dragTranslation` does not change map host inputs (or `apply` no-ops without work)
+- [x] Settle / recenter / route display still update map
+- [x] lint + build; README → DONE
 
 ## STOP conditions
 

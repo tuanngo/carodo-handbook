@@ -15,7 +15,7 @@ Not audited here: full accessibility pass, String Catalog content, Map tab, Feed
 
 | # | Finding | Category | Impact | Effort | Status |
 |---|---------|----------|--------|--------|--------|
-| 1 | Sheet drag invalidates map + story every tick (`dragTranslation` on same body as `mapLayer`) | Perf | ~60 Hz `updateUIView`/`apply` | M | Plan 006 |
+| 1 | Sheet drag invalidates map + story every tick (`dragTranslation` on same body as `mapLayer`) | Perf | ~60 Hz `updateUIView`/`apply` | M | **Done** — plan 006 (`JourneySheetDrag` / ride + Equatable `apply` skip) |
 | 2 | Reveal does not stop when sheet drag **starts** (only on settle) — against spec | Correctness | Copper line keeps animating under drag | S | **Done** — carodo-ios `5713df9` (plan 001) |
 | 3 | `load` / `reloadJourney` have no generation token | Correctness | Older load can overwrite trim reload | M | Plan 004 (after 003) |
 | 4 | Reload / failed secondary reads leave derived facts (pace, elevation, weather…) | Correctness | Unknown shown as known | S | Plan 005 |
