@@ -181,8 +181,9 @@ controlled microbench:
 not an on-device Release path; Debug-only harness must not enter production. Close later with a
 Release-safe test-bundle fixture or on-device figures-only developer gate.
 
-**Baseline for Detail Composition 008:** use **controlled Final** session cold/warm + settle join
-(above), not the informal 207/214 ms row and not Phase 0 alone.
+**Canonical baseline (owner accepted 2026-11-25):** controlled Final session cold/warm + settle join
+(above and the full p50/p95 methodology file). Informal 207/214 ms row superseded. Fingerprint
+overhead kept; no optimisation / reopen / schema from this study.
 
 ---
 
@@ -337,16 +338,18 @@ DB growth) **and** the owner approves a specific schema (P6). Cold-open alone is
 | Correctness / parity | Detail + settle log + narration elevation share Domain Result; Generation fingerprint covers analytics-affecting fix/gap fields |
 | Concurrency | Cancel throws; flight id; epoch on wipe; no `Task.detached`; precompute off finalize |
 | Lifecycle | Invalidate trim/merge/split; removeAll erase/import/restore; LocalDataWork gates settle piece |
-| Performance | Multi-pass retained; Sim fingerprint ≪ analyse; PV-50 for Release device cold-open still open; no schema |
+| Performance | Controlled baseline accepted; fingerprint kept for cache correctness; PV-50 Release/device still open; no schema |
 | Architecture | Matches D1–D6; Phase 3 deferred; Cornering Reference cites 2026-11-24; skills rule in AGENTS.md |
-| Remaining debt | **PV-50**, **TD-104** (province double chain); D4 motion / Hard Cornering / OBD out of Foundation |
+| Remaining debt | **PV-50** (before TestFlight), **TD-104** (backlog); D4 motion / Hard Cornering / OBD out of Foundation |
 
-**Foundation closure approved (2026-11-25).** Final benchmark recorded above. Phase 3 remains
-DEFERRED; PV-50 and TD-104 remain open; no further Foundation scope.
+**Foundation closure approved (2026-11-25).** Controlled benchmark accepted as canonical. Phase 3
+remains DEFERRED; PV-50 and TD-104 remain open; no further Foundation scope; no fingerprint
+optimisation.
 
-**Next product work:** Detail Composition — review
-[`../journey-detail-composition-2026-11-24/008-foundation-delta.md`](../journey-detail-composition-2026-11-24/008-foundation-delta.md)
-before any new implementation (A–C already shipped; wait for owner pick A/B/C).
+**Detail Composition:** Option **A** closed
+([`../journey-detail-composition-2026-11-24/008-foundation-delta.md`](../journey-detail-composition-2026-11-24/008-foundation-delta.md)).
+Further Detail work is feature-sized (consume `JourneyAnalytics`); Options B/C only with need or
+profiling evidence.
 
 ---
 

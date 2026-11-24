@@ -88,3 +88,5 @@ Schedule **PR A** when the next detail feature would otherwise touch `load(reque
 **PR B (`af33232`):** `JourneyDetailMapHost` — map layer, top fade, weather badge; inputs exclude `sheetDrag.translation` (006-safe).
 
 **PR C (`490a518`):** `JourneyDetailStoryHost` — `JourneyStorySheet` + story sections; owns the drag binding. Chrome (toolbar / date header / covers) stays on `JourneyDetailView`. **Stop here** unless Instruments shows whole-page invalidation (PR D skipped for now). Device check still recommended: sheet drag must not thrash the map.
+
+**Option A closed (owner, 2026-11-25):** after Foundation controlled baseline acceptance — no Option B chrome extract, no Option C observation bags, unless a real need or Instruments evidence appears. See [`008-foundation-delta.md`](008-foundation-delta.md).

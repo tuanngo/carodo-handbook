@@ -3,9 +3,10 @@
 **Date:** 2026-11-24  
 **Repo:** `carodo-ios`  
 **Status:** Foundation **built** (owner D1–D6). Phase 0–2 + Phase 4 docs done; Phase 3 **DEFERRED**;
-Phase 5 follow-ups recorded (TD-104). PV-50 open. Next: Detail Composition 008.  
+Phase 5 follow-ups recorded (TD-104 backlog). Controlled perf baseline **accepted** (2026-11-25);
+PV-50 open until Release/device. Detail Composition **008 Option A closed**.  
 **Companion:** Hard Cornering GPS trial — [`2026-11-24-ios-hard-cornering-gps-audit.md`](2026-11-24-ios-hard-cornering-gps-audit.md).  
-**Architecture / plan:** [`../plans/journey-analytics-foundation.md`](../plans/journey-analytics-foundation.md), [`../plans/journey-analytics-foundation-implementation.md`](../plans/journey-analytics-foundation-implementation.md).
+**Architecture / plan:** [`../plans/journey-analytics-foundation.md`](../plans/journey-analytics-foundation.md), [`../plans/journey-analytics-foundation-implementation.md`](../plans/journey-analytics-foundation-implementation.md), [`../plans/journey-analytics-foundation-controlled-bench/controlled-verification.md`](../plans/journey-analytics-foundation-controlled-bench/controlled-verification.md).
 
 This audit expands the Journey Detail analytics look into a **foundation** for every track-derived insight before production. No production schema, UI or detection rules were changed.
 

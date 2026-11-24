@@ -26,7 +26,7 @@ maintain the index). Work in a `carodo-ios` checkout; do not add a `plans/` tree
 | 005 | Clear derived fields on reload / failed secondary reads | P1 | S | 003, 004 | DONE |
 | 006 | Isolate sheet drag so it does not drive map `updateUIView` | P1 | M | 001, 002 | DONE |
 | 007 | One shared `detailTrack` read per open | P2 | M | 004 | DONE |
-| 008 | Spike: whether / how to split the detail god objects | P3 | M | 003–007 | DONE |
+| 008 | Spike: whether / how to split the detail god objects | P3 | M | 003–007 | DONE (Option A closed 2026-11-25) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)
 
@@ -52,8 +52,12 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)
 
 **Analytics (separate programme):** Journey Analytics Foundation is **built** (Phase 0–2 + docs;
 Phase 3 deferred). Detail loaders already consume `JourneyAnalytics` / `JourneyAnalyticsSession`.
-Do not invent a parallel Detail-only analytics refactor. **Baseline for further composition work:**
-Foundation Final figures in
-[`../journey-analytics-foundation-implementation.md`](../journey-analytics-foundation-implementation.md)
-(not Phase 0 alone). Post-Foundation plan deltas before any new 008 work:
-[`008-foundation-delta.md`](008-foundation-delta.md).
+Do not invent a parallel Detail-only analytics refactor.
+
+**Composition closed (Option A, owner 2026-11-25):** 001–008 god-split is finished. Further Detail
+work is feature-sized (loaders + hosts + `JourneyAnalytics`). Options B/C only with real need or
+profiling evidence — [`008-foundation-delta.md`](008-foundation-delta.md).
+
+**Perf baseline:** controlled Foundation Final
+([`../journey-analytics-foundation-controlled-bench/controlled-verification.md`](../journey-analytics-foundation-controlled-bench/controlled-verification.md)),
+not informal Final ms and not Phase 0 alone.
