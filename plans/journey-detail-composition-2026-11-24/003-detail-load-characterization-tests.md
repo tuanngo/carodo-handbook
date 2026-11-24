@@ -6,6 +6,7 @@
 
 - **Priority**: P1 · **Effort**: M · **Risk**: LOW · **Depends on**: none · **Category**: tests
 - **Planned at**: commit `6c297b8`, 2026-11-24
+- **Completed**: `JourneyDetailLoadCharacterizationTests` in carodo-ios (asserts today's holes; flip to `isEmpty` in 004+005)
 
 ## Why this matters
 

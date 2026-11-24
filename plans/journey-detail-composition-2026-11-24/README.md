@@ -21,7 +21,7 @@ maintain the index). Work in a `carodo-ios` checkout; do not add a `plans/` tree
 |------|-------|----------|--------|------------|--------|
 | 001 | Cancel Journey Reveal when sheet drag starts | P1 | S | — | DONE |
 | 002 | Derive timeline map points once (not via throwaway View) | P1 | S | — | DONE |
-| 003 | Characterization tests for detail load races and clears | P1 | M | — | TODO |
+| 003 | Characterization tests for detail load races and clears | P1 | M | — | DONE |
 | 004 | Guard `load` / `reloadJourney` with a generation token | P1 | M | 003 | TODO |
 | 005 | Clear derived fields on reload / failed secondary reads | P1 | S | 003, 004 | TODO |
 | 006 | Isolate sheet drag so it does not drive map `updateUIView` | P1 | M | 001, 002 | TODO |

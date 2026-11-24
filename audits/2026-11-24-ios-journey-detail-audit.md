@@ -21,7 +21,7 @@ Not audited here: full accessibility pass, String Catalog content, Map tab, Feed
 | 4 | Reload / failed secondary reads leave derived facts (pace, elevation, weather…) | Correctness | Unknown shown as known | S | Plan 005 |
 | 5 | Timeline map points built via throwaway `JourneyRouteTimeline` View | Perf | Duplicate entry assembly on hot path | S | **Done** — carodo-ios `5713df9` (plan 002) |
 | 6 | `detailTrack` can be read more than once per open | Perf | Spec: one shared track | M | Plan 007 |
-| 7 | Missing characterization tests for load races / clears | Tests | 3–5 regress quietly | M | Plan 003 |
+| 7 | Missing characterization tests for load races / clears | Tests | 3–5 regress quietly | M | **Done** — `JourneyDetailLoadCharacterizationTests` (flip asserts in 004+005) |
 | — | God VM/view split | Direction | Maintainability after 003–007 | L | Plan 008 spike only |
 
 Rejected for now: one-type-per-file churn; callout `makeRoom` host cost (MED); standalone
@@ -32,7 +32,7 @@ Rejected for now: one-type-per-file churn; callout `makeRoom` host cost (MED); s
 See [`plans/journey-detail-composition-2026-11-24/README.md`](../plans/journey-detail-composition-2026-11-24/README.md).
 
 ```
-001, 002 (done) → 003 → 004 → 005 → 006 → 007 → 008 (spike)
+001, 002, 003 (done) → 004 → 005 → 006 → 007 → 008 (spike)
 ```
 
 ## God object (owner question)
