@@ -36,9 +36,9 @@
    - Consume shared analytics facts from the façade / cache
    - No schema, no detection-rule, no Cornering UI
 4. **Characterization:** existing load/track-sharing tests stay the gate; add settle→Detail join only if a follow-on touches that path.
-5. **Perf baseline:** use Foundation Final (session cold ~214 ms analyse-class work on Sim Debug for the long pulled trip; warm ~14 ms; settle∥Detail one analyse). Detail Composition changes must not reintroduce duplicate `analyse` starts on that path.
+5. **Perf baseline:** use **controlled** Foundation Final ([`../journey-analytics-foundation-controlled-bench/controlled-verification.md`](../journey-analytics-foundation-controlled-bench/controlled-verification.md)): session cold ~161 ms / analyse ~148 ms / warm ~13 ms / settle∥Detail one analyse on Sim Debug (n=40, trip `10A8F867`). Informal 214 ms Final row is superseded. Detail Composition changes must not reintroduce duplicate `analyse` starts on that path. **No A/B/C pick until owner reviews controlled findings.**
 
-## Recommended next step (awaiting approval)
+## Recommended next step (awaiting approval — after controlled perf review)
 
 | Option | Action |
 |---|---|

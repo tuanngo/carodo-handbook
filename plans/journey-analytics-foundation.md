@@ -1,7 +1,9 @@
 # Journey Analytics Foundation — architecture
 
 Status: **closed / built (owner, 2026-11-25)** — Phase 0–2 + Phase 4 docs; Foundation Final benchmark
-recorded; Phase 3 **DEFERRED** (D2/P6); PV-50 + TD-104 open. Detail Composition uses Final as baseline;
+recorded; Phase 3 **DEFERRED** (D2/P6); PV-50 + TD-104 open. Controlled perf verification (2026-11-25)
+supersedes informal Final ms — [`journey-analytics-foundation-controlled-bench/controlled-verification.md`](journey-analytics-foundation-controlled-bench/controlled-verification.md).
+Detail Composition uses controlled Final as baseline; 008 A/B/C wait on owner review of that file —
 see [`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md)
 before any further 008 work.
 Implementation ledger:

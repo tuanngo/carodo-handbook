@@ -136,40 +136,39 @@ Confirms Simulator understates cold path; still no D2 table without the full gat
 
 ### Foundation Final benchmark (same trip / harness, 2026-11-24 → 25)
 
-**Closure approved.** Same pulled trip `10A8F867`, 14 644 fixes, car, **5 runs**, Simulator Debug.
-Harness reports **p50/p95**. Fingerprint fields are v2 (altitude / accuracies / course / pressure /
-gap route count). Absolute Sim numbers move with machine load — compare ratios and structural
-signals (warm hit, settle dedupe), not only ms deltas.
+**Architecture closure approved.** Performance verification completed with a **controlled interleaved
+study** (worktrees Phase 0 / 1 / Final, 40 measured runs each). Full write-up:
+[`journey-analytics-foundation-controlled-bench/controlled-verification.md`](journey-analytics-foundation-controlled-bench/controlled-verification.md).
 
-| Metric | Phase 0 p50 | Phase 1 p50 | Final p50 / p95 |
-|---|---|---|---|
-| Unpack | 37.1 | 36.1 | **50.1 / 59.3** |
-| Fingerprint | — | — | **16.9 / 22.8** |
-| analysisRoute | 53.8 | 49.2 | **58.8 / 81.2** |
-| detailAnalysis | 60.2 | 48.7 | **70.1 / 92.2** |
-| dynamics | 17.0 | 19.5 | **28.6 / 44.7** |
-| Stepped sum | 168.1 | 153.5 | **207.6** |
-| `JourneyAnalytics.analyse` | — | 136.3 | **214.4 / 246.0** |
-| Session cold (`result`) | — | — | **213.6 / 275.1** |
-| Session warm (cache hit) | — | — | **13.6 / 21.7** |
-| Settle ‖ Detail (parallel join) | — | — | **201.1 / 245.6** (1 analyse) |
-| Warm extra `analyseStartCount` | — | — | **0** |
+#### Controlled (binding for ms decisions)
 
-`ANALYTICS_BASELINE|phase=final|trip=10A8F867|fixes=14644|class=car|unpack_p50_p95_ms=50.1/59.3|fingerprint_p50_p95_ms=16.9/22.8|analysisRoute_p50_p95_ms=58.8/81.2|detailAnalysis_p50_p95_ms=70.1/92.2|dynamics_p50_p95_ms=28.6/44.7|stepped_sum_p50_ms=207.6|journeyAnalytics_analyse_p50_p95_ms=214.4/246.0|session_cold_p50_p95_ms=213.6/275.1|session_warm_p50_p95_ms=13.6/21.7|settle_then_detail_p50_p95_ms=201.1/245.6|warm_extra_analyse_starts_max=0|runs=5|host=simulator`
+Same trip `10A8F867`, 14 644 fixes, car; Simulator Debug; interleaved batches; SHAs
+`b2c7efd` / `205245e` / `c5dabf6`.
 
-**Findings (no schema / no refactor):**
+| Metric | Phase 0 p50 | Phase 1 p50 | Final p50 | Final vs P1 |
+|---|---:|---:|---:|---:|
+| Stepped sum | 153.8 | 151.7 | **151.1** | **−0.4%** |
+| Fingerprint | — | — | **13.1** | — |
+| `analyse` | 117.1 | 134.9 | **148.0** | **+9.7%** (≈ fingerprint) |
+| Session cold | — | — | **161.4** | — |
+| Session warm | — | — | **13.3** | cache hit |
+| Settle ‖ Detail | — | — | **173.8** | one analyse-class |
+| Post-settle | — | — | **13.3** | — |
 
-- Fingerprint ≪ analyse (~17 ms vs ~214 ms); **do not** sample or fuse the hash.
-- Warm path ~14 ms, **zero** extra analyse starts — cache hit works.
-- Settle→Detail parallel join ≈ one cold analyse — **dedupe works**.
-- Stepped / analyse ms **higher** than Phase 1 on this host (Debug Sim variance + richer v2
-  fingerprint inside `Generation.make`); not a structural regression; no Phase 3 reopen.
-- Peak memory / Instruments main-thread: **not** measured in this harness (wall times only;
-  analyse stays `@concurrent`).
-- First meaningful render vs full analytics ready: Detail still paints map/pace from presentation
-  before after-paint dynamics when session is cold; warm/settle seed can fill both earlier.
+**Findings:** No stepped regression. Final `analyse` delta vs Phase 1 is explained by the v2
+fingerprint. Informal single-session Final numbers (stepped 207.6 / analyse 214.4) are **superseded**
+for absolute ms — they were host/load variance. No Phase 3 reopen; no optimisation proposal from
+this study. Instruments Time Profiler ran (no clean Carodo-only hang isolated); Allocations capture
+failed (malformed). Peak memory still not quantified.
 
-**Synthetic LongDrive** (`CARODO_PERF=1`, SampleJournal ~14k fixes):
+#### Informal Final harness (historical only)
+
+5-run non-interleaved Final session on the same trip recorded stepped **207.6** / analyse **214.4** /
+fingerprint **16.9** / warm **13.6** / settle **201.1**. Structural signals (warm hit, settle dedupe)
+matched the controlled study; absolute ms did not.
+
+**Synthetic LongDrive** (`CARODO_PERF=1`, SampleJournal ~14k fixes) — separate path; not part of the
+controlled microbench:
 
 | Host | Detail load | Track read |
 |---|---|---|
@@ -178,11 +177,12 @@ signals (warm hit, settle dedupe), not only ms deltas.
 | Phase 1 Simulator | 175.8 ms | — |
 | Phase 1 Device Debug | 353.1 ms | 156.2 ms |
 
-**PV-50:** Release+device still blocked (SampleJournal / drive-data harness are Debug / host-side).
-Device Debug LongDrive ran; does **not** close PV-50.
+**PV-50:** Still open. Assessed 2026-11-25: Release excludes `SampleJournal`; host `drive-data` is
+not an on-device Release path; Debug-only harness must not enter production. Close later with a
+Release-safe test-bundle fixture or on-device figures-only developer gate.
 
-**Baseline for Detail Composition 008:** use **Foundation Final** session cold/warm + settle join
-figures above (not Phase 0 alone).
+**Baseline for Detail Composition 008:** use **controlled Final** session cold/warm + settle join
+(above), not the informal 207/214 ms row and not Phase 0 alone.
 
 ---
 
