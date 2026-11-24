@@ -4,6 +4,7 @@
 
 ## Status
 
+- **DONE** (2026-11-24): Spike note [`008-result.md`](008-result.md) — split eventually via loaders + Map/Story hosts; no production rewrite; veto list recorded.
 - **Priority**: P3 · **Effort**: M (spike) · **Risk**: HIGH if implemented as rewrite · **Depends on**: 003–007 · **Category**: direction / tech-debt
 - **Planned at**: commit `6c297b8`, 2026-11-24
 
@@ -27,9 +28,9 @@ Write a short design note (update this file or `plans/008-result.md`) answering:
 
 ## Done criteria
 
-- [ ] Spike note committed with recommended sequence and veto list
-- [ ] No production rewrite required to mark DONE
-- [ ] README → DONE (or BLOCKED with “owner deferred”)
+- [x] Spike note committed with recommended sequence and veto list
+- [x] No production rewrite required to mark DONE
+- [x] README → DONE (or BLOCKED with “owner deferred”)
 
 ## STOP conditions
 

@@ -22,7 +22,7 @@ Not audited here: full accessibility pass, String Catalog content, Map tab, Feed
 | 5 | Timeline map points built via throwaway `JourneyRouteTimeline` View | Perf | Duplicate entry assembly on hot path | S | **Done** — carodo-ios `5713df9` (plan 002) |
 | 6 | `detailTrack` can be read more than once per open | Perf | Spec: one shared track | M | **Done** — plan 007 (`openTrack` / `detailTrackForOpen`) |
 | 7 | Missing characterization tests for load races / clears | Tests | 3–5 regress quietly | M | **Done** — `JourneyDetailLoadCharacterizationTests` (flip asserts in 004+005) |
-| — | God VM/view split | Direction | Maintainability after 003–007 | L | Plan 008 spike only |
+| — | God VM/view split | Direction | Maintainability after 003–007 | L | **Done** — spike [`008-result.md`](../plans/journey-detail-composition-2026-11-24/008-result.md): loaders + hosts later; no rewrite now |
 
 Rejected for now: one-type-per-file churn; callout `makeRoom` host cost (MED); standalone
 `@concurrent` for `JourneyPassageLine.make` (fold into 007/008 if needed).
