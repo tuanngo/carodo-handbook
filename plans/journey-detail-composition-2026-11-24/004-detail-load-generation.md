@@ -4,6 +4,7 @@
 
 ## Status
 
+- **DONE** (2026-11-24): `loadGeneration` + guards after awaits; `reloadJourney` bumps before the fresh read and clears only once a journey exists; race test asserts older does not bump `mapContentRevision`.
 - **Priority**: P1 · **Effort**: M · **Risk**: MED · **Depends on**: 003 · **Category**: bug
 - **Planned at**: commit `6c297b8`, 2026-11-24
 
@@ -31,10 +32,10 @@ An older `load()` can finish after trim’s `reloadJourney()` and restore pre-tr
 
 ## Done criteria
 
-- [ ] Overlapping load cannot overwrite newer reload (test green)
-- [ ] Progressive section reveal still works (manual / existing tests)
-- [ ] lint + JourneyDetailViewModelTests pass
-- [ ] README → DONE
+- [x] Overlapping load cannot overwrite newer reload (test green)
+- [x] Progressive section reveal still works (manual / existing tests)
+- [x] lint + JourneyDetailViewModelTests pass
+- [x] README → DONE
 
 ## STOP conditions
 
