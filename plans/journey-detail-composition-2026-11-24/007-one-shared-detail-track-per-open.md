@@ -4,6 +4,7 @@
 
 ## Status
 
+- **DONE** (2026-11-24): `openTrack` + `detailTrackForOpen` shared by analysis/passages/provinces; dropped after load; counting tests assert one read.
 - **Priority**: P2 · **Effort**: M · **Risk**: MED · **Depends on**: 004 · **Category**: perf
 - **Planned at**: commit `6c297b8`, 2026-11-24
 
@@ -30,9 +31,9 @@ Spec: page reads raw track once; analyses share it. `loadPassages` / `loadProvin
 
 ## Done criteria
 
-- [ ] First open with tunnels: one `detailTrack` for analysis+gaps+provinces path
-- [ ] Generation still respected (004)
-- [ ] Tests + lint · README → DONE
+- [x] First open with tunnels: one `detailTrack` for analysis+gaps+provinces path
+- [x] Generation still respected (004)
+- [x] Tests + lint · README → DONE
 
 ## STOP conditions
 

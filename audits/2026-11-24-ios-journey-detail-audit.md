@@ -20,7 +20,7 @@ Not audited here: full accessibility pass, String Catalog content, Map tab, Feed
 | 3 | `load` / `reloadJourney` have no generation token | Correctness | Older load can overwrite trim reload | M | Plan 004 (after 003) |
 | 4 | Reload / failed secondary reads leave derived facts (pace, elevation, weather…) | Correctness | Unknown shown as known | S | Plan 005 |
 | 5 | Timeline map points built via throwaway `JourneyRouteTimeline` View | Perf | Duplicate entry assembly on hot path | S | **Done** — carodo-ios `5713df9` (plan 002) |
-| 6 | `detailTrack` can be read more than once per open | Perf | Spec: one shared track | M | Plan 007 |
+| 6 | `detailTrack` can be read more than once per open | Perf | Spec: one shared track | M | **Done** — plan 007 (`openTrack` / `detailTrackForOpen`) |
 | 7 | Missing characterization tests for load races / clears | Tests | 3–5 regress quietly | M | **Done** — `JourneyDetailLoadCharacterizationTests` (flip asserts in 004+005) |
 | — | God VM/view split | Direction | Maintainability after 003–007 | L | Plan 008 spike only |
 

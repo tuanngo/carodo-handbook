@@ -25,7 +25,7 @@ maintain the index). Work in a `carodo-ios` checkout; do not add a `plans/` tree
 | 004 | Guard `load` / `reloadJourney` with a generation token | P1 | M | 003 | DONE |
 | 005 | Clear derived fields on reload / failed secondary reads | P1 | S | 003, 004 | DONE |
 | 006 | Isolate sheet drag so it does not drive map `updateUIView` | P1 | M | 001, 002 | DONE |
-| 007 | One shared `detailTrack` read per open | P2 | M | 004 | TODO |
+| 007 | One shared `detailTrack` read per open | P2 | M | 004 | DONE |
 | 008 | Spike: whether / how to split the detail god objects | P3 | M | 003–007 | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)
