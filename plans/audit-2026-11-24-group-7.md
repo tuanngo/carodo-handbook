@@ -1,6 +1,12 @@
 # Audit 2026-11-24, group 7: clean-up and merges
 
-Status: **waiting for the owner's decisions** (2026-11-24). Source: the
+Status: **done** (2026-11-24): G7a carodo-ios `ae222c5` (D10–D12 as recommended), G7b `1bc8a7c`;
+the Rhythm chart's day letters centred under their bars in `a4ae44f` (found on G7a's screenshots).
+Deviations: G7a removed 25 catalog keys, not 23 (`stats.window*` went with `DisplayFormat.window`),
+and hid three more spoken separators (Passport header, Feed share row, recording panel). G7b merged
+fifteen binary searches, not eight (every hand-written one used the same search over a slice), and
+kept the near-route index's build on boxes (only a query walks cells). What is left: TD-99, TD-100,
+TD-101. Source: the
 [2026-11-24 carodo-ios delta audit](../audits/2026-11-24-ios-delta-audit.md): B5, B6, section C
 (what groups 1–6 left), section D, A20, and the weather twin of A13. Every item was re-read
 against carodo-ios after G6. Line numbers are from that tree; another session may move them, so
