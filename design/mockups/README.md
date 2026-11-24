@@ -38,6 +38,7 @@ These boards are retained as explorations; their presence does not establish app
 - [Along the Way route variations](journeys/along-the-way-route-variations.png)
 - [Four-province exploration concept](journeys/regions-explored-four-provinces.png)
 - [Passport and Feed editorial headers](passport/passport-feed-headers.png) (2026-11-14, `plans/passport-tab-and-header.md`; source `source/passport-feed-headers.html`): three Passport directions, the Passport as a tab, the Feed, Journeys' Filter; P2 chosen and built
+- [The Passport's Footprint as dots](passport/footprint-dots.png) (2026-11-24, `plans/passport-footprint-explorer.md` Addendum E; source `source/passport-footprint-dots.html`): dots on a 5 pt grid (A), a 3.5 pt grid (A′), lines without a map (B), each in Light and Dark; synthetic geography; **A chosen** (owner, 2026-11-24)
 - [Footprint Explorer and the editorial Footprint](passport/footprint-explorer.png) (2026-11-24, `plans/passport-footprint-explorer.md` S0, spec `drafts/footprint-explorer.md`; source `source/footprint-explorer.html`): the history glow on the dark map (today's style, glow A, glow B, B without dimming), the Passport section as a heading, a dark still map and two figures, the Explorer's layers, controls, periods, custom range, loading and empty states, xxxLarge and Vietnamese; synthetic geography; D1–D29 approved as drawn, glow B chosen (owner, 2026-11-24)
 - [Milestones dashboard](passport/milestones-dashboard.png)
 - [Passport milestones](passport/passport-milestones.png)

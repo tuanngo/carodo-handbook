@@ -28,4 +28,5 @@ shot live-activity-identity.html 1800 1330 drive/live-activity-identity.png
 shot live-activity-figures.html 1800 420 drive/live-activity-figures.png
 shot tunnels-and-tolls.html 2310 4420 journeys/tunnels-and-tolls.png
 shot footprint-explorer.html 2310 5200 passport/footprint-explorer.png
+shot passport-footprint-dots.html 900 1900 passport/footprint-dots.png
 echo done

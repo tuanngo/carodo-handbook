@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footprint Dots</title>
+<!-- Synthetic geography only: an invented home town, an invented highland trip, a few regional
+     drives. No real route, no real place (plans/passport-footprint-explorer.md, S5 revisited). -->
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1a1917; color:#F3EEE5; font-family:-apple-system,"SF Pro Text",system-ui,sans-serif; padding:40px 40px 56px; width:1900px; }
+  h1 { font-size:28px; margin:0 0 6px; font-weight:700; }
+  h2 { font-size:21px; margin:44px 0 6px; font-weight:650; }
+  p.lead { margin:0 0 16px; color:#b9b3a8; font-size:15px; max-width:1780px; line-height:1.45; }
+  .row { display:flex; gap:30px; align-items:flex-start; }
+  figure { margin:0; flex:none; }
+  figcaption { font-size:13.5px; color:#b9b3a8; margin-top:10px; line-height:1.45; width:393px; }
+  figcaption b { color:#F3EEE5; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; padding:2px 7px; border-radius:6px; margin-right:6px; }
+  .rec { background:#BD8053; color:#242321; } .alt { background:#3a3835; color:#cfc9be; }
+  .page { width:393px; border-radius:36px; padding:22px 16px 26px; border:1px solid #3a3835; }
+  .page.light { background:#F3EEE5; color:#242321; --sub:#77736D; --panel:#EBE4D8; --accent:#965E36; }
+  .page.dark  { background:#1E1D1B; color:#F3EEE5; --sub:#A49E95; --panel:#282623; --accent:#D09264; }
+  .page h3 { margin:0 0 12px; font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .img { position:relative; width:361px; height:271px; border-radius:20px; overflow:hidden; background:var(--panel); }
+  .img svg { position:absolute; inset:0; width:361px; height:271px; }
+  .exp { position:absolute; right:10px; bottom:10px; width:32px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; background:rgba(36,35,33,.55); }
+  .page.light .exp { background:rgba(36,35,33,.14); }
+  .exp svg { position:static; width:14px; height:14px; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .page.light .exp svg { stroke:#242321; } .page.dark .exp svg { stroke:#F3EEE5; }
+  .figs { display:flex; gap:40px; margin-top:12px; }
+  .fig .n { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .fig .n small { font-size:16px; font-weight:500; color:var(--sub); margin-left:2px; }
+  .fig .n.cu { color:var(--accent); }
+  .fig .c { font-size:13.5px; color:var(--sub); margin-top:1px; }
+  .notes { font-size:14.5px; color:#cfc9be; line-height:1.55; max-width:1780px; margin:22px 0 0; padding-left:20px; }
+  .notes b { color:#F3EEE5; }
+</style>
+</head>
+<body>
+<h1>Passport · Your Footprint as dots</h1>
+<p class="lead">The same synthetic history in every frame: a home town driven most days, one long trip up to an invented highland town, a coastal day trip
+and a few regional drives. No Apple map: the explored squares themselves, drawn on the page's own ground in Light and in Dark. A dot's size and
+brightness follow how many drives crossed it; a road driven once is a faint chain of dots.</p>
+
+<h2>A · Dots, a 5 pt grid</h2>
+<p class="lead">One dot per 5 pt cell of the image (the Footprint squares merged to the image's scale), radius 1.25–2.6 pt and opacity 0.6–1 on a log of the drive count.</p>
+<div class="row" id="a"></div>
+
+<h2>A′ · Dots, a finer 3.5 pt grid</h2>
+<p class="lead">More dots, smaller: closer to a line along a single road, a denser glow in town.</p>
+<div class="row" id="a2"></div>
+
+<h2>B · Lines on the page's ground (no map)</h2>
+<p class="lead">The Explorer's halo and core, but on the Passport's own ground in each appearance.</p>
+<div class="row" id="b"></div>
+
+<ul class="notes">
+  <li><b>What a dot is:</b> the explored squares (about 300 m) the redacted lines cross, the same ones "Explored" counts, merged to the image's grid; its weight is the number of drives that crossed it. Private places are cut out as today.</li>
+  <li><b>Light:</b> Copper dots on a faintly darker Ivory panel. <b>Dark:</b> light Copper dots with a soft glow on a Charcoal panel. The image follows the system appearance like the rest of the Passport.</li>
+  <li><b>Cost:</b> no snapshot, no MapKit quota, no tiles to wait for; drawn with CoreGraphics off the main actor from the cells the Passport already computes.</li>
+</ul>
+
+<script>
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(5);
+// World in km. Home town around (0,0); a highland town 220 km east and 120 km north.
+function curve(p0, p1, p2, p3, steps = 80) {
+  const out = [];
+  for (let k = 0; k <= steps; k++) { const t = k / steps, u = 1 - t;
+    out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); }
+  return out;
+}
+function wiggle(pts, amp, seed) { const r = rng(seed); return pts.map(([x, y], i) => [x + (r() - .5) * amp, y + (r() - .5) * amp]); }
+const drives = [];
+// Town: grid trips from home (0,0), blocks of 0.6 km, rotated a little.
+for (let k = 0; k < 90; k++) {
+  const tx = Math.round((R() * 2 - 1) * (k < 50 ? 8 : 16)), ty = Math.round((R() * 2 - 1) * (k < 50 ? 8 : 16));
+  const pts = [[0, 0]]; let x = 0, y = 0;
+  const xFirst = R() < .5;
+  const step = (dx, dy) => { x += dx * .6; y += dy * .6; pts.push([x, y]); };
+  if (xFirst) { while (Math.round(x / .6) !== tx) step(Math.sign(tx - x / .6), 0); while (Math.round(y / .6) !== ty) step(0, Math.sign(ty - y / .6)); }
+  else { while (Math.round(y / .6) !== ty) step(0, Math.sign(ty - y / .6)); while (Math.round(x / .6) !== tx) step(Math.sign(tx - x / .6), 0); }
+  drives.push(pts.map(([px, py]) => [px * 0.97 - py * 0.24, px * 0.24 + py * 0.97]));
+}
+// The long trip, twice (there and back on the same road), plus the town loop at the end.
+const highland = wiggle(curve([2, 1], [80, -10], [150, 40], [220, 120], 260), 1.2, 21);
+drives.push(highland, [...highland].reverse());
+drives.push(wiggle(curve([220, 120], [226, 128], [232, 118], [222, 112], 40), .5, 22));
+// A coastal day trip south-east and back.
+const coast = wiggle(curve([3, -2], [30, -40], [60, -55], [95, -60], 120), 1, 31);
+drives.push(coast, coast);
+// Regional drives west and north.
+drives.push(wiggle(curve([-3, 0], [-30, 10], [-50, 30], [-70, 28], 90), 1, 41));
+drives.push(wiggle(curve([0, 4], [10, 30], [-5, 55], [8, 75], 90), 1, 42));
+drives.push(wiggle(curve([5, 3], [25, 20], [40, 25], [55, 45], 80), 1, 43));
+
+// Frame every line (4:3), with a margin.
+let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+for (const d of drives) for (const [x, y] of d) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+const W = 361, H = 271, M = 22;
+const scale = Math.min((W - 2 * M) / (maxX - minX), (H - 2 * M) / (maxY - minY));
+const ox = (W - (maxX - minX) * scale) / 2, oy = (H - (maxY - minY) * scale) / 2;
+const px = ([x, y]) => [ox + (x - minX) * scale, H - (oy + (y - minY) * scale)];
+
+function dotsSVG(theme, pitch) {
+  const counts = new Map();
+  for (const d of drives) {
+    const seen = new Set();
+    for (let i = 1; i < d.length; i++) {
+      const a = px(d[i - 1]), b = px(d[i]); const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (pitch / 3)));
+      for (let s = 0; s <= n; s++) { const t = s / n; const cx = Math.floor((a[0] + (b[0] - a[0]) * t) / pitch), cy = Math.floor((a[1] + (b[1] - a[1]) * t) / pitch); seen.add(cx + "," + cy); }
+    }
+    for (const k of seen) counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const max = Math.log(1 + 30);
+  const dark = theme === "dark";
+  const color = dark ? "236,186,142" : "158,92,48";
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  if (dark) s += `<defs><filter id="g${pitch}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#g${pitch})">`;
+  else s += `<g>`;
+  const scaleR = pitch / 5;
+  for (const [k, c] of counts) {
+    const [cx, cy] = k.split(",").map(Number); const w = Math.min(1, Math.log(1 + c) / max);
+    const r = (1.25 + 1.35 * w) * scaleR, a = 0.6 + 0.4 * w;
+    s += `<circle cx="${(cx + .5) * pitch}" cy="${(cy + .5) * pitch}" r="${r.toFixed(2)}" fill="rgba(${color},${a.toFixed(2)})"/>`;
+  }
+  return s + `</g></svg>`;
+}
+
+function linesSVG(theme) {
+  const dark = theme === "dark";
+  const color = dark ? "228,176,134" : "176,108,62";
+  const d = drives.map(dr => "M" + dr.map(p => px(p).map(v => v.toFixed(1)).join(" ")).join("L")).join("");
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  // Each drive its own path so overlaps add up (as the four overlays do on the map).
+  for (const dr of drives) { const p = "M" + dr.map(q => px(q).map(v => v.toFixed(1)).join(" ")).join("L");
+    s += `<path d="${p}" fill="none" stroke="rgba(${color},${dark ? .08 : .07})" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  for (const dr of drives) { const p = "M" + dr.map(q => px(q).map(v => v.toFixed(1)).join(" ")).join("L");
+    s += `<path d="${p}" fill="none" stroke="rgba(${color},${dark ? .35 : .4})" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return s + `</svg>`;
+}
+
+const exp = `<div class="exp"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></div>`;
+function page(theme, art) {
+  return `<div class="page ${theme}"><h3>Your Footprint</h3><div class="img">${art}${exp}</div>
+    <div class="figs"><div class="fig"><div class="n">137<small>km²</small></div><div class="c">Explored</div></div>
+    <div class="fig"><div class="n cu">397<small>km</small></div><div class="c">Road driven</div></div></div></div>`;
+}
+const fig = (inner, tag, cap) => `<figure>${inner}<figcaption>${tag}${cap}</figcaption></figure>`;
+const rec = '<span class="tag rec">RECOMMENDED</span>', alt = '<span class="tag alt">ALTERNATIVE</span>';
+document.getElementById("a").innerHTML = [
+  fig(page("light", dotsSVG("light", 5)), rec, "<b>Light.</b> Copper dots on a faintly darker Ivory panel; the town is a dense cluster, the trip a dotted trail."),
+  fig(page("dark", dotsSVG("dark", 5)), rec, "<b>Dark.</b> Light Copper dots with a soft glow on Charcoal: night lights seen from above."),
+].join("");
+document.getElementById("a2").innerHTML = [
+  fig(page("light", dotsSVG("light", 3.5)), alt, "<b>Light, finer.</b> Reads closer to a road; the town fills in more."),
+  fig(page("dark", dotsSVG("dark", 3.5)), alt, "<b>Dark, finer.</b>"),
+].join("");
+document.getElementById("b").innerHTML = [
+  fig(page("light", linesSVG("light")), alt, "<b>Light, lines.</b> Each drive a translucent Copper line; overlaps add up."),
+  fig(page("dark", linesSVG("dark")), alt, "<b>Dark, lines.</b> The Explorer's look without its map."),
+].join("");
+</script>
+</body>
+</html>

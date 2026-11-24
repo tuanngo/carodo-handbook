@@ -1,6 +1,6 @@
 # Passport Footprint redesign and the Footprint Explorer
 
-Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); **S3 done** (`7d08bc0`, glow revised in Addendum D, look kept by the owner); **S4 done** (`b2c7efd`, with D8; every period names its days, a fitted dates sheet with Apply, selection haptics, rolling figures); a review and polish pass in a later session; next S5.
+Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); **S3 done** (`7d08bc0`, glow revised in Addendum D, look kept by the owner); **S4 done** (`b2c7efd`, with D8; every period names its days, a fitted dates sheet with Apply, selection haptics, rolling figures); a review and polish pass in a later session; **S5 done** (`1b2a546`); next: the handoff below.
 
 Outcome: Passport's "Your Footprint" becomes an editorial section: a heading, a large all-time map,
 two figures under it. Tapping it opens a **Footprint Explorer**, a full-screen map presented from
@@ -645,4 +645,76 @@ Owner, 2026-11-24, **revises D27 and D28**:
 | D28 | Open on every line | Open on the main region (`HistoryFraming`: busiest whole-degree cell of the last year's drives, their centres framed, at least 4 km); Fit still frames every line |
 
 S3 stays uncommitted until the owner reviews the whole Explorer on the iPhone.
+
+---
+
+# Addendum E (2026-11-24): the Passport's Footprint as dots
+
+On the owner's iPhone the dark snapshot with the glow read poorly in both appearances: in Light
+the map under the lines came out a flat grey band, in Dark the dusk and the veil left a thin line
+on black, and a fixed dark block clashed with a Light Passport. Owner, 2026-11-24, **revises D10,
+D13 (for the Passport) and D26**: the Footprint is drawn as **dots, no map** (board
+`design/mockups/passport/footprint-dots.png`, A chosen over a finer grid A′ and lines B):
+
+- A 5 pt grid on the image; every cell a redacted line crosses is a dot, radius 1.25–2.6 pt and
+  opacity 0.6–1 on a log of the lines through it (full from 30). `FootprintDots`, pure, off the
+  main actor; drawn with a SwiftUI `Canvas`.
+- Light and Dark each: Copper Deep on a shade off the Ivory page; the glow's light Copper with a
+  soft glow on Charcoal. No snapshot, no MapKit quota, no tiles; the footprint branch of
+  `JourneyMapSnapshotService` and the `footprintLineWidth` tokens are removed.
+- The Explorer keeps its map and its glow; the Map tab keeps its looks.
+
+**Follow-up (not started):** the Footprint *layer* on the Explorer and the Map tab drawn as the
+same dots (one dot per square merged to the view, weighted by `cellCounts`), so Footprint reads
+the same everywhere. Routes and Discovery stay lines (a dot per 300 m square says nothing about a
+road at street zoom). Needs a dot renderer on `MKMapView` and a CPU and GPU check on the iPhone.
+
+---
+
+# Handoff (2026-11-24): the next session
+
+State at handoff: S1 `1ceb60b`, S2 `64e2cce`, S3 `7d08bc0`, S4 `b2c7efd`, **S5 `1b2a546`**
+(editorial section, `PassportViewModel` without a scope, the Footprint as dots with its figures in
+the panel and every state in the same panel, the snapshot's footprint branch removed; `task lint`,
+`task test` (3068) and `task warnings` passed) committed in carodo-ios. Next: steps 1–4 below. The working tree is shared with the Journey Detail and
+Journey analytics sessions: stage S5's paths only (the S3/S4 way: a worktree at HEAD, the files
+copied, `xcodegen generate` there, blobs staged with `git update-index`).
+
+```text
+Outcome: the Footprint Explorer and the Passport's Footprint reviewed and polished, the Map tab's
+  old Passport focus removed, and the Footprint layer drawn as dots on both maps.
+User story: as a driver I open my Footprint from the Passport and explore every drive on a calm
+  dark map, with the same dots for "where I have been" everywhere.
+Existing behaviour (files read): Features/Map/Views/FootprintExplorer{View,Panel,DatesSheet}.swift,
+  Features/Map/ViewModels/FootprintExplorerModel.swift, Core/Atlas/{HistoryAtlas,HistoryFraming}.swift,
+  Features/Map/Views/AtlasOverlays.swift (glow), Core/Journal/FootprintDots.swift,
+  Features/Passport/Views/PassportExplorationSection.swift, Features/Passport/ViewModels/PassportViewModel.swift.
+Owner decisions needed: none for steps 1–3; step 4 needs the dot look on a live map (D30 below).
+Spec (Ready?) and mockups: docs/specs/navigation.md (Footprint Explorer), docs/specs/passport.md §2;
+  board design/mockups/passport/footprint-dots.png (A chosen).
+Steps, in order:
+  1. Audit with the Swift skills, read-only first: swiftui-pro on the views above,
+     swift-concurrency-pro on the models, HistoryAtlas and FootprintDots; report findings ranked;
+     fix the agreed ones as one commit (polish), with screenshots.
+  2. Check what the simulator could not: the empty and failed Footprint panels (a .carodo made for
+     each: drives with no GPS route, drives all inside Home), the dates sheet's date popover in
+     Light, the zoom transition from the Passport.
+  3. S6: delete MapIntent, AppState.mapIntent/openMap, MapFocusChip, focusAtlas, Focus, the focus.*
+     strings and MapIntentTests; FootprintExplorerModelTests keeps its own fakes (move shared ones
+     to CarodoTests/Support if two files still need them).
+  4. Footprint layer as dots on the Explorer and the Map tab (Addendum E follow-up): one dot per
+     square merged to the view, weighted by HistoryAtlas.cellCounts; Routes and Discovery stay lines.
+Acceptance criteria: task lint, task test, task warnings pass after the last change; screenshots
+  Light, Dark, xxxLarge, Vietnamese of every state touched; the Map tab unchanged except step 4.
+Non-goals: Visited Places (D15–D17) and Discoveries (D18–D25); the glow on the Map tab (Addendum C).
+Constraints: no other session's files; MapKit overlays stay a handful per layer (ADR 0015); a
+  screen at rest under 1 % CPU on the iPhone.
+Validation commands/device checks: task lint, task test, task warnings; on the iPhone: Explorer
+  open over a long history (memory, first frame), period switching, the dots layer's CPU and GPU.
+Do not: commit another session's hunks; add a launch flag read by a view or model.
+```
+
+| # | Decision for step 4 | Recommendation |
+|---|---|---|
+| D30 | The Footprint layer's look on a live map | Dots in the squares' centres, radius by zoom and weight, the fog kept only on the Map tab in Light; drawn by one custom overlay renderer (not one polygon per dot) |
 
