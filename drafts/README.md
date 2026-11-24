@@ -10,4 +10,5 @@ here in the same step.
 | [`achievements.md`](achievements.md) (Ready) | Road Miles and Faithful Car in tiers from the device's history; no points or levels; a bundled catalogue, served later |
 | [`badge-ledger.md`](badge-ledger.md) (Approved) | Badge unlock ledger and instance state, per-field merge rules for iCloud, explicit publishing through the outbox, contract and D1 changes, vehicle archive |
 | [`passport-v2.md`](passport-v2.md) (Draft) | Driving Passport V2: identity, Footprint, Places Visited, highlights and milestones on one achievement engine, Rhythm strip, Garage preview; four slices |
+| [`footprint-explorer.md`](footprint-explorer.md) (Draft) | Footprint Explorer: a full-screen dark history map from the Passport with periods, layers, a three-figure summary and the history glow; the Passport's Footprint as an editorial section |
 | [`weather.md`](weather.md) (Draft) | Weather on a drive: looked up after saving (start, end, hourly) with WeatherKit, shown on the detail page and the share card; blocked on the paid developer account |

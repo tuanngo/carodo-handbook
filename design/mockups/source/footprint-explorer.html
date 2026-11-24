@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Footprint Explorer</title>
+<!-- Synthetic geography only: an invented coast, three invented towns, generated drives. No real
+     route, no real place (plans/passport-footprint-explorer.md, S0). Line widths are points at
+     phone size (non-scaling strokes), so the glow variants compare as the iPhone would draw them. -->
+<style>
+  :root { --charcoal:#242321; --copper:#BD8053; --copperDark:#D09264; --ivory:#F3EEE5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1a1917; color:var(--ivory); font-family:-apple-system,"SF Pro Text",system-ui,sans-serif; padding:44px 40px 60px; width:2310px; }
+  h1 { font-size:30px; margin:0 0 6px; font-weight:700; }
+  h2 { font-size:22px; margin:56px 0 6px; font-weight:650; }
+  p.lead { margin:0 0 18px; color:#b9b3a8; font-size:15px; max-width:1900px; line-height:1.45; }
+  .row { display:flex; gap:34px; align-items:flex-start; }
+  figure { margin:0; flex:none; }
+  figcaption { font-size:13.5px; color:#b9b3a8; margin-top:10px; line-height:1.45; width:393px; }
+  figcaption b { color:var(--ivory); font-weight:650; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; padding:2px 7px; border-radius:6px; margin-right:6px; }
+  .tag.rec { background:var(--copper); color:var(--charcoal); }
+  .tag.alt { background:#3a3835; color:#cfc9be; }
+  .notes { font-size:14.5px; color:#cfc9be; line-height:1.55; max-width:1900px; margin:22px 0 0; padding-left:20px; }
+  .notes b { color:var(--ivory); }
+  code { font-size:13px; color:#e3c7ad; }
+
+  .phone { position:relative; width:393px; height:852px; overflow:hidden; border-radius:44px; border:1px solid #3a3835; background:#1d1e21; }
+  .phone.light { --bg:243,238,229; --card:251,248,242; --text:36,35,33; --text2:119,115,109; --accent:150,94,54; --sep:222,214,201; }
+  .phone.dark  { --bg:30,29,27; --card:40,38,35; --text:243,238,229; --text2:164,158,149; --accent:208,146,100; --sep:78,74,68; }
+  .phone.page { background:rgb(var(--bg)); color:rgb(var(--text)); }
+  .phone svg.full { position:absolute; left:0; top:0; width:393px; height:852px; }
+  .status { position:absolute; top:0; left:0; right:0; height:54px; padding:18px 34px 0; font-weight:650; font-size:16px; display:flex; justify-content:space-between; z-index:9; color:inherit; }
+  .phone.explorer .status { color:var(--ivory); }
+  .status i { font-style:normal; font-size:12px; letter-spacing:1px; padding-top:2px; }
+
+  /* Explorer chrome: always on the dark map, so always the dark glass */
+  .glass { background:rgba(36,35,33,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:var(--ivory); box-shadow:0 4px 18px rgba(0,0,0,.35); border:.5px solid rgba(243,238,229,.12); }
+  .btn { position:absolute; z-index:8; width:44px; height:44px; border-radius:22px; display:flex; align-items:center; justify-content:center; }
+  .btn svg { width:19px; height:19px; stroke:var(--ivory); fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+  .btn.on svg { stroke:var(--copperDark); }
+  .col { position:absolute; z-index:8; right:14px; top:62px; width:44px; border-radius:22px; display:flex; flex-direction:column; }
+  .col div { height:46px; display:flex; align-items:center; justify-content:center; }
+  .col div + div { border-top:.5px solid rgba(243,238,229,.16); }
+  .col svg { width:20px; height:20px; stroke:var(--ivory); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+  .bottom { position:absolute; z-index:8; left:12px; right:12px; bottom:26px; border-radius:26px; padding:12px 12px 10px; }
+  .figs { display:flex; justify-content:space-between; gap:6px; padding:2px 8px 10px; }
+  .fig { min-width:0; }
+  .fig .n { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap; }
+  .fig .n small { font-size:14px; font-weight:500; color:#a49e95; margin-left:2px; }
+  .fig .n.cu { color:var(--copperDark); }
+  .fig .c { font-size:12.5px; color:#a49e95; margin-top:1px; }
+  .seg { display:flex; background:rgba(243,238,229,.08); border-radius:15px; padding:3px; gap:2px; }
+  .seg span { flex:1; text-align:center; font-size:13.5px; font-weight:600; padding:7px 4px; border-radius:12px; color:#d8d2c7; white-space:nowrap; }
+  .seg span.sel { background:rgba(243,238,229,.92); color:var(--charcoal); }
+  .seg span.ic { flex:0 0 44px; display:flex; align-items:center; justify-content:center; }
+  .seg span.ic svg { width:17px; height:17px; stroke:#d8d2c7; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .seg span.ic.sel svg { stroke:var(--charcoal); }
+  .range { font-size:13px; color:#cfc9be; text-align:center; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .dimmed .figs { opacity:.45; }
+  .spinner { position:absolute; left:50%; margin-left:-8px; top:-26px; width:16px; height:16px; border-radius:50%; border:2px solid rgba(243,238,229,.25); border-top-color:var(--ivory); }
+
+  /* xxxLarge: Dynamic Type stops here; the strip stacks */
+  .xl .fig .n { font-size:27px; }
+  .xl .fig .n small { font-size:19px; }
+  .xl .fig .c { font-size:17px; }
+  .xl .figs { flex-direction:column; gap:8px; }
+  .xl .fig { display:flex; align-items:baseline; justify-content:space-between; }
+  .xl .seg span { font-size:18px; padding:9px 3px; }
+  .xl .range { font-size:17px; }
+
+  .legend { position:absolute; z-index:8; left:12px; border-radius:16px; padding:10px 12px 8px; font-size:12px; }
+  .legend .t { font-size:11.5px; font-weight:600; color:#a49e95; margin-bottom:6px; }
+  .legend .r { display:flex; align-items:center; gap:9px; margin-bottom:6px; font-weight:600; }
+  .legend .r i { display:block; width:20px; border-radius:3px; }
+
+  .pop { position:absolute; z-index:10; right:14px; top:116px; width:288px; border-radius:20px; padding:10px 8px 6px; }
+  .pop .h { font-size:13px; font-weight:600; color:#a49e95; padding:2px 12px 6px; }
+  .pop .it { display:flex; gap:12px; align-items:center; padding:8px 12px; min-height:44px; }
+  .pop .it svg.i { width:21px; height:21px; flex:none; stroke:#a49e95; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .pop .it.sel svg.i { stroke:var(--copperDark); }
+  .pop .it b { display:block; font-size:15px; font-weight:600; }
+  .pop .it.sel b { color:var(--copperDark); }
+  .pop .it span { display:block; font-size:12.5px; color:#a49e95; }
+  .pop .ck { margin-left:auto; color:var(--copperDark); font-weight:700; font-size:14px; }
+  .pop hr { border:0; border-top:.5px solid rgba(243,238,229,.16); margin:4px 12px; }
+  .tog { margin-left:auto; width:51px; height:31px; border-radius:16px; background:rgba(120,120,128,.36); position:relative; flex:none; }
+  .tog::after { content:""; position:absolute; left:2px; top:2px; width:27px; height:27px; border-radius:50%; background:#fff; }
+  .pop .note { font-size:12px; color:#a49e95; padding:0 12px 8px 45px; line-height:1.35; }
+  .scrim { position:absolute; inset:0; z-index:9; background:rgba(0,0,0,.18); }
+
+  .sheet { position:absolute; z-index:11; left:0; right:0; bottom:0; border-radius:30px 30px 0 0; background:rgba(40,38,35,.98); padding:8px 20px 40px; color:var(--ivory); }
+  .grab { width:36px; height:5px; border-radius:3px; background:rgba(164,158,149,.4); margin:0 auto 12px; }
+  .sheet .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .sheet .hd b { font-size:17px; font-weight:650; }
+  .sheet .hd span { color:var(--copperDark); font-weight:650; font-size:17px; }
+  .sheet .hd span.x { color:#a49e95; font-weight:500; }
+  .sheet .fr { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:.5px solid rgba(243,238,229,.14); font-size:17px; }
+  .sheet .fr em { font-style:normal; background:rgba(243,238,229,.1); padding:6px 11px; border-radius:9px; font-variant-numeric:tabular-nums; }
+  .sheet .fr em.on { color:var(--copperDark); }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px 0; text-align:center; font-size:15.5px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .cal .w { font-size:11.5px; color:#a49e95; font-weight:600; }
+  .cal .d { height:36px; line-height:36px; }
+  .cal .in { background:rgba(208,146,100,.22); }
+  .cal .e { background:var(--copperDark); color:var(--charcoal); font-weight:700; border-radius:18px; }
+  .cal .m { color:#6b665e; }
+  .sheet .mh { display:flex; justify-content:space-between; font-weight:650; font-size:16px; margin-top:14px; }
+  .sheet .mh span { color:var(--copperDark); }
+
+  .empty { position:absolute; z-index:8; left:40px; right:40px; top:330px; text-align:center; font-size:16px; line-height:1.4; color:#d8d2c7; padding:16px 18px; border-radius:18px; }
+
+  /* Passport page */
+  .pg { position:absolute; left:0; right:0; top:54px; bottom:0; padding:0 16px; }
+  .pg .prev { height:118px; border-bottom:.5px solid rgba(var(--sep),1); margin:0 0 30px; padding-top:8px; }
+  .pg .prev .bar { height:12px; border-radius:6px; background:rgba(var(--text2),.16); margin:10px 0; }
+  .pg h3 { margin:0 0 12px; font-size:22px; font-weight:700; letter-spacing:-.3px; }
+  .snap { position:relative; width:361px; height:271px; border-radius:22px; overflow:hidden; background:#1d1e21; }
+  .snap svg { position:absolute; inset:0; width:361px; height:271px; }
+  .snap .exp { position:absolute; right:10px; bottom:10px; width:34px; height:34px; border-radius:17px; display:flex; align-items:center; justify-content:center; }
+  .snap .exp svg { position:static; width:15px; height:15px; stroke:var(--ivory); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .snap .legal { position:absolute; left:10px; bottom:9px; font-size:10.5px; color:rgba(243,238,229,.75); font-weight:600; }
+  .pfigs { display:flex; gap:36px; margin-top:14px; }
+  .pfig .n { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
+  .pfig .n small { font-size:17px; font-weight:500; color:rgb(var(--text2)); margin-left:2px; }
+  .pfig .n.cu { color:rgb(var(--accent)); }
+  .pfig .c { font-size:14px; color:rgb(var(--text2)); margin-top:1px; display:flex; gap:5px; align-items:center; }
+  .pfig .c svg { width:14px; height:14px; stroke:rgb(var(--text2)); fill:none; stroke-width:1.8; }
+  .pg .next { margin-top:40px; }
+  .pg .next .tiles { display:flex; gap:10px; margin-top:12px; }
+  .pg .next .tiles div { flex:1; height:96px; border-radius:16px; background:rgba(var(--text2),.12); }
+  .xlp h3 { font-size:28px; }
+  .xlp .pfigs { flex-direction:column; gap:12px; }
+  .xlp .pfig .n { font-size:33px; }
+  .xlp .pfig .n small { font-size:22px; }
+  .xlp .pfig .c { font-size:19px; }
+  .tabbar { position:absolute; z-index:9; left:18px; right:86px; bottom:26px; height:60px; border-radius:30px; display:flex; justify-content:space-around; align-items:center; font-size:10px; font-weight:600; }
+  .phone.light .tabbar { background:rgba(251,248,242,.9); box-shadow:0 4px 18px rgba(0,0,0,.12); color:rgb(119,115,109); }
+  .phone.dark .tabbar { background:rgba(40,38,35,.9); box-shadow:0 4px 18px rgba(0,0,0,.4); color:rgb(164,158,149); }
+  .tabbar span { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tabbar span i { width:22px; height:18px; border-radius:5px; background:currentColor; opacity:.55; display:block; }
+  .tabbar span.sel { color:rgb(var(--accent)); }
+  .tabbar span.sel i { opacity:1; }
+  .start { position:absolute; z-index:9; right:18px; bottom:26px; width:60px; height:60px; border-radius:30px; background:var(--copper); box-shadow:0 4px 18px rgba(0,0,0,.25); }
+  .start::after { content:""; position:absolute; left:23px; top:19px; border-left:18px solid var(--ivory); border-top:11px solid transparent; border-bottom:11px solid transparent; }
+
+  .detail { width:393px; height:393px; border-radius:24px; overflow:hidden; border:1px solid #3a3835; background:#1d1e21; }
+  .detail svg { width:393px; height:393px; display:block; }
+</style>
+</head>
+<body>
+<h1>Passport · Your Footprint and the Footprint Explorer</h1>
+<p class="lead">S0 of <code>plans/passport-footprint-explorer.md</code>; spec draft <code>drafts/footprint-explorer.md</code>. One invented
+coast with three invented towns, about 120 generated drives: a dense home town, two roads out, a far trip south. Every frame draws the same drives.
+The map is MapKit's muted dark Standard, drawn by hand; the lines are drawn as <code>MKMultiPolylineRenderer</code> draws them (each style
+one path stroked once, so a road driven forty times is drawn once, not forty times brighter). Recommendations are tagged; nothing here is approved yet.</p>
+
+<h2>1 · Routes in the Explorer: the history glow (D27, D29)</h2>
+<p class="lead">The Explorer opened from the Passport, All time, Routes, framed on every drive (D28). The first frame is today's Map-tab history style on
+the same dark map, for comparison. The two glow intensities are the ones to try on the iPhone; the last frame is B without the dimming, to show what
+the dimming polygon is worth.</p>
+<div class="row" id="glow"></div>
+<div class="row" style="margin-top:28px" id="glowDetail"></div>
+
+<h2>2 · Passport: "Your Footprint" as an editorial section (D10, D26, S5)</h2>
+<p class="lead">No card, no period picker: a heading, the all-time map as a still image in the page gutters (4:3), two figures under it. The map is
+dark in both appearances (D13), with glow B and the veil faded into the map's own dark ground. The expand mark is a symbol only (no new copy); the
+whole image is one button that opens the Explorer with a zoom transition.</p>
+<div class="row" id="passport"></div>
+
+<h2>3 · Explorer: the other layers, the controls, the periods (D1, D4, D5, D15, S4)</h2>
+<p class="lead">The same chrome on every layer: Close top leading; the control column top trailing (Layers, Map style, Fit); the summary and the
+period bar at the foot. Discovery and Footprint keep today's looks (no glow, owner 2026-11-15), on the same dimmed dark map.</p>
+<div class="row" id="layers"></div>
+
+<h2>4 · States, xxxLarge and Vietnamese</h2>
+<p class="lead">A period switch dims the old figures under a progress mark until the new ones are ready (never the old period's figures under the new
+label); an empty period says so in one line (today's Passport copy); xxxLarge stacks the summary; Vietnamese as written for the catalog (the owner reviews the copy).</p>
+<div class="row" id="states"></div>
+
+<ul class="notes">
+  <li><b>Glow A</b>: halo Copper 10 % at 6 pt under a core Copper 42 % at 1.8 pt, no casing. <b>Glow B</b>: halo 18 % at 8 pt, core 62 % at 2.2 pt. Both on a Charcoal dimming polygon at 40 % over MapKit's roads (D29), Routes only.
+    <b>Today</b>: Copper 3 pt on a Charcoal casing 4.5 pt (<code>CarodoRouteStyle.historyLineWidth</code>).</li>
+  <li><b>What the glow does not do</b>: one <code>MKMultiPolyline</code> per stroke is painted once, so overlapping drives do not add up. Brightness reads where the
+    halo of nearby roads meet (a town glows as a whole), not where one road was driven often. Frequency stays Discovery's job (Familiar); no layer split (Addendum B, lesson 3).</li>
+  <li><b>New copy</b> (English / Vietnamese, for the owner): "Custom" / "Tùy chọn" (the calendar segment's VoiceOver label), "Choose dates" / "Chọn khoảng ngày", "Fit to my drives" / "Xem toàn bộ các chuyến" (VoiceOver of Fit),
+    "Open the explorer" / "Mở bản đồ khám phá" (VoiceOver hint of the Passport map, replacing <code>footprint.openHint</code>). Everything else reuses today's catalog: the layer names, <code>scope.*</code>, <code>explored.caption</code>, <code>roadDriven.caption</code>,
+    <code>newRoad.caption</code>, <code>distance</code>, <code>footprint.empty.*</code>, <code>close</code>, <code>done</code>, <code>places</code>.</li>
+  <li><b>Visited places</b> (D15–D17): the switch is in the Layers popover, off on every open; on, only named saved places and named detected places more than 500 m outside every private circle, never Home, Work, School, Family. Not drawn on in this board.</li>
+</ul>
+
+<script>
+// ---------- deterministic synthetic world (0..1000 units) ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(7);
+
+function town(cx, cy, radius, step, angle, seed) {
+  const r = rng(seed), a = angle * Math.PI / 180, nodes = new Map();
+  const n = Math.ceil(radius / step);
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const x0 = i * step, y0 = j * step;
+    if (Math.hypot(x0, y0 * 1.15) > radius) continue;
+    const jx = (r() - .5) * step * .28, jy = (r() - .5) * step * .28;
+    nodes.set(i + "," + j, [cx + (x0 + jx) * Math.cos(a) - (y0 + jy) * Math.sin(a), cy + (x0 + jx) * Math.sin(a) + (y0 + jy) * Math.cos(a)]);
+  }
+  return { nodes, n };
+}
+const M = town(470, 470, 120, 15, 14, 11), B = town(230, 175, 55, 14, -8, 12), C = town(600, 880, 48, 14, 22, 13);
+
+function gridPath(T, from, to, r) {
+  const pts = [];
+  let [i, j] = from; const [ti, tj] = to;
+  const push = () => { const p = T.nodes.get(i + "," + j); if (p) pts.push(p); };
+  push();
+  const iFirst = r() < .5;
+  const mid = Math.round(i + (ti - i) * r());
+  const walkI = (lim) => { while (i !== lim) { i += Math.sign(lim - i); push(); } };
+  const walkJ = (lim) => { while (j !== lim) { j += Math.sign(lim - j); push(); } };
+  if (iFirst) { walkI(mid); walkJ(tj); walkI(ti); } else { walkJ(tj); walkI(ti); }
+  return pts;
+}
+function randomNode(T, r, maxRing) {
+  for (;;) { const i = Math.round((r() * 2 - 1) * maxRing), j = Math.round((r() * 2 - 1) * maxRing); if (T.nodes.has(i + "," + j)) return [i, j]; }
+}
+function curve(p0, p1, p2, p3, steps = 40) {
+  const out = [];
+  for (let k = 0; k <= steps; k++) { const t = k / steps, u = 1 - t;
+    out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); }
+  return out;
+}
+// Highways (base map) and the roads out that drives use.
+const hwyNorth = curve([420, 380], [360, 300], [300, 260], [245, 195]);
+const hwySouth = curve([540, 560], [600, 650], [650, 760], [610, 870]);
+const hillRoad = curve([380, 560], [260, 640], [150, 470], [215, 225], 60);
+const farSouth = curve([610, 880], [560, 940], [470, 980], [380, 995], 30);
+
+const drives = []; // { pts, cls }
+const r = rng(99);
+for (let k = 0; k < 96; k++) {
+  const home = [0, 1];
+  const to = k < 10 ? [5, -4] : randomNode(M, r, k < 40 ? 4 : 8);
+  const cls = k < 10 ? "familiar" : k < 18 ? "familiar" : k < 84 ? "explored" : "new";
+  drives.push({ pts: gridPath(M, home, to, r), cls });
+}
+for (let k = 0; k < 10; k++) {
+  const inB = gridPath(B, [0, 0], randomNode(B, r, 3), r);
+  drives.push({ pts: [...gridPath(M, [0, 1], [-3, -6], r), ...hwyNorth, ...inB], cls: k < 6 ? "explored" : "familiar" });
+}
+for (let k = 0; k < 6; k++) {
+  const inC = gridPath(C, [0, 0], randomNode(C, r, 3), r);
+  drives.push({ pts: [...gridPath(M, [0, 1], [4, 6], r), ...hwySouth, ...inC], cls: "new" });
+}
+drives.push({ pts: [...hillRoad], cls: "explored" });
+drives.push({ pts: [...hwySouth, ...farSouth], cls: "new" });
+
+// Base map: every street of each town, the highways, a coast and a river.
+const streets = [];
+for (const T of [M, B, C]) for (const [key, p] of T.nodes) {
+  const [i, j] = key.split(",").map(Number);
+  for (const nk of [(i + 1) + "," + j, i + "," + (j + 1)]) { const q = T.nodes.get(nk); if (q) streets.push([p, q]); }
+}
+const majors = [hwyNorth, hwySouth, hillRoad, farSouth, curve([0, 120], [300, 90], [600, 160], [1000, 60]), curve([470, 470], [520, 300], [700, 200], [760, 0])];
+const coast = "M770 0 C720 160 820 300 760 420 C700 560 800 640 760 760 C730 860 820 940 800 1000 L1000 1000 L1000 0Z";
+const river = "M0 610 C120 600 220 690 330 640 C420 600 520 620 560 600 C640 560 700 600 770 590";
+
+function d(pts) { return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"); }
+const allD = drives.map(x => d(x.pts)).join("");
+const byCls = c => drives.filter(x => x.cls === c).map(x => d(x.pts)).join("");
+
+// Footprint squares (about 300 m: 9 units here), each counted once.
+const cells = new Set(), CS = 9;
+for (const x of drives) for (let k = 1; k < x.pts.length; k++) {
+  const [a, b] = [x.pts[k - 1], x.pts[k]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3);
+  for (let s = 0; s <= n; s++) { const t = n ? s / n : 0; cells.add(Math.floor((a[0] + (b[0] - a[0]) * t) / CS) + "," + Math.floor((a[1] + (b[1] - a[1]) * t) / CS)); }
+}
+const squares = [...cells].map(c => { const [i, j] = c.split(",").map(Number); return `M${i*CS} ${j*CS}h${CS}v${CS}h-${CS}z`; }).join("");
+
+// ---------- rendering ----------
+const NS = 'vector-effect="non-scaling-stroke"';
+const stroke = (dd, color, w, op = 1, extra = "") => `<path d="${dd}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${NS} ${extra}/>`;
+let uid = 0;
+
+function mapSVG({ vb, cls = "full", w = 393, h = 852, layer = "routes", look = "B", dim = true, show = true }) {
+  const id = "m" + (uid++);
+  let s = `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" width="${w}" height="${h}">`;
+  // MapKit muted dark Standard, by hand
+  s += `<rect x="-500" y="-500" width="2000" height="2000" fill="#222427"/>`;
+  s += `<path d="M120 700 C200 650 320 760 300 880 C260 960 120 940 90 860Z" fill="#232a26"/>`;
+  s += `<path d="M560 230 C640 200 700 280 660 340 C620 380 540 330 560 230Z" fill="#232a26"/>`;
+  s += `<path d="${coast}" fill="#18212b"/>`;
+  s += stroke(river, "#18212b", 4);
+  for (const m of majors) s += stroke(d(m), "#3b3e43", 2.6);
+  s += stroke(streets.map(([p, q]) => `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(""), "#303236", 1);
+  if (dim) s += `<rect x="-500" y="-500" width="2000" height="2000" fill="#242321" fill-opacity=".4"/>`;
+  if (show) {
+    if (layer === "routes") {
+      if (look === "today") { s += stroke(allD, "#242321", 4.5, .7); s += stroke(allD, "#BD8053", 3); }
+      if (look === "A") { s += stroke(allD, "#BD8053", 6, .10); s += stroke(allD, "#BD8053", 1.8, .42); }
+      if (look === "B") { s += stroke(allD, "#C98A5C", 8, .18); s += stroke(allD, "#D09264", 2.2, .62); }
+      if (look === "thumb") { s += stroke(allD, "#C98A5C", 5, .18); s += stroke(allD, "#D09264", 1.4, .62); }
+    }
+    if (layer === "discovery") {
+      s += stroke(byCls("familiar"), "#88786B", 2.5);
+      s += stroke(byCls("explored"), "#B5A08C", 3);
+      s += stroke(byCls("new"), "#232323", 6.5);
+      s += stroke(byCls("new"), "#D08A58", 4);
+    }
+    if (layer === "footprint") {
+      s += `<defs><mask id="${id}"><rect x="-500" y="-500" width="2000" height="2000" fill="#fff"/><path d="${squares}" fill="#000"/></mask></defs>`;
+      s += `<rect x="-500" y="-500" width="2000" height="2000" fill="#242321" fill-opacity=".62" mask="url(#${id})"/>`;
+      s += `<path d="${squares}" fill="#BD8053" fill-opacity=".14" stroke="#D09264" stroke-opacity=".45" stroke-width=".8" ${NS}/>`;
+    }
+  }
+  return s + `</svg>`;
+}
+
+const ic = {
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  style: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+  routes: '<path d="M5 6c6 0 2 12 9 12h5"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="18" r="1.6"/>',
+  disc: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  foot: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  pin: '<path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+};
+const svgI = (k, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${ic[k]}</svg>`;
+
+const T = {
+  en: { allTime:"All time", month:"This month", year:"This year", dist:"Distance", explored:"Explored", road:"Road driven", newRoad:"New road",
+        title:"Your Footprint", layers:"Map layers", routes:"Routes", routesD:"Every drive as a line", disc:"Discovery", discD:"Roads you've discovered",
+        foot:"Footprint", footD:"Areas your drives have reached", places:"Places", newRoads:"New roads", exploredL:"Explored", familiar:"Familiar",
+        choose:"Choose dates", from:"From", to:"To", done:"Done", cancel:"Close", emptyMonth:"No journeys this month.", sep:"Sep 2026", custom:"1 Sep – 24 Nov 2026" },
+  vi: { allTime:"Tất cả", month:"Tháng này", year:"Năm nay", dist:"Quãng đường", explored:"Đã khám phá", road:"Đường đã đi", newRoad:"Đường mới",
+        title:"Những cung đường đã qua", layers:"Lớp bản đồ", routes:"Lộ trình", routesD:"Mỗi chuyến đi là một đường", disc:"Khám phá", discD:"Những cung đường bạn đã khám phá",
+        foot:"Dấu chân", footD:"Những vùng bạn đã lái xe qua", places:"Địa điểm", newRoads:"Đường mới", exploredL:"Đã khám phá", familiar:"Quen thuộc",
+        choose:"Chọn khoảng ngày", from:"Từ", to:"Đến", done:"Xong", cancel:"Đóng", emptyMonth:"Tháng này chưa có chuyến nào.", sep:"Tháng 9 2026", custom:"1/9 – 24/11/2026" },
+};
+const FIG = {
+  all:  { dist:["4.812", "4,812"], ex:["137", "137"], road:["1.240", "1,240"] },
+  year: { dist:["2.106", "2,106"], ex:["64", "64"], road:["86", "86"] },
+  month:{ dist:["312", "312"], ex:["9", "9"], road:["12", "12"] },
+};
+// Full-map framing: everything (D28). A 393×852 window over the world.
+const VB_ALL = "60 40 860 1000", VB_TOWN = "330 330 300 300", VB_SNAP = "40 20 900 990";
+
+function explorer({ lang = "en", layer = "routes", look = "B", dim = true, period = "all", xl = false, pop = false, sheet = false, loading = false, empty = false, vb = VB_ALL }) {
+  const t = T[lang], li = lang === "vi" ? 0 : 1, f = FIG[period === "custom" ? "year" : period];
+  const roadCap = period === "all" ? t.road : t.newRoad;
+  let s = `<div class="phone explorer${xl ? " xl" : ""}">`;
+  s += mapSVG({ vb, layer, look, dim, show: !empty });
+  s += `<div class="status"><span>9:41</span><i>●●●  ▮</i></div>`;
+  s += `<div class="btn glass" style="left:14px;top:62px">${svgI("close")}</div>`;
+  s += `<div class="col glass"><div>${svgI("layers")}</div><div>${svgI("style")}</div><div>${svgI("fit")}</div></div>`;
+  if (layer === "discovery") {
+    const top = xl ? 470 : 600;
+    s += `<div class="legend glass" style="top:${top}px;${xl ? "font-size:16px" : ""}"><div class="t">${t.disc}</div>` +
+      [[t.newRoads, "#D08A58", 4], [t.exploredL, "#B5A08C", 3], [t.familiar, "#88786B", 2.5]].map(([n, c, w]) => `<div class="r"><i style="height:${w}px;background:${c}"></i>${n}</div>`).join("") + `</div>`;
+  }
+  if (empty) s += `<div class="empty glass">${t.emptyMonth}</div>`;
+  const segs = [["all", t.allTime], ["year", t.year], ["month", t.month]];
+  s += `<div class="bottom glass${loading ? " dimmed" : ""}">${loading ? '<div class="spinner"></div>' : ""}`;
+  if (!empty) s += `<div class="figs">
+      <div class="fig"><div class="n">${f.dist[li]}<small>km</small></div><div class="c">${t.dist}</div></div>
+      <div class="fig"><div class="n">${f.ex[li]}<small>km²</small></div><div class="c">${t.explored}</div></div>
+      <div class="fig"><div class="n cu">${f.road[li]}<small>km</small></div><div class="c">${roadCap}</div></div></div>`;
+  s += `<div class="seg">` + segs.map(([k, n]) => `<span class="${k === period ? "sel" : ""}">${n}</span>`).join("") + `<span class="ic${period === "custom" ? " sel" : ""}">${svgI("cal")}</span></div>`;
+  if (period === "custom") s += `<div class="range">${t.custom}</div>`;
+  s += `</div>`;
+  if (pop) {
+    s += `<div class="scrim"></div><div class="pop glass" style="background:rgba(40,38,35,.96)"><div class="h">${t.layers}</div>` +
+      [["routes", t.routes, t.routesD], ["disc", t.disc, t.discD], ["foot", t.foot, t.footD]].map(([k, n, dd], i) =>
+        `<div class="it${i === 0 ? " sel" : ""}">${svgI(k, "i")}<div><b>${n}</b><span>${dd}</span></div>${i === 0 ? '<span class="ck">✓</span>' : ""}</div>`).join("") +
+      `<hr><div class="it">${svgI("pin", "i")}<div><b>${t.places}</b></div><div class="tog"></div></div></div>`;
+  }
+  if (sheet) {
+    const days = []; for (let k = 0; k < 1; k++) days.push(`<div class="d m">31</div>`);
+    for (let dd = 1; dd <= 30; dd++) days.push(`<div class="d ${dd === 1 ? "e" : "in"}">${dd}</div>`);
+    for (let dd = 1; dd <= 4; dd++) days.push(`<div class="d m">${dd}</div>`);
+    s += `<div class="scrim" style="background:rgba(0,0,0,.35)"></div><div class="sheet"><div class="grab"></div>
+      <div class="hd"><span class="x">${t.cancel}</span><b>${t.choose}</b><span>${t.done}</span></div>
+      <div class="fr">${t.from}<em class="on">${lang === "vi" ? "1 thg 9, 2026" : "1 Sep 2026"}</em></div>
+      <div class="fr">${t.to}<em>${lang === "vi" ? "24 thg 11, 2026" : "24 Nov 2026"}</em></div>
+      <div class="mh">${t.sep}<span>‹ ›</span></div>
+      <div class="cal">${(lang === "vi" ? ["T2","T3","T4","T5","T6","T7","CN"] : ["M","T","W","T","F","S","S"]).map(x => `<div class="w">${x}</div>`).join("")}${days.join("")}</div></div>`;
+  }
+  return s + `</div>`;
+}
+
+function passport({ theme = "light", lang = "en", xl = false }) {
+  const t = T[lang], li = lang === "vi" ? 0 : 1, f = FIG.all;
+  let s = `<div class="phone page ${theme}${xl ? " xlp" : ""}"><div class="status"><span>9:41</span><i>●●●  ▮</i></div><div class="pg">`;
+  s += `<div class="prev"><div class="bar" style="width:62%"></div><div class="bar" style="width:84%"></div><div class="bar" style="width:40%"></div></div>`;
+  s += `<h3>${t.title}</h3>`;
+  s += `<div class="snap">${mapSVG({ vb: VB_SNAP, cls: "", w: 361, h: 271, look: "thumb" })}` +
+       `<svg style="position:absolute;inset:0;width:361px;height:271px" viewBox="0 0 361 271"><defs><radialGradient id="veil${uid}" cx="50%" cy="50%" r="70%"><stop offset="55%" stop-color="#1d1e21" stop-opacity="0"/><stop offset="100%" stop-color="#1d1e21" stop-opacity=".75"/></radialGradient></defs><rect width="361" height="271" fill="url(#veil${uid++})"/></svg>` +
+       `<span class="legal"> Maps</span><div class="exp glass">${svgI("expand")}</div></div>`;
+  s += `<div class="pfigs"><div class="pfig"><div class="n">${f.ex[li]}<small>km²</small></div><div class="c">${t.explored} ${svgI("info")}</div></div>` +
+       `<div class="pfig"><div class="n cu">${f.road[li]}<small>km</small></div><div class="c">${t.road}</div></div></div>`;
+  s += `<div class="next"><div class="bar" style="height:20px;width:52%;border-radius:6px;background:rgba(var(--text2),.22)"></div><div class="tiles"><div></div><div></div><div></div></div></div>`;
+  s += `</div><div class="tabbar">` + ["Map", "Journeys", "Passport", "Feed"].map((n, i) => `<span class="${i === 2 ? "sel" : ""}"><i></i>${n}</span>`).join("") + `</div><div class="start"></div></div>`;
+  return s;
+}
+
+const fig = (inner, tag, cap) => `<figure>${inner}<figcaption>${tag}${cap}</figcaption></figure>`;
+const rec = '<span class="tag rec">RECOMMENDED</span>', alt = '<span class="tag alt">ALTERNATIVE</span>', ref = '<span class="tag alt">TODAY</span>';
+
+document.getElementById("glow").innerHTML = [
+  fig(explorer({ look: "today" }), ref, "<b>Today's history style</b> on the same dark map: Copper 3 pt on its casing. Opaque, so a town turns into a Copper mat; the casing adds the dark seams."),
+  fig(explorer({ look: "A" }), alt, "<b>Glow A, quiet.</b> Halo 10 %, 6 pt; core 42 %, 1.8 pt. Single roads almost disappear far out; reads best zoomed in."),
+  fig(explorer({ look: "B" }), rec, "<b>Glow B.</b> Halo 18 %, 8 pt; core 62 %, 2.2 pt. The roads out of town still read at All time; the town glows as a whole."),
+  fig(explorer({ look: "B", dim: false }), alt, "<b>Glow B without the dimming.</b> MapKit's roads compete with the lines: the case for the 40 % Charcoal polygon (D29)."),
+].join("");
+document.getElementById("glowDetail").innerHTML = [
+  fig(`<div class="detail">${mapSVG({ vb: VB_TOWN, cls: "", w: 393, h: 393, look: "today" })}</div>`, ref, "Zoomed on the home town: today's style."),
+  fig(`<div class="detail">${mapSVG({ vb: VB_TOWN, cls: "", w: 393, h: 393, look: "A" })}</div>`, alt, "Glow A at the same zoom."),
+  fig(`<div class="detail">${mapSVG({ vb: VB_TOWN, cls: "", w: 393, h: 393, look: "B" })}</div>`, rec, "Glow B at the same zoom: the street grid stays legible, crossings glow where halos meet."),
+].join("");
+document.getElementById("passport").innerHTML = [
+  fig(passport({ theme: "light" }), rec, "<b>Light.</b> The map stays dark (D13), the page Ivory; the figures as today (Explored with its (i), Road driven in Copper). No picker: the period lives in the Explorer."),
+  fig(passport({ theme: "dark" }), rec, "<b>Dark.</b> The same image (one cached snapshot for both appearances: the key drops the appearance)."),
+  fig(passport({ theme: "light", xl: true }), rec, "<b>xxxLarge.</b> The heading wraps, the figures stack; the image keeps its 4:3."),
+  fig(passport({ theme: "dark", lang: "vi" }), rec, "<b>Vietnamese.</b> Today's title \"Những cung đường đã qua\" and captions."),
+].join("");
+document.getElementById("layers").innerHTML = [
+  fig(explorer({ layer: "routes", pop: true }), rec, "<b>Layers popover</b>, as the Map tab's: Routes, Discovery, Footprint, then the Places switch, off on every open (D15)."),
+  fig(explorer({ layer: "discovery", period: "year" }), rec, "<b>Discovery, This year.</b> Today's look and legend; the year's first-driven roads New. The road figure says New road."),
+  fig(explorer({ layer: "footprint" }), rec, "<b>Footprint, All time.</b> Today's squares under the fog; the dimming polygon is off here (the fog does that job)."),
+  fig(explorer({ layer: "routes", period: "custom", sheet: true }), rec, "<b>Custom range.</b> The calendar segment opens a sheet: From and To, a graphical month. Done applies; the range shows under the bar."),
+].join("");
+document.getElementById("states").innerHTML = [
+  fig(explorer({ layer: "routes", period: "month", loading: true }), rec, "<b>Switching to This month.</b> The old figures dimmed under a progress mark until the month's are ready; the lines change with them."),
+  fig(explorer({ layer: "routes", period: "month", empty: true }), rec, "<b>An empty month.</b> One line, today's Passport copy; no figures, the map stays where it was."),
+  fig(explorer({ layer: "routes", xl: true }), rec, "<b>xxxLarge.</b> The summary stacks into three rows, the bar stays one line."),
+  fig(explorer({ layer: "routes", lang: "vi", period: "year" }), rec, "<b>Vietnamese, This year.</b> \"Quãng đường · Đã khám phá · Đường mới\"; numbers in the Vietnamese format."),
+  fig(explorer({ layer: "routes", lang: "vi", xl: true }), rec, "<b>Vietnamese at xxxLarge.</b> The longest captions; \"Tháng này\" still fits its segment."),
+].join("");
+</script>
+</body>
+</html>
