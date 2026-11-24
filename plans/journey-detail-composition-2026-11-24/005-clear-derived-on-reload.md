@@ -4,6 +4,7 @@
 
 ## Status
 
+- **DONE** (2026-11-24): `clearAnalysisOutputs` on reload / failed track; weather, commute, provinces cleared on reload and on failed secondary returns; race + failed-reload tests assert empty pace.
 - **Priority**: P1 · **Effort**: S · **Risk**: LOW · **Depends on**: 003, 004 · **Category**: bug
 - **Planned at**: commit `6c297b8`, 2026-11-24
 
@@ -31,9 +32,9 @@ Unknown-is-not-zero: after trim/reload or failed secondary read, pace/elevation/
 
 ## Done criteria
 
-- [ ] Failed reload never shows prior speedShares/elevation as facts
-- [ ] Weather/provinces hide when refresh fails after prior success
-- [ ] Tests + lint pass · README → DONE
+- [x] Failed reload never shows prior speedShares/elevation as facts
+- [x] Weather/provinces hide when refresh fails after prior success
+- [x] Tests + lint pass · README → DONE
 
 ## STOP conditions
 
