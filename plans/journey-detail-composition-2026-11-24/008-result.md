@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-24  
 **Against:** carodo-ios after plans 001–007 (`bd47273` and earlier on this series)  
-**Sizes now:** `JourneyDetailView` ~1069 lines · `JourneyDetailViewModel` ~1038 lines  
+**Sizes now (after PR A–C):** `JourneyDetailView` ~834 lines · `JourneyDetailMapHost` ~136 · `JourneyDetailStoryHost` ~169 · ViewModel still owns façade + loaders  
 
 ## Verdict
 
@@ -83,4 +83,8 @@ Schedule **PR A** when the next detail feature would otherwise touch `load(reque
 
 ## Follow-through
 
-**PR A started (2026-11-24):** `JourneyDetailRouteLoader`, `PassageLoader`, `ProvinceLoader`, `WeatherLoader` — façade still owns generation / `openTrack`. Next detail pieces (provinces-in-trip, acceleration) extend `RouteLoader` / province outcome rather than growing the VM.
+**PR A (2026-11-24, `0f3582d`):** `JourneyDetailRouteLoader`, `PassageLoader`, `ProvinceLoader`, `WeatherLoader` — façade still owns generation / `openTrack`. Next detail pieces (provinces-in-trip, acceleration) extend `RouteLoader` / province outcome rather than growing the VM.
+
+**PR B (`af33232`):** `JourneyDetailMapHost` — map layer, top fade, weather badge; inputs exclude `sheetDrag.translation` (006-safe).
+
+**PR C (`490a518`):** `JourneyDetailStoryHost` — `JourneyStorySheet` + story sections; owns the drag binding. Chrome (toolbar / date header / covers) stays on `JourneyDetailView`. **Stop here** unless Instruments shows whole-page invalidation (PR D skipped for now). Device check still recommended: sheet drag must not thrash the map.
