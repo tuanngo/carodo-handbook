@@ -1,6 +1,10 @@
 # Tunnels and toll stations on a journey — bundled OSM layers, matched on the device
 
-Status: **S1–S4 built and committed (2026-11-23); S5 (Replay and the video) next.** Commits:
+Status: **S1–S5 built and committed; the final whole-branch review done and its fixes committed
+(carodo-ios `770ef82`, `3ae5783`, `5e42fac`, 2026-11-24).** Open: TD-91, TD-92, TD-94–TD-97, KL-12,
+PV-47 (now also: a tunnel where GPS held, an urban underpass and twin bores, recorded on the
+iPhone). Next, each its own plan: the Passport's year figures (`passageCounts`), fees on the server.
+Earlier status: Commits:
 `carodo-geodata` `f8d3604` (tunnels), `372306c` (tolls); `carodo-ios` `8663bff` (decode + bundle),
 `519e387` (`NearRouteIndex`), `e8c9689` (`PassageAnalysis`), `c8534cb` (tunnel gaps), `332cfc5`
 (`trip_passages`, `road_match`), `9b40e8a` (15 m margin, owner), `d88e47e` (Journey Detail: map,
