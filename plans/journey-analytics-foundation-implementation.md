@@ -51,8 +51,8 @@ safe) without shipping Hard Cornering or new telemetry stores by default.
 | 1 | `JourneyAnalytics` core + Detail parity | D1 ✓, Phase 0 ✓ | **DONE** (2026-11-24) |
 | 2 | Settle + narration; generation token | Phase 1 ✓, D5 ✓ | **DONE** (2026-11-24) |
 | 3 | Persistence gate (optional schema) | Phase 2 + D2 architecture gate | **DEFERRED** (2026-11-24) — see Phase 3 |
-| 4 | Docs landing + Hard Cornering citation | Phase 1+ | TODO |
-| 5 | Motion cornering spike | D4 deferred | **OUT OF SCOPE** |
+| 4 | Docs landing + Hard Cornering citation | Phase 1+ | **DONE** (2026-11-24) |
+| 5 | Out-of-scope follow-ups (provinces chain TD) | Phase 4 ✓ | **RECORDED** (TD-104); OBD/Motion/Cornering still out |
 
 Status: TODO | IN PROGRESS | DONE | BLOCKED | SKIPPED | WAITING APPROVAL
 
@@ -251,30 +251,47 @@ DB growth) **and** the owner approves a specific schema (P6). Cold-open alone is
 
 ### Tasks
 
-- [ ] **4.1** `carodo-ios/docs/architecture.md`: Derived insights describe `JourneyAnalytics`.  
-- [ ] **4.2** Cornering Reference: cite 2026-11-24 audit; GPS-only rejected; reconsider
-      conditions (gyro + battery + owner).  
-- [ ] **4.3** `journey-detail.md` if load contract changes.  
-- [ ] **4.4** ADR only if a table was approved or owner wants a numbered foundation ADR.  
-- [ ] **4.5** Handbook status → built; `technical-debt.md` for device cold-open PV if only
-      Simulator measured.  
-- [ ] **4.6** Keep `audits/README.md` in sync.
+- [x] **4.1** `carodo-ios/docs/architecture.md`: Derived insights describe `JourneyAnalytics` (v2,
+      fingerprint, session, Phase 3 deferred).  
+- [x] **4.2** Cornering Reference: cite 2026-11-24 audit; GPS-only rejected; reconsider only with
+      gyro + battery + owner (D3/D4).  
+- [x] **4.3** `journey-detail.md` load contract: `JourneyAnalytics` + settle session seed.  
+- [x] **4.4** No foundation ADR (no table; D2 deferred).  
+- [x] **4.5** Handbook status → built (Phase 0–2 + docs); **PV-50** remains open.  
+- [x] **4.6** `audits/README.md` in sync.  
+- [x] **4.7** Fingerprint field coverage + cost vs analyse + cache-hit no re-analyse tests;
+      no hash sampling (bench does not require it).
 
 **Acceptance**
 
-- [ ] Repo docs match code; handbook does not claim shipped behaviour early.
+- [x] Repo docs match code; handbook does not claim a persisted analytics table.
 
 ---
 
-## Phase 5 — Out of scope
+## Phase 5 — Out of scope (recorded, not implemented)
 
 | Item | When |
 |---|---|
-| Core Motion yaw spike + battery | Separate plan (D4) |
-| Hard Cornering UI | Only Option B after spike |
-| OBD channels in analytics | After telemetry readiness ingestion |
+| Core Motion yaw spike + battery | Separate plan (D4) — **not opened** |
+| Hard Cornering UI | Only Option B after spike — **not opened** |
+| OBD channels in analytics | After telemetry readiness ingestion — **not opened** |
 | ReplayTimeline consumes JourneyAnalytics stops | Optional DRY slice |
-| Province single `RouteCells.chain` | Small follow-up |
+| Province single `RouteCells.chain` | **TD-104** (open follow-up) |
+
+---
+
+## Foundation closure (2026-11-24)
+
+| Area | Verdict |
+|---|---|
+| Correctness / parity | Detail + settle log + narration elevation share Domain Result; Generation fingerprint covers analytics-affecting fix/gap fields |
+| Concurrency | Cancel throws; flight id; epoch on wipe; no `Task.detached`; precompute off finalize |
+| Lifecycle | Invalidate trim/merge/split; removeAll erase/import/restore; LocalDataWork gates settle piece |
+| Performance | Multi-pass retained; Sim fingerprint ≪ analyse; PV-50 for Release device cold-open still open; no schema |
+| Architecture | Matches D1–D6; Phase 3 deferred; Cornering Reference cites 2026-11-24; skills rule in AGENTS.md |
+| Remaining debt | **PV-50**, **TD-104** (province double chain); D4 motion / Hard Cornering / OBD out of Foundation |
+
+**Next product work:** Journey Detail composition **008** (analytics Foundation unblocks it per D6).
 
 ---
 

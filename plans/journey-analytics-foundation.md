@@ -1,6 +1,7 @@
 # Journey Analytics Foundation — architecture
 
-Status: **approved (owner, 2026-11-24), Phase 0–2 done; Phase 3 DEFERRED (D2/P6 not met; PV-50 open); Phase 4 docs next.** D1–D6 decided below.
+Status: **built (owner, 2026-11-24)** — Phase 0–2 + Phase 4 docs landed; Phase 3 **DEFERRED** (D2/P6);
+Phase 5 follow-ups recorded (TD-104 provinces); PV-50 open. Ready for Detail Composition 008 (D6).
 Implementation ledger:
 [`journey-analytics-foundation-implementation.md`](journey-analytics-foundation-implementation.md).
 Schema, detection-rule and UI changes outside the approved phases need a **separate review**.
