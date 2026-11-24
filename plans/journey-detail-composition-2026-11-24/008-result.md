@@ -80,3 +80,7 @@ Stop after C if the files are already navigable (~loaders out, hosts out).
 ## Recommendation to owner
 
 Schedule **PR A** when the next detail feature would otherwise touch `load(request:)` heavily; **B–C** when editing `page` / map chrome. No production code in this spike.
+
+## Follow-through
+
+**PR A started (2026-11-24):** `JourneyDetailRouteLoader`, `PassageLoader`, `ProvinceLoader`, `WeatherLoader` — façade still owns generation / `openTrack`. Next detail pieces (provinces-in-trip, acceleration) extend `RouteLoader` / province outcome rather than growing the VM.
