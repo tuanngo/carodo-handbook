@@ -3,8 +3,8 @@
 **Date:** 2026-11-24  
 **Repo:** `carodo-ios`  
 **Status:** Architecture + plan **approved** (owner D1–D6, 2026-11-24, with D2/D5 adjustments).
-Phase 0–1 **done** (`JourneyAnalytics` shared Result; Detail wired); Phase 2 next. PV-50 for
-device Release cold-open.  
+Phase 0–2 **done** (session cache, settle precompute, narration elevation, Generation
+invalidation). Phase 3 next only if D2 gate clears. PV-50 still open.  
 **Companion:** Hard Cornering GPS trial — [`2026-11-24-ios-hard-cornering-gps-audit.md`](2026-11-24-ios-hard-cornering-gps-audit.md).  
 **Architecture / plan:** [`../plans/journey-analytics-foundation.md`](../plans/journey-analytics-foundation.md), [`../plans/journey-analytics-foundation-implementation.md`](../plans/journey-analytics-foundation-implementation.md).
 

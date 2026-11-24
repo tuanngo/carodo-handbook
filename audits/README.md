@@ -20,5 +20,5 @@ caught in review instead of found again in the next audit.
 | [2026-11-20 full source audit](2026-11-20-carodo-full-source-audit.md) | `carodo-ios`, `carodo-app` | 1 High, 20 Medium, 59 Low | Groups 1 and 2 fixed (carodo-ios 5aae671, 8f4fef9); the rest open |
 | [2026-11-24 Journey Detail composition](2026-11-24-ios-journey-detail-audit.md) | `carodo-ios` | 7 findings + god-split spike | 001–007 done; 008 spike done — plans in `plans/journey-detail-composition-2026-11-24/` |
 | [2026-11-24 Hard Cornering GPS trial](2026-11-24-ios-hard-cornering-gps-audit.md) | `carodo-ios` | GPS lateral rejected for product | Feeds Journey Analytics Foundation; no GPS-only cornering UI |
-| [2026-11-24 Journey Analytics Foundation](2026-11-24-ios-journey-analytics-foundation-audit.md) | `carodo-ios` | Schema, consumers, pipelines | Phase 0–1 done; Phase 2 next — [`plans/journey-analytics-foundation.md`](../plans/journey-analytics-foundation.md) |
+| [2026-11-24 Journey Analytics Foundation](2026-11-24-ios-journey-analytics-foundation-audit.md) | `carodo-ios` | Schema, consumers, pipelines | Phase 0–2 done; Phase 3 gate / Phase 4 docs — [`plans/journey-analytics-foundation.md`](../plans/journey-analytics-foundation.md) |
 | [2026-11-07 backend source audit](../plans/backend-source-audit.md) | `carodo-app` | 6 | Open (still in `plans/`) |

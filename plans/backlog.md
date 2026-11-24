@@ -101,7 +101,7 @@ Carodo's angle is the car: *arriving by car*, not just arriving.
 
 | Feature | What it is | Carodo angle | Status |
 |---|---|---|---|
-| **Journey Analytics Foundation** | Unified local track analytics (compute once, read many, versioned, lifecycle-safe) before production | Offline-first; Phase 0–1 done (`JourneyAnalytics`); Phase 2 settle/narration next — [journey-analytics-foundation.md](journey-analytics-foundation.md) | Next (Phase 2) |
+| **Journey Analytics Foundation** | Unified local track analytics (compute once, read many, versioned, lifecycle-safe) before production | Offline-first; Phase 0–2 done (session + settle/narration); Phase 3 persistence gate likely SKIP — [journey-analytics-foundation.md](journey-analytics-foundation.md) | Next (Phase 3 gate / Phase 4 docs) |
 | **In-app changelog** | "What's new" in the app instead of TestFlight's sheet (b241) | Ships in the app bundle; no backend needed | Later |
 | **Feedback chat** | Support chat from the app (b198) | Mail compose or a form first | Idea |
 | **Interactive Live Activity** | Pause / resume and log fuel from the Lock Screen and the island (b10, b204) | Live Activity is on the Unscheduled list | Later |

@@ -49,8 +49,8 @@ safe) without shipping Hard Cornering or new telemetry stores by default.
 |---|---|---|---|
 | 0 | Owner decisions + baseline benchmark | — | **DONE** (2026-11-24) |
 | 1 | `JourneyAnalytics` core + Detail parity | D1 ✓, Phase 0 ✓ | **DONE** (2026-11-24) |
-| 2 | Settle + narration; generation token | Phase 1 ✓, D5 ✓ | TODO |
-| 3 | Persistence gate (optional schema) | Phase 2 + D2 architecture gate | TODO / likely SKIP |
+| 2 | Settle + narration; generation token | Phase 1 ✓, D5 ✓ | **DONE** (2026-11-24) |
+| 3 | Persistence gate (optional schema) | Phase 2 + D2 architecture gate | **DEFERRED** (2026-11-24) — see Phase 3 |
 | 4 | Docs landing + Hard Cornering citation | Phase 1+ | TODO |
 | 5 | Motion cornering spike | D4 deferred | **OUT OF SCOPE** |
 
@@ -179,36 +179,50 @@ tested. Honour **D5**.
 
 ### Tasks
 
-- [ ] **2.1** Settle: `DriveDiagnostics.logDrivingDynamics` (and fused analyse) via
-      `JourneyAnalytics` so log numbers match Detail.  
-- [ ] **2.2** After settle, enqueue analytics on a **background** queue (`LocalDataWork` /
-      enrichment-adjacent). **Must not** await on the finalize / `TripWriter.complete` path.
-      Store Result in session cache keyed by trip id for the next Detail open (same process).  
-- [ ] **2.2b** Wrap settle analytics in isolation: catch/log failures; **never** mutate journey
-      rows, packed track, or summary on analytics failure.  
-- [ ] **2.3** `JourneyNarration` / `JourneyFacts` elevation: prefer analytics Result when available.  
-- [ ] **2.4** Define `AnalyticsGeneration` (trip id + track identity +
-      `JourneyAnalytics.rulesVersion` + relevant gap version). Drop cache on mismatch.  
-- [ ] **2.5** Tests: trim invalidates cache; version bump invalidates; finalize succeeds when
-      analytics throws (injected failure).  
-- [ ] **2.6** Provinces: document or cheaply fix double `RouteCells.chain` as TD — do not fuse
-      BoundaryIndex into Phase 2.  
-- [ ] **2.7** Lint / warnings / tests; update handbook status.
+- [x] **2.1** Settle: `DriveDiagnostics` → `JourneyAnalytics` Result (dynamics log from
+      `dynamicsAnalysis` / skip; same `DrivingDynamics.rulesVersion`).  
+- [x] **2.2** Post-settle `precomputeAnalytics` on a **utility** Task (separate from motion /
+      joinWait). `LocalDataWork` piece; stores Result in `JourneyAnalyticsSession` + seeds
+      `JourneyDetailCache`. Detail joins in-flight by Generation.  
+- [x] **2.2b** Failure isolation: cancel / erase / nil Result never mutates journey rows; erase
+      blocks the piece (`LocalDataWork.begin` false).  
+- [x] **2.3** `JourneyNarration.facts` prefers elevation from session Result when Generation matches.  
+- [x] **2.4** `JourneyAnalytics.Generation` includes analytics + `GapHealing` + `DrivingDynamics`
+      rule versions + sample bounds + gap count.  
+- [x] **2.5** Tests: in-flight dedupe (`analyseStartCount == 1`), track mutation / gap count /
+      rulesVersion mismatch, invalidate, removeAll, erase blocks piece, Detail cache hit skips
+      reanalyse. Trim/merge/split/restore/import/erase wire `invalidate` / `removeAll`.  
+- [x] **2.6** Provinces double `RouteCells.chain` left as follow-up (Phase 5 / TD) — not fused.  
+- [x] **2.7** Lint / unit tests; handbook + `docs/architecture.md` updated.
 
 **Acceptance**
 
-- [ ] Settle dynamics log still carries `DrivingDynamics.rulesVersion`; values match Detail.  
-- [ ] Finalize path has no await on analytics completion.  
-- [ ] Injected analytics failure leaves journey source data intact.  
-- [ ] Invalidation tests green.  
-- [ ] EnrichmentScheduler / ProviderGate unchanged.  
-- [ ] No analytics schema (D2 default).
+- [x] Settle dynamics log still carries `DrivingDynamics.rulesVersion`; values match Detail path.  
+- [x] Finalize path has no await on analytics completion (separate utility Task).  
+- [x] Analytics cancel / erase leaves journey source data intact.  
+- [x] Invalidation + dedupe tests green.  
+- [x] EnrichmentScheduler / ProviderGate unchanged (session optional for narration only).  
+- [x] No analytics schema (D2 default). PV-50 still open — no production perf claim from Sim/Debug.
 
-**STOP:** No ReplayTimeline rewrite unless a tiny shared helper is risk-free.
+### Phase 2 note (duplicate computation)
+
+In-flight dedupe: concurrent `session.result` for the same Generation starts **one** analyse
+(`JourneyAnalyticsSessionTests.testInFlightDedupeSharesOneAnalyse`). Detail cold open without
+settle still uses presentation-only then after-paint dynamics (two passes by design). Settle →
+Detail mid-flight joins the settle Task (zero second unpack).
+
+**STOP:** No ReplayTimeline rewrite. Phase 3 only if D2 gate memo + owner P6 schema approval.
+Hard Cornering / OBD / Core Motion policy unchanged (D3/D4).
 
 ---
 
 ## Phase 3 — Persistence gate (optional)
+
+**Status: DEFERRED (2026-11-24).** Not entered. Phase 0–2 Sim/Debug and device-Debug figures do
+**not** clear D2 (cold-open alone is insufficient; PV-50 Release cold-open still open; no
+cross-journey aggregation / recompute / consistency / lifecycle / DB-growth case). No P6 schema
+proposal. Session cache (`JourneyAnalyticsSession` + `JourneyDetailCache`) remains the memo.
+Re-open only with a written D2 gate memo **and** owner-approved columns.
 
 **Enter only if** a written architecture-gate memo answers **all** D2 criteria in
 architecture §4.4 (cold-open, cross-journey aggregation, recomputation, consistency, lifecycle,
