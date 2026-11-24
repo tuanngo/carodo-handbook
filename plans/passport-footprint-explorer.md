@@ -1,6 +1,6 @@
 # Passport Footprint redesign and the Footprint Explorer
 
-Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); next S3.
+Status: **Approved (owner, 2026-11-24): D1–D29 as recommended, glow B (D27). S0 drawn** (spec draft `drafts/footprint-explorer.md`, board `design/mockups/passport/footprint-explorer.png`); **S1 done** (carodo-ios `1ceb60b`); **S2 done** (`64e2cce`); **S3 done** (`7d08bc0`, glow revised in Addendum D, look kept by the owner); next S4 with D8.
 
 Outcome: Passport's "Your Footprint" becomes an editorial section: a heading, a large all-time map,
 two figures under it. Tapping it opens a **Footprint Explorer**, a full-screen map presented from
@@ -621,3 +621,28 @@ Shared by construction: the glow token in `DesignSystem/Map`, `AtlasOverlays` re
 `AtlasHistoryLook`, the dimming polygon beside the fog, the fit helper (extracted in S2). The Map
 tab's change is then mostly a look switch plus screenshots and a device check (CPU at rest, GPU
 with a long history, Light/Dark, imagery, 3D).
+
+---
+
+# Addendum D (2026-11-24): the glow, revised after the iPhone
+
+On the owner's iPhone the first glow B read as a faint line on a teal map. Causes found:
+
+- **The dimming never drew.** `AtlasOverlaySync`'s fog key followed Footprint's squares only; the
+  Explorer opens with no lines, so when Routes arrived the key did not change and the dimming was
+  never added. Fixed (the key follows "Routes has lines to dim"), with a test.
+- **Brightness comes from overlaps, not from one opacity.** The studied implementation spreads the
+  drives over four overlays; MapKit paints one overlay once, so overlaps add up only across
+  overlays. With one overlay a road driven forty times looks like one driven once, and raising the
+  core's opacity turns every road into the same solid line.
+
+Owner, 2026-11-24, **revises D27 and D28**:
+
+| # | Was | Now |
+|---|---|---|
+| D27 | One overlay per stroke, no layer split | Four overlays by a **stable hash of the journey's UUID** (`AtlasOverlays.glowLayer`): a drive keeps its overlay in every period and at every detail, so its brightness never shifts. Halo 7 pt at 10 %, core 2.2 pt at 45 %, light Copper (228, 176, 134); a road driven by four drives or more reaches about 90 %. Discovery stays the counted frequency view |
+| D29 | Charcoal about 40 % | Navy black (5, 8, 20) at 55 %, which sits with Apple's sea |
+| D28 | Open on every line | Open on the main region (`HistoryFraming`: busiest whole-degree cell of the last year's drives, their centres framed, at least 4 km); Fit still frames every line |
+
+S3 stays uncommitted until the owner reviews the whole Explorer on the iPhone.
+
