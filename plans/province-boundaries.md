@@ -197,3 +197,10 @@ Provinces are the first **geodata layer**; countries (S6), tunnels and toll stat
 
 Device checks: none for location behaviour (no tracking change); the Passport's computation on a
 full journal timed on the iPhone (Release).
+
+**PV-46 closed (2026-11-25, owner).** The 2026-11-20 car drives, replayed from the bundled boundaries
+with no lookup: 85 km TP. Hồ Chí Minh → TP. Đồng Nai entered at minute 29, 94 km back entered TP. Hồ
+Chí Minh at minute 78, both complete; the owner matched both moments and the names against the road.
+The first detail page's time in Release was not taken for the provinces on their own: the Detail
+open measured on the iPhone (independent review §9–§11) ran without a province source.
+

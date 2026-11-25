@@ -502,3 +502,5 @@ TD-104 and TD-105 unchanged.
   added to PV-3, PV-17, PV-21, PV-25, PV-33, PV-46, PV-47; none of them closes on data alone. PV-21
   and PV-46 wait for the owner's eye (the banner, Undo and toast; the province moments against the
   road signs).
+- **PV-21 and PV-46 closed** the same day on the owner's confirmation (province moments and names
+  against the road; the summary, banner with Undo and toast seen).

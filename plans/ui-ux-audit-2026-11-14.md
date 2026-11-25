@@ -441,3 +441,9 @@ So nobody audits them again:
   FAQ steps).
 - **24 fixed font sizes:** all symbols inside fixed-size controls, as `docs/design-system.md`
   allows.
+
+**PV-21 closed (2026-11-25, owner).** Step 5's drive flow on the iPhone, 2026-11-20 (a build after
+carodo-ios `f813f76`): the log shows tap starts, a hold to finish, drives started by the linked car
+(Bluetooth, CarPlay) and ended by themselves; the owner saw the summary, the banner with Undo and
+the toast after a relaunch.
+
