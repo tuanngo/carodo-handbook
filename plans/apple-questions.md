@@ -150,7 +150,7 @@ Ask for documentation and facts, never for a reading of the license.
 
 ### 4.3 Apple Developer Program Support (developer.apple.com/contact)
 
-One message: the context lines, then A2–A6 and B1–B2 as a numbered list, each with what Carodo does
+One message: the context lines, then A2–A7 and B1–B2 as a numbered list, each with what Carodo does
 today, asking for a written answer or a referral to the right contact (MapKit or legal). Expect
 "consult your counsel"; a written yes is the only answer that counts as §2.5's "permitted in
 writing".
