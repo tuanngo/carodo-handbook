@@ -33,6 +33,11 @@ places markers on the glow, 3D, imagery, the zoom thinning `AtlasZoomThinning` o
 alone changes (B). Then screenshots (Light, Dark, imagery, 3D, xxxLarge, Vietnamese) and the
 iPhone: CPU at rest and GPU while panning a long history (Release, unplugged).
 
+**Owner, 2026-11-25: B**, the glow only where the Standard map is already dark (Dark appearance),
+because every other tab stays light; Light keeps Copper, imagery keeps its casing (as the Explorer).
+Rides stay a thin grey line under the glow. Built: `AtlasHistoryLook.glowsRoutes = isDark && !imagery`
+(one rule for the Map tab and the Explorer), rides under the glow (carodo-ios `c6467ce`); device checks at the end.
+
 ## 2. The Passport tab holds ~150 MB (iPhone 12 Pro Max: Map tab 226 MB, Passport 377 MB)
 
 Not explained yet. Audit before any fix: an Allocations or a memory-graph capture on the iPhone
@@ -41,6 +46,18 @@ resolution?), the Footprint dots (`FootprintDots`, `PassportFootprintImage`), th
 signature glyph, the rhythm charts, the exploration lines kept in `PassportViewModel`. Then the
 fix for the largest, with before and after from the same capture. A budget for the page if the
 owner wants one.
+
+**Simulator audit (2026-11-25, 2,000 sample drives, `vmmap`/`heap`):** about 34 MB of heap grows
+on the Map tab alone, without opening the Passport: `NewRoadCounter`'s own `RouteHeatIndex`
+(4,000 `[UInt64]` cell and block arrays, 24 MB, its slots and routes), built by the first count
+after launch and kept for the app's life by design. The Passport itself adds about 13 MB of heap
+and 14 MB of IOSurface. On the iPhone 12 Pro Max the journal had just been restored, so every drive
+was counted: the 226 → 377 MB rise likely coincided with that count. To confirm on the iPhone.
+
+**Owner, 2026-11-25: (a)**, the counter builds its index for each run and drops it. Done (carodo-ios
+`7e8c849`): heap after 70 s on the Map tab 113.6 → 81.5 MB, footprint 182.5 → 150.8 MB (simulator,
+2,000 sample drives); one new drive 7.8 → 320 ms off the main actor, the whole history 0.6 s
+unchanged (`NewRoadsPerformanceTests`, -O). iPhone: the same capture after a count, then the Passport.
 
 ## 3. Closing the Explorer: hitches and a colour fade
 
