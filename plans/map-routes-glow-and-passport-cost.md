@@ -79,8 +79,8 @@ tab icon no longer fades. **Closed without a change** (polish only what is seen)
 ## Still open
 
 - Item 1 on the iPhone: Power Profiler, Dark, unplugged: Map tab Routes glow 10 min at rest, 2 min
-  panning. A Release build of `ae6d83d` is installed on the iPhone 12 Pro Max with the restored journal;
-  the worktree `carodo-ios-perf` holds that build.
+  panning. Measured from a Release build of the HEAD of that day (a worktree made
+  for it, removed after); the iPhone 12 Pro Max keeps the restored journal.
 
 ## How to run the checks
 
