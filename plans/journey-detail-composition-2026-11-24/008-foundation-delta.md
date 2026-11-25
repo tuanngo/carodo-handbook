@@ -26,7 +26,7 @@
 
 | Decision | Implication |
 |---|---|
-| `JourneyAnalytics` + `Result` (rules v2) | Pace / elevation / stops / dynamics are Domain facts — Views and hosts **bind**, they do not recompute |
+| `JourneyAnalytics` + `Result` (rules v3 after Targeted Refinement) | Pace / elevation / stops / dynamics are Domain facts — Views and hosts **bind**, they do not recompute; `TrackQuality` not on `Result` |
 | `JourneyAnalyticsSession` (Generation fingerprint, flight id, epoch) | Loaders join settle; new extractors take session + generation, not a second unpack |
 | Fingerprint overhead | **Accepted** trade-off for cache correctness — do not optimise away |
 | Settle utility precompute | Cold open after save should hit warm/seed path |

@@ -1,7 +1,8 @@
 # Targeted Refinement vs Foundation Final — controlled verification
 
 **When:** 2026-11-25 02:17:27Z (UTC)  
-**Status:** **Accepted** as Targeted Refinement performance verification (same methodology as Foundation canonical baseline).  
+**Status:** **Accepted** (owner, 2026-11-25). Targeted Refinement closed with Foundation + 008 Option A.
+Same methodology as the Foundation canonical baseline.  
 **Host:** simulator  
 **Dataset:** `/Users/tuanngo/code/carodo/drive-data` pin trip `10A8F867` · **14 644** fixes · class `car`  
 **Warm-ups / measured runs per phase:** 5 / 40  

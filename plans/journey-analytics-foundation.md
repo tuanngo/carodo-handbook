@@ -1,15 +1,19 @@
 # Journey Analytics Foundation — architecture
 
-Status: **closed / built (owner, 2026-11-25)** — Phase 0–2 + Phase 4 docs; Phase 3 **DEFERRED**
-(D2/P6). Controlled perf verification **accepted** as canonical baseline (fingerprint kept;
-no Foundation reopen / no schema) —
-[`journey-analytics-foundation-controlled-bench/controlled-verification.md`](journey-analytics-foundation-controlled-bench/controlled-verification.md).
-**PV-50** open until Release/device before TestFlight; **TD-104** backlog. Detail Composition **008
-Option A** closed (god-split done; feature-sized Detail next) —
-[`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md).
-Implementation ledger:
-[`journey-analytics-foundation-implementation.md`](journey-analytics-foundation-implementation.md).
-Schema, detection-rule and UI changes outside the approved phases need a **separate review**.
+Status: **COMPLETE — closed (owner, 2026-11-25)**. Do not reopen Foundation, Targeted Refinement,
+or Detail Composition 008 for more audits / benchmarks / refactors. Revisit only on a new feature
+requirement or a **measured** regression.
+
+- Phase 0–2 + Phase 4 docs **built**; Phase 3 **DEFERRED** (D2/P6).
+- Foundation controlled baseline **accepted** —
+  [`journey-analytics-foundation-controlled-bench/controlled-verification.md`](journey-analytics-foundation-controlled-bench/controlled-verification.md).
+- Targeted Refinement **shipped + verified** (rulesVersion 3; Percentiles one-sort after quickselect
+  rollback) —
+  [`journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md`](journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md).
+- Detail Composition **008 Option A closed** —
+  [`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md).
+- **PV-50** remains pre-TestFlight (Release/device); **TD-104** remains deferred backlog.
+- Ledger: [`journey-analytics-foundation-implementation.md`](journey-analytics-foundation-implementation.md).
 
 **Audits:**  
 [`../audits/2026-11-24-ios-journey-analytics-foundation-audit.md`](../audits/2026-11-24-ios-journey-analytics-foundation-audit.md)  

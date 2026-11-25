@@ -50,14 +50,15 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)
 
 **Yes, eventually — after 001–007.** Split loaders / observation surfaces behind the generation token and characterization tests. Do **not** start 008 as a full rewrite of the 1040-line view in the same change as drag isolation. See `plans/008-spike-split-detail-god-objects.md`.
 
-**Analytics (separate programme):** Journey Analytics Foundation is **built** (Phase 0–2 + docs;
-Phase 3 deferred). Detail loaders already consume `JourneyAnalytics` / `JourneyAnalyticsSession`.
-Do not invent a parallel Detail-only analytics refactor.
+**Analytics (separate programme):** Journey Analytics Foundation is **COMPLETE** (Phase 0–2 + docs;
+Targeted Refinement verified; Phase 3 deferred). Detail loaders already consume
+`JourneyAnalytics` / `JourneyAnalyticsSession`. Do not invent a parallel Detail-only analytics
+refactor or reopen Foundation.
 
 **Composition closed (Option A, owner 2026-11-25):** 001–008 god-split is finished. Further Detail
 work is feature-sized (loaders + hosts + `JourneyAnalytics`). Options B/C only with real need or
 profiling evidence — [`008-foundation-delta.md`](008-foundation-delta.md).
 
-**Perf baseline:** controlled Foundation Final
-([`../journey-analytics-foundation-controlled-bench/controlled-verification.md`](../journey-analytics-foundation-controlled-bench/controlled-verification.md)),
-not informal Final ms and not Phase 0 alone.
+**Perf baseline:** controlled Foundation Final + Refinement verification
+([`../journey-analytics-foundation-controlled-bench/`](../journey-analytics-foundation-controlled-bench/)),
+not informal Final ms. **PV-50** / **TD-104** remain outside this closure.

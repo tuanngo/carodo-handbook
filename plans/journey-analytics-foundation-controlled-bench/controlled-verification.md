@@ -2,9 +2,11 @@
 
 **When:** 2026-11-24 → 25 (UTC)  
 **Status:** **Accepted** (owner, 2026-11-25). Canonical Foundation performance baseline.  
+Foundation programme **COMPLETE** with Targeted Refinement + 008 Option A (same day).  
 **Supersedes:** informal single-session Final harness absolute ms (stepped 207.6 / analyse 214.4).  
-**Decisions locked with this acceptance:** no fingerprint optimisation; no Foundation reopen; no schema change; fingerprint overhead kept for cache correctness; **PV-50** open until Release/device before TestFlight; **TD-104** stays backlog.  
-**Detail Composition:** Option **A** chosen — god-split closed (see [`../journey-detail-composition-2026-11-24/008-foundation-delta.md`](../journey-detail-composition-2026-11-24/008-foundation-delta.md)).
+**Decisions locked with this acceptance:** no fingerprint optimisation; no Foundation reopen; no schema change; fingerprint overhead kept for cache correctness; **PV-50** open until Release/device before TestFlight; **TD-104** stays deferred backlog.  
+**Detail Composition:** Option **A** closed — god-split finished (see [`../journey-detail-composition-2026-11-24/008-foundation-delta.md`](../journey-detail-composition-2026-11-24/008-foundation-delta.md)).  
+**Refinement follow-up (accepted):** [`refinement-vs-final-verification.md`](refinement-vs-final-verification.md).
 
 ---
 

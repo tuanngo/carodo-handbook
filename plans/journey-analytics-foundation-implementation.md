@@ -1,11 +1,15 @@
 # Journey Analytics Foundation — implementation plan
 
-> **For agentic workers:** D1–D6 are **approved (owner, 2026-11-24)**. Implement phase-by-phase.
-> Schema, detection-rule and UI changes outside an approved phase need a **separate review**.
-> Prefer `superpowers:subagent-driven-development` or `executing-plans`.
+> **COMPLETE — closed (owner, 2026-11-25).** Foundation + Targeted Refinement + 008 Option A are
+> finished. Do **not** start new Foundation audits, benchmarks, refactors, or implementation plans.
+> Revisit only on a new feature requirement or a measured regression. **PV-50** (Release/device) and
+> **TD-104** (province double chain) stay as recorded gates/debt — not Foundation reopen.
 
-**Goal:** Unify on-device journey track analytics (compute once, read many, versioned, lifecycle-
-safe) without shipping Hard Cornering or new telemetry stores by default.
+> Historical note for readers: D1–D6 were approved 2026-11-24; phases below are the ledger of what
+> shipped. Schema / detection / UI outside those phases still need a separate review.
+
+**Goal (delivered):** Unify on-device journey track analytics (compute once, read many, versioned,
+lifecycle-safe) without shipping Hard Cornering or new telemetry stores by default.
 
 **Architecture:** [`journey-analytics-foundation.md`](journey-analytics-foundation.md) (binding).
 
@@ -387,6 +391,10 @@ write-up [`journey-analytics-foundation-controlled-bench/refinement-vs-final-ver
 | Post-settle | 13.0 | 13.0 | −0.0% |
 
 heldTrack LRU-full structural estimate: **~9.4 MiB** (6 × 14 644 × 112 B). PV-50 still open.
+
+**Targeted Refinement closed (owner, 2026-11-25).** Final verification accepted. Complexity contract
+above is binding (one-sort Percentiles; DP O(n²) worst case; no quickselect). No further Foundation
+implementation plan.
 
 ---
 

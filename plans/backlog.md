@@ -101,8 +101,8 @@ Carodo's angle is the car: *arriving by car*, not just arriving.
 
 | Feature | What it is | Carodo angle | Status |
 |---|---|---|---|
-| **Journey Analytics Foundation** | Unified local track analytics (compute once, read many, versioned, lifecycle-safe) before production | **Built** Phase 0–2 + docs; Phase 3 deferred; controlled baseline accepted; PV-50 + TD-104 open — [journey-analytics-foundation.md](journey-analytics-foundation.md) | Done; Detail composition Option A closed |
-| **Journey Detail composition 001–008** | God-split via loaders + Map/Story hosts | Spike + PR A–C shipped; **Option A** closed 2026-11-25 — [journey-detail-composition-2026-11-24/008-foundation-delta.md](journey-detail-composition-2026-11-24/008-foundation-delta.md) | Done (god-split); feature-sized Detail next |
+| **Journey Analytics Foundation** | Unified local track analytics (compute once, read many, versioned, lifecycle-safe) before production | **COMPLETE** (2026-11-25): Phase 0–2 + docs; Phase 3 deferred; controlled baseline + Targeted Refinement verified (rules v3; Percentiles one-sort); no further Foundation work — [journey-analytics-foundation.md](journey-analytics-foundation.md) | Closed; **PV-50** pre-TestFlight; **TD-104** deferred |
+| **Journey Detail composition 001–008** | God-split via loaders + Map/Story hosts | Spike + PR A–C shipped; **Option A closed** 2026-11-25 — [journey-detail-composition-2026-11-24/008-foundation-delta.md](journey-detail-composition-2026-11-24/008-foundation-delta.md) | Closed (god-split); feature-sized Detail only on new need |
 | **In-app changelog** | "What's new" in the app instead of TestFlight's sheet (b241) | Ships in the app bundle; no backend needed | Later |
 | **Feedback chat** | Support chat from the app (b198) | Mail compose or a form first | Idea |
 | **Interactive Live Activity** | Pause / resume and log fuel from the Lock Screen and the island (b10, b204) | Live Activity is on the Unscheduled list | Later |
