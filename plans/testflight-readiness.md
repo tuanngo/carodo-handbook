@@ -21,7 +21,9 @@ one list between today and the first TestFlight build.
 day and start hour, part of day, distance (100 m), moving and elapsed time (minutes), make and
 model, weather, shape. `FeedPublisher` builds the shape from `JourneyRepository.points(for:)`, the
 recorded fixes, never from a gap Apple routed. No province is sent (`DriveArea` is not in the
-contract).
+contract). Full wire examples + REST/naming audit (recommend keep names before TF):
+[`audits/2026-11-25-feed-api-wire-and-naming.md`](../audits/2026-11-25-feed-api-wire-and-naming.md);
+shipped copy also in `carodo-ios/docs/reviews/feed-wire-bodies.md`.
 
 **Blocking for any TestFlight build**
 
@@ -35,10 +37,10 @@ contract).
 
 **Blocking for external testers and the App Store**
 
-4. Report and block (TD-8, Guideline 1.2): usernames and make/model are typed by people. The
-   contract has `POST /v1/feed/items/{itemId}/report` and `/block-author`; **the backend implements
-   neither** (carodo-app, 2026-11-25), and someone must read reports within the 24 hours the copy
-   promises.
+4. Report and block (TD-8, Guideline 1.2): **built** on both sides (contract 0.30.1):
+   `POST /v1/feed/items/{itemId}/report`, `…/block-author`, `GET`/`DELETE /v1/me/blocks`. Still
+   needed: someone reads reports within the 24 hours the copy promises (`task reports`). Wire
+   examples: [`audits/2026-11-25-feed-api-wire-and-naming.md`](../audits/2026-11-25-feed-api-wire-and-naming.md) §2.3.
 5. The Feed shows weather labels without Apple Weather's attribution (`docs/specs/feed.md`,
    2026-11-20), against ADR 0021 ("Apple Weather's mark and legal link show wherever weather
    does"). Resolved by D4.
