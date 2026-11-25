@@ -485,3 +485,20 @@ trace would name it if it ever matters.
 **Closed:** the §10 follow-up. Temporary worktrees `carodo-ios-bench-head` and `carodo-ios-bench-new`
 removed; the bench file and copied local signing files taken back out of `carodo-ios-bench-p0`.
 TD-104 and TD-105 unchanged.
+
+---
+
+## 12. Debt sweep after the review (2026-11-25)
+
+- **TD-104 closed** — carodo-ios `0aee2f3` perf(provinces): one cell chain for a detail open's
+  provinces and crossings. `RouteProvinceSource.provincesAndCrossings` makes the chain and the
+  boundary match once; the private places close cells for the provinces only (they never moved the
+  chain); the cache is read for the crossings after the lookups. Other sources keep the two calls
+  through the protocol's default. Tests: together equals apart with a private place, none and
+  unread places; no samples. Full suite 3 101 tests, 0 failures; no warnings.
+- **TD-105 Accepted** — trigger kept (another defect in the overlap, or caches past 20 MB; measured 11.0 MB).
+- **PV-4 closed** — the `dynamics` line on the device, analysed and skipped (see the shadow plan).
+- From the 2026-11-20 drives (pulls of 2026-11-20 21:09 and 2026-11-25 11:51, read locally): evidence
+  added to PV-3, PV-17, PV-21, PV-25, PV-33, PV-46, PV-47; none of them closes on data alone. PV-21
+  and PV-46 wait for the owner's eye (the banner, Undo and toast; the province moments against the
+  road signs).

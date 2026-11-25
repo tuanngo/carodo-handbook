@@ -12,7 +12,7 @@ requirement or a **measured** regression.
   [`journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md`](journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md).
 - Detail Composition **008 Option A closed** —
   [`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md).
-- **PV-50 closed** (2026-11-25, device run under every action threshold: iPhone 17 Pro Max, tests at `-O`, 14 644 synthetic fixes, two runs: unpack 1.4 ms, fingerprint 1.5 ms, analysisRoute 6.2–7.2 ms, detailAnalysis 2.5–2.8 ms, dynamics 1.2 ms, `analyse` 11.7–13.4 ms, cold 13.0–14.9 ms (unpack 10 %); Detail open 35–39 ms with its longest main-thread stretch 0.07–1.5 ms; both caches full of six such drives +11.0 MB footprint); **TD-104** remains deferred backlog.
+- **PV-50 closed** (2026-11-25, device run under every action threshold: iPhone 17 Pro Max, tests at `-O`, 14 644 synthetic fixes, two runs: unpack 1.4 ms, fingerprint 1.5 ms, analysisRoute 6.2–7.2 ms, detailAnalysis 2.5–2.8 ms, dynamics 1.2 ms, `analyse` 11.7–13.4 ms, cold 13.0–14.9 ms (unpack 10 %); Detail open 35–39 ms with its longest main-thread stretch 0.07–1.5 ms; both caches full of six such drives +11.0 MB footprint); **TD-104 closed** (carodo-ios `0aee2f3`: provinces and crossings share one cell chain per open); **TD-105** Accepted.
 - Independent review (2026-11-25) shipped S1–S3 (rules v4: dynamics keyed by context; fingerprint off
   main; events before lookups) — [`../audits/2026-11-25-ios-journey-analytics-independent-review.md`](../audits/2026-11-25-ios-journey-analytics-independent-review.md);
   F5/F8/F11 measured with PV-50 (nothing to act on); F13 → **TD-105**.

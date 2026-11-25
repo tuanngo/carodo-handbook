@@ -259,3 +259,9 @@ UI, permissions, dependencies.
 
 1. Accept the minimal option for pending trips (replay only), with no hook at confirmation yet?
 2. 3 s is the main window; `task replay` also compares 2 s and 5 s to choose. Agreed?
+
+**PV-4 closed (2026-11-25).** The `dynamics` line is written on the iPhone after real drives: on
+2026-11-20 four analysed lines (car `windows=4505/4593 … eventsBrake=0/0 eventsAccel=0/0`, a motorbike
+`events=-`), and on 2026-11-24 `skipped version=2 reason=pending` for a drive saved pending. PV-3
+(calibration against a reference) stays open with those car figures added.
+

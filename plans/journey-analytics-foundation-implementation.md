@@ -3,7 +3,7 @@
 > **COMPLETE — closed (owner, 2026-11-25).** Foundation + Targeted Refinement + 008 Option A are
 > finished. Do **not** start new Foundation audits, benchmarks, refactors, or implementation plans.
 > Revisit only on a new feature requirement or a measured regression. **PV-50** (Release/device) and
-> **TD-104** (province double chain) stay as recorded gates/debt — not Foundation reopen.
+> **TD-104** (province double chain) **closed 2026-11-25** (carodo-ios `0aee2f3`, one cell chain per open) stay as recorded gates/debt — not Foundation reopen.
 
 > Historical note for readers: D1–D6 were approved 2026-11-24; phases below are the ledger of what
 > shipped. Schema / detection / UI outside those phases still need a separate review.
@@ -344,7 +344,7 @@ DB growth) **and** the owner approves a specific schema (P6). Cold-open alone is
 | Lifecycle | Invalidate trim/merge/split; removeAll erase/import/restore; LocalDataWork gates settle piece |
 | Performance | Controlled baseline accepted; fingerprint kept for cache correctness; PV-50 Release/device still open; no schema |
 | Architecture | Matches D1–D6; Phase 3 deferred; Cornering Reference cites 2026-11-24; skills rule in AGENTS.md |
-| Remaining debt | **TD-104** (backlog), **TD-105** (deferred); PV-50 closed 2026-11-25; D4 motion / Hard Cornering / OBD out of Foundation |
+| Remaining debt | **TD-105** (Accepted); PV-50 and TD-104 closed 2026-11-25; D4 motion / Hard Cornering / OBD out of Foundation |
 
 **Foundation closure approved (2026-11-25).** Controlled benchmark accepted as canonical. Phase 3
 remains DEFERRED; PV-50 and TD-104 remain open; no further Foundation scope; no fingerprint
