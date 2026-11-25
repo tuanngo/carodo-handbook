@@ -13,6 +13,9 @@ requirement or a **measured** regression.
 - Detail Composition **008 Option A closed** —
   [`journey-detail-composition-2026-11-24/008-foundation-delta.md`](journey-detail-composition-2026-11-24/008-foundation-delta.md).
 - **PV-50** remains pre-TestFlight (Release/device); **TD-104** remains deferred backlog.
+- Independent review (2026-11-25) shipped S1–S3 (rules v4: dynamics keyed by context; fingerprint off
+  main; events before lookups) — [`../audits/2026-11-25-ios-journey-analytics-independent-review.md`](../audits/2026-11-25-ios-journey-analytics-independent-review.md);
+  F5/F8/F11 folded into **PV-50**; F13 → **TD-105**.
 - Ledger: [`journey-analytics-foundation-implementation.md`](journey-analytics-foundation-implementation.md).
 
 **Audits:**  
