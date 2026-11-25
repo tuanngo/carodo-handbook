@@ -161,15 +161,11 @@ reads analytics elevation rather than a private walk when Phase 2 lands.
 ### 4.3 Result shape (conceptual — names locked in Phase 1)
 
 ```text
-JourneyAnalyticsResult
-  generation: AnalyticsGeneration
-  quality: TrackQuality
-  skipDynamics: DrivingDynamics.Skip?   // pending, passenger, …
-  pace: SpeedShare[] + moving/stopped already on Journey
-  stops: RouteStop[]                    // JourneyAnalysis.stopIntervals
-  elevation: ElevationSummary? + terrain
-  slowMoving: SlowMoving.Stretch[]      // or embedded in map content builder
-  dynamics: DrivingDynamics.Analysis?   // windows + events
+JourneyAnalytics.Result (rulesVersion 3)
+  generation: Generation
+  points / analysis                     // presentation
+  dynamicsOutcome / dynamicsAnalysis / dynamicsSkip
+  // TrackQuality computed once in analyse for gates — not on Result (no production consumer)
   // no corneringEvents from GPS
 ```
 

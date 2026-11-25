@@ -353,6 +353,30 @@ profiling evidence.
 
 ---
 
+## Targeted Refinement (2026-11-25) — shipped
+
+Owner-approved after focused source review (no extra audit loop). Small commits; no schema; no
+008 B/C; no OBD / Core Motion / TD-104.
+
+| Slice | Outcome |
+|---|---|
+| 1 Domain naming | `TripSample.sample` → `TripSample.fix` (Swift only; TrackCodec / SQLite unchanged) |
+| 2 Redundant compute | One `Generation.make` per analysis context (passed into `analyse` / session Task); one `TrackQuality` per `analyse`, reused by dynamics gates; dropped unused `Result.quality`; `rulesVersion` **3** |
+| 3 Percentiles | Nearest-rank via introspective quickselect (average **O(n)**; sort fallback); parity vs sorted copy tested |
+| 4 Compute once / Detail | Session `knownGeneration`; Detail cache `heldTrack` so same-session reopen skips unpack for passages/provinces; dynamics still prefer session Result |
+| 5 Verification | Parity + session lifecycle suites green; DEBUG compute-count regressions (`generationMakeCount` / `trackQualityInitCount`); `docs/architecture.md` updated |
+
+**Complexity contract (actual):**
+
+- Fingerprint: O(n) once per context, then O(1) equality.
+- TrackQuality collect: O(n); percentiles average O(n) each (not fused into presentation).
+- Presentation + dynamics: separate O(n) passes (not one nested walk).
+- Kept O(n log n) where intentional: Douglas–Peucker on finish; Percentiles sort fallback under adversarial pivots; discrete UI event ordering.
+
+**Perf note:** Structural win proven by count tests (session cold: 1× Generation + 1× TrackQuality). Absolute ms re-bench vs controlled Final baseline left to PV-50 / optional interleaved study — expected saving ≈ one fingerprint + one TrackQuality walk on the old double-compute path; no claim of stepped regression without that study.
+
+---
+
 ## Regression suite (every phase that touches code)
 
 | Suite | Command / focus |
