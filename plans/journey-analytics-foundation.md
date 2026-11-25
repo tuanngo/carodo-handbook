@@ -166,6 +166,7 @@ JourneyAnalytics.Result (rulesVersion 3)
   points / analysis                     // presentation
   dynamicsOutcome / dynamicsAnalysis / dynamicsSkip
   // TrackQuality computed once in analyse for gates — not on Result (no production consumer)
+  // Percentiles: one sort / distribution (O(n log n)); quickselect rolled back after controlled bench
   // no corneringEvents from GPS
 ```
 

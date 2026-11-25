@@ -353,7 +353,7 @@ profiling evidence.
 
 ---
 
-## Targeted Refinement (2026-11-25) — shipped
+## Targeted Refinement (2026-11-25) — shipped + verified
 
 Owner-approved after focused source review (no extra audit loop). Small commits; no schema; no
 008 B/C; no OBD / Core Motion / TD-104.
@@ -362,18 +362,31 @@ Owner-approved after focused source review (no extra audit loop). Small commits;
 |---|---|
 | 1 Domain naming | `TripSample.sample` → `TripSample.fix` (Swift only; TrackCodec / SQLite unchanged) |
 | 2 Redundant compute | One `Generation.make` per analysis context (passed into `analyse` / session Task); one `TrackQuality` per `analyse`, reused by dynamics gates; dropped unused `Result.quality`; `rulesVersion` **3** |
-| 3 Percentiles | Nearest-rank via introspective quickselect (average **O(n)**; sort fallback); parity vs sorted copy tested |
+| 3 Percentiles | Nearest-rank after **one sort** per distribution (**O(n log n)**). Multi-rank quickselect tried then **rolled back** after controlled regression (dynamics +264% on canonical trip) |
 | 4 Compute once / Detail | Session `knownGeneration`; Detail cache `heldTrack` so same-session reopen skips unpack for passages/provinces; dynamics still prefer session Result |
-| 5 Verification | Parity + session lifecycle suites green; DEBUG compute-count regressions (`generationMakeCount` / `trackQualityInitCount`); `docs/architecture.md` updated |
+| 5 Verification | Parity + session lifecycle suites green; DEBUG compute-count regressions; controlled Final (`c5dabf6`) vs Refinement (`598821b`) interleaved n=40 |
 
 **Complexity contract (actual):**
 
 - Fingerprint: O(n) once per context, then O(1) equality.
-- TrackQuality collect: O(n); percentiles average O(n) each (not fused into presentation).
+- TrackQuality collect: O(n); percentiles one sort each (**O(n log n)**), not fused into presentation.
 - Presentation + dynamics: separate O(n) passes (not one nested walk).
-- Kept O(n log n) where intentional: Douglas–Peucker on finish; Percentiles sort fallback under adversarial pivots; discrete UI event ordering.
+- Douglas–Peucker (`RouteSimplifier`): classic worst-case **O(n²)** (stack avoids deep recursion only — not a work bound); accepted at finish/recovery off main actor.
 
-**Perf note:** Structural win proven by count tests (session cold: 1× Generation + 1× TrackQuality). Absolute ms re-bench vs controlled Final baseline left to PV-50 / optional interleaved study — expected saving ≈ one fingerprint + one TrackQuality walk on the old double-compute path; no claim of stepped regression without that study.
+**Controlled Final vs Refinement** (same trip `10A8F867`, 14 644 fixes, Sim Debug, n=40 interleaved;
+write-up [`journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md`](journey-analytics-foundation-controlled-bench/refinement-vs-final-verification.md)):
+
+| Metric | Final p50 | Refinement p50 | Δ |
+|---|---:|---:|---:|
+| Stepped sum | 148.7 | 149.0 | **+0.2%** |
+| dynamics | 19.4 | 19.3 | **−0.2%** |
+| analyse | 144.4 | 126.7 | **−12.3%** |
+| Cold session | 157.6 | 126.5 | **−19.8%** |
+| Warm | 12.9 | 12.9 | +0.3% |
+| Settle‖Detail | 170.8 | 139.4 | **−18.4%** |
+| Post-settle | 13.0 | 13.0 | −0.0% |
+
+heldTrack LRU-full structural estimate: **~9.4 MiB** (6 × 14 644 × 112 B). PV-50 still open.
 
 ---
 
