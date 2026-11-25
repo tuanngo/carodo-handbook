@@ -394,3 +394,43 @@ launch running at the same moment, not from the open.
 
 **Closed:** PV-50, F5, F8, F11. **Still deferred:** TD-105 (its memory trigger not reached),
 TD-104. No product code changed for this run.
+
+---
+
+## 10. Before and after the Foundation, on the device (2026-11-25)
+
+Same iPhone 17 Pro Max, same optimised test build (`SWIFT_OPTIMIZATION_LEVEL=-O`), the same
+synthetic 14 644-fix winding drive with phone-like accuracies, generated inside the test on both
+sides (the earlier controlled harness read host `drive-data/`, which a phone cannot). One bench file,
+`DeviceFoundationBenchTests`, written into the temporary worktrees `carodo-ios-bench-p0` (`b2c7efd`,
+before the Foundation) and `carodo-ios-bench-head` (`f0d6b78`, after S1–S3), differing only in the
+API each phase calls (P0: `JourneyDetailAnalysisBuilder` and its inline dynamics path). Never on
+`main`. Runs interleaved P0 → HEAD → P0 → HEAD; parts are medians of 15, opens medians of 5, after
+2–3 warm-ups. No schema change lies between the two, so neither install could erase the phone's
+drives (database pulled first).
+
+| Measure | P0 (runs) | HEAD (runs) | Change |
+|---|---|---|---|
+| Algorithms of a cold analysis: unpack + route + detail + dynamics | 11.6 · 11.0 · 11.6 ms | 11.1 · 11.7 ms | none (same algorithms) |
+| First open of a drive (nothing cached) | 13.0 · 12.6 · 12.6 · 11.6 · 11.9 ms (p50 12.6) | 13.2 · 15.1 · 13.5 · 13.9 ms (p50 13.7) | **+1.1 ms (~+9 %)** |
+| Reopen in the same session | 0.31–0.39 ms | 0.30–0.36 ms | none (P0 had the Detail cache) |
+| **Open right after the drive is saved** | = first open, 12.6 ms (no precompute) | **0.30–0.38 ms** | **−97 %** |
+| Longest main-thread stretch of an open (host app settled) | 0.01–0.04 ms | 0.02 ms | none |
+
+**Reading.**
+
+- What the Foundation was for, a drive opened just after it is saved without walking the track
+  again (settle precompute + session + seed), works: ~0.3 ms instead of ~12.6 ms.
+- It did not speed up the algorithms, and was not meant to: their sum is equal within noise.
+- A first open with nothing cached is ~1.1 ms slower: the Generation fingerprint (1.5 ms at `-O`,
+  §9) now runs before the session can be asked, even when the session holds nothing for that drive
+  (a drive from an earlier launch, the usual case). It runs off the main actor (S2), so nothing
+  stutters; it is the price of the cache check.
+- A first run showed 11–15 ms main-thread stretches on HEAD only; with the host app given 3 s to
+  finish launching, both sides read ~0.02 ms, and the idle probe alone read 0.1–3 ms. It was the
+  host app's launch, not the open.
+
+**Possible follow-up (not done, needs the owner's call):** ask the session whether it holds
+anything for the trip (an O(1) look at its cached slot or flight) before fingerprinting; with
+nothing there, the hash cannot match and is skipped, so a cold open costs what P0 did. Coverage of
+the fingerprint is unchanged when an entry exists. Expected: first open back to ~12.6 ms.
