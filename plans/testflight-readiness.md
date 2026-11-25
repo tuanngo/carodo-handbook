@@ -1,6 +1,6 @@
 # TestFlight readiness — audit and plan (2026-11-25)
 
-Status: **audit done, decisions taken (owner, 2026-11-25); T0–T3 done (carodo-ios `f4441ed`, `2101825`, `4f5ede3`, `6263e53`; carodo-app `daf08a0`); T4 next.** Replaces the open
+Status: **audit done, decisions taken (owner, 2026-11-25); T0–T4 done (carodo-ios `f4441ed`, `2101825`, `4f5ede3`, `6263e53`, `d847d55`; carodo-app `daf08a0`); T5, T6 next (owner: ASC).** Replaces the open
 "Release scope" rows of [ios.md](ios.md) and steps 5–10 of [master-plan.md](master-plan.md) as the
 one list between today and the first TestFlight build.
 
@@ -73,7 +73,7 @@ data), linked to the person, not used for tracking. Checked against `docs/privac
 | T1 | Widget → Start Drive shortcut (D2): title, one action, no state; gallery copy EN/VI; spec | carodo-ios | Done `2101825`; a tap starts a drive (simulator) |
 | T2 | Weather off the Feed (D4): no chips; publish `weather: unknown` (allowed by the contract, no change); `feed.md`, ADR 0021 updated; a debt row for Journey Detail's weather accuracy | carodo-ios | Done `4f5ede3`; TD-107 |
 | T3 | Report and block (D3, community-access S4): backend endpoints and tables, a notification for the operator; iOS: a small `flag` beside the time, on others' rows only (owner chose, 2026-11-25), opening Report… / Block, the report sheet, local hide, Blocked drivers + Unblock all; copy EN/VI | carodo-app, carodo-ios | Done: carodo-app `daf08a0` (endpoints, `reports`/`blocks` in the baseline, `task reports`), carodo-ios `6263e53` (flag, sheet, Blocked drivers); staging D1 needs `task db:reset:staging` (owner). Left: vehicle names unfiltered (TD-8); email notice (b, then a) |
-| T4 | TD-2 close: (a) screenshot check, (b) ward names off the share card, ADR "Map Data in Carodo" | carodo-ios, handbook | (c), (d) are the owner's |
+| T4 | TD-2 close: (a) screenshot check, (b) ward names off the share card, ADR "Map Data in Carodo" | carodo-ios, handbook | Done: carodo-ios `d847d55` (ADR 0022). Owner chose to keep Apple's names in lists and ask Apple (A6, A7); the share card's ends stay (over its own Apple map). Left to the owner: O1, sending the questions |
 | T5 | Backend: staging review and deploy, then production (D1, R2, custom domain, production App Attest) | carodo-app | D6 |
 | T6 | App Store Connect (owner + asc): API key; bundle ids and capabilities (iCloud, Push, App Attest, WeatherKit); app record; CloudKit deploy to Production; Support page; privacy label; Privacy Report from the archive; internal group, then external with Beta App Review notes | owner, asc | |
 

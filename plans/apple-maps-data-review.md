@@ -1,6 +1,6 @@
 # TD-2 — Apple Maps data kept or shown by Carodo: review record
 
-Status: **recorded, not fixed** (2026-11-09). Scheduled by the owner: review before the first TestFlight build, together
+Status: **policy decided** (carodo-ios ADR 0022, 2026-11-25): Apple's answers cached a week at most, identifiers and the person's own names kept, provinces from OpenStreetMap; names in lists without a map kept for now and asked (A6), the stored gap road asked (A7). Recorded 2026-11-09. Scheduled by the owner: review before the first TestFlight build, together
 with the Privacy Report. The remedy is **not** part of V2.3.3. This file separates three things: what was checked, what
 still needs interpretation, and the Carodo data flows affected. It is a technical record, not a legal opinion.
 

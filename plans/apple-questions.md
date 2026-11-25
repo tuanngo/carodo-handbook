@@ -90,7 +90,8 @@ days, no Apple map leaving the app until B1 is settled).
 | A3 | How long may a geocoding result be reused ("temporary and limited")? Is 7 days in `Library/Caches` acceptable? | Open; the docs encourage reuse without a limit | 7 days |
 | A4 | When a person confirms or edits a POI's name as their own (a saved place, a station), is it still Map Data? | Open | Stored only when typed or confirmed (D1) |
 | A5 | Is a province or ward name, or an ISO 3166-2 code, derived from a result still Map Data when kept as the app's own label? | Open | Not kept (TD-40; phase 2, OpenStreetMap) |
-| A6 | Does §2.4 apply to a place name in a list or a title on a screen with no map? | Open | Shown without a map |
+| A6 | Does §2.4 apply to a place name in a list or a title on a screen with no map? | Open; to send (owner, 2026-11-25) | Shown without a map (carodo-ios ADR 0022) |
+| A7 | May a road `MKDirections` returned across a GPS gap be kept with the drive as derived geometry in the device's own database (never synced, exported or shared), for as long as the drive exists? | Open; to send | Kept (`trip_gaps.route`) |
 
 ### B. Map imagery leaving the app (TD-41)
 
