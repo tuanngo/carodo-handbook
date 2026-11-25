@@ -504,3 +504,9 @@ TD-104 and TD-105 unchanged.
   road signs).
 - **PV-21 and PV-46 closed** the same day on the owner's confirmation (province moments and names
   against the road; the summary, banner with Undo and toast seen).
+
+**Review closed (2026-11-25).** Every finding has its disposition; PV-50, TD-104, PV-4, PV-21 and
+PV-46 are closed, TD-105 is Accepted. What stays open waits for data only and gates no TestFlight or
+App Store build (none is marked as a gate): PV-3 (a reference device), PV-17 (a hot drive), PV-25
+(the figure on the Map), PV-33 (states not met yet), PV-47 (a drive through a tunnel after the install).
+
