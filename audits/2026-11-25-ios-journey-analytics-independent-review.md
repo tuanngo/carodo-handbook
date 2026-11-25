@@ -11,7 +11,7 @@ refinement-vs-final-verification-quickselect-regression}.md`, `journey-detail-co
 **New evidence:** one synthetic micro-benchmark (scratchpad only, no drive data): the `StableHash`
 fingerprint loop and a 14 644-value sort, built with `-Onone` and `-O` on the Mac host.
 
-**Status:** S1–S3 approved by the owner and shipped the same day (§8); M folded into PV-50; F13 recorded as TD-105.  
+**Status:** S1–S3 approved by the owner and shipped the same day (§8); M measured on the device and closed with PV-50 (§9); F13 recorded as TD-105.  
 **Disposition key:** **Fix now** (approve once, one slice) · **Measure first** (no code until a number
 says so) · **Accept** (known, kept on purpose) · **Defer** (recorded, revisit on a trigger).
 
@@ -350,3 +350,47 @@ Owner approved S1–S3 at once and M as a PV-50 item. Each slice is one carodo-i
 - Device checks still required (PV-50): Release figures per part, Time Profiler (no
   `trackFingerprint` on the main thread during an open), Allocations of the two caches.
 - No schema, API, permission, dependency, detection rule or privacy contract changed.
+
+---
+
+## 9. Device run — PV-50 closed (2026-11-25)
+
+On the owner's iPhone 17 Pro Max (paired, model named only: P5), the Debug configuration with
+`SWIFT_OPTIMIZATION_LEVEL=-O` and `ENABLE_TESTABILITY` (so `@testable` still links; the app's
+`DEBUG` flags stay), opt-in `JourneyAnalyticsPerformanceTests` extended for this run (carodo-ios
+`7bea58c`): a synthetic 14 644-fix drive with phone-like speed and course accuracies, each part the
+median of 5. Before installing, the iPhone's database was pulled to `drive-data/` and its schema
+checked against HEAD (`trip_passages` without `layer_version`, the last change), so the Debug
+erase-on-schema-change could not fire; the 34 drives stayed. Two runs:
+
+| Part | Run 1 | Run 2 |
+|---|---:|---:|
+| Unpack (`TrackCodec.decode`, 85 KB packed) | 1.45 ms | 1.37 ms |
+| Fingerprint | 1.55 ms | 1.54 ms |
+| `TripReplay.analysisRoute` | 6.25 ms | 7.18 ms |
+| `detailAnalysis` | 2.54 ms | 2.75 ms |
+| Dynamics (events shown) | 1.16 ms | 1.19 ms |
+| `analyse` | 13.4 ms | 11.7 ms |
+| Cold (unpack + analyse) | 14.9 ms | 13.0 ms |
+| Detail open (in-memory journal, no views) | 39.0 ms | 35.1 ms |
+| Longest main-thread stretch during the open | 0.07 ms | 1.53 ms |
+| Both caches full, six such drives (footprint delta) | +11.0 MB | +11.0 MB |
+
+`LongDrivePerformanceTests` in the same build: Detail load 13.0 ms on 14 128 fixes (Device Debug
+without `-O` had been 353 ms, Phase 1 ledger).
+
+| Threshold (PV-50) | Measured | Action |
+|---|---|---|
+| Main thread > 8 ms in one stretch during an open | ≤ 1.5 ms | none |
+| Unpack > 25 % of a cold open, or `decode` allocation in the top frames (F11) | 10 % | none: per-fix array kept |
+| Caches > 20 MB or a jetsam (F5) | +11.0 MB, no jetsam | none: `dynamicsAnalysis` kept, no memory-warning clear |
+
+**Reading.** At `-O` on the device a long drive's cold analysis is ~13 ms, about a tenth of the
+Debug simulator figure; the fingerprint is ~11 % of `analyse`, where Debug put it near 10 %, so the
+F8 concern (Debug ranking parts unevenly) did not change a decision here. The main-thread probe hops
+onto the main actor every millisecond from off it; it sees the analytics' own main-actor work, not
+SwiftUI rendering (no views in the test). Its 11 ms reading while idle came from the host app's
+launch running at the same moment, not from the open.
+
+**Closed:** PV-50, F5, F8, F11. **Still deferred:** TD-105 (its memory trigger not reached),
+TD-104. No product code changed for this run.

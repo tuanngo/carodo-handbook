@@ -181,7 +181,7 @@ controlled microbench:
 | Phase 1 Simulator | 175.8 ms | — |
 | Phase 1 Device Debug | 353.1 ms | 156.2 ms |
 
-**PV-50:** Still open. Assessed 2026-11-25: Release excludes `SampleJournal`; host `drive-data` is
+**PV-50:** **Closed 2026-11-25** on the device (iPhone 17 Pro Max, tests at `-O`, 14 644 synthetic fixes, two runs: unpack 1.4 ms, fingerprint 1.5 ms, analysisRoute 6.2–7.2 ms, detailAnalysis 2.5–2.8 ms, dynamics 1.2 ms, `analyse` 11.7–13.4 ms, cold 13.0–14.9 ms (unpack 10 %); Detail open 35–39 ms with its longest main-thread stretch 0.07–1.5 ms; both caches full of six such drives +11.0 MB footprint; independent review §9). Before that: still open. Assessed 2026-11-25: Release excludes `SampleJournal`; host `drive-data` is
 not an on-device Release path; Debug-only harness must not enter production. Close later with a
 Release-safe test-bundle fixture or on-device figures-only developer gate.
 
@@ -344,7 +344,7 @@ DB growth) **and** the owner approves a specific schema (P6). Cold-open alone is
 | Lifecycle | Invalidate trim/merge/split; removeAll erase/import/restore; LocalDataWork gates settle piece |
 | Performance | Controlled baseline accepted; fingerprint kept for cache correctness; PV-50 Release/device still open; no schema |
 | Architecture | Matches D1–D6; Phase 3 deferred; Cornering Reference cites 2026-11-24; skills rule in AGENTS.md |
-| Remaining debt | **PV-50** (before TestFlight), **TD-104** (backlog); D4 motion / Hard Cornering / OBD out of Foundation |
+| Remaining debt | **TD-104** (backlog), **TD-105** (deferred); PV-50 closed 2026-11-25; D4 motion / Hard Cornering / OBD out of Foundation |
 
 **Foundation closure approved (2026-11-25).** Controlled benchmark accepted as canonical. Phase 3
 remains DEFERRED; PV-50 and TD-104 remain open; no further Foundation scope; no fingerprint
