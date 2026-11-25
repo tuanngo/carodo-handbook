@@ -434,3 +434,54 @@ drives (database pulled first).
 anything for the trip (an O(1) look at its cached slot or flight) before fingerprinting; with
 nothing there, the hash cannot match and is skipped, so a cold open costs what P0 did. Coverage of
 the fingerprint is unchanged when an entry exists. Expected: first open back to ~12.6 ms.
+
+---
+
+## 11. Cache-miss fast path — shipped and closed (2026-11-25)
+
+Owner approved the §10 follow-up. carodo-ios `1a0f1cd` perf(analytics): skip the fingerprint when
+the session holds nothing for the drive.
+
+**What changed.** `JourneyAnalyticsSession.existingResult(tripID:samples:gaps:)` owns the policy:
+an O(1), synchronous look at the cached slot and the flight for that trip on the main actor; with
+neither it answers `(nil, nil)` with no suspension between the look and the answer, so nothing can
+slip in between (no check-then-act window). With either, it fingerprints off the main actor
+(`Generation.making`), then reads its state again (`existingResult(matching:)`: cache hit, else
+join) — an invalidate or a finished flight during the hash is seen. It starts nothing. The route
+and dynamics loaders and narration go through it; settle's `result` still always makes the
+Generation, because it dedupes flights and stores the Result. Generation coverage, the dynamics
+context, flight ids, epoch, cancellation and invalidation are unchanged.
+
+**Tests** (`JourneyAnalyticsSessionTests`, `JourneyDetailRouteLoaderTests`): empty session and a
+session holding only another drive (no Generation made), cache hit with its Generation, a changed
+track of a held drive (fingerprinted, misses, Generation handed back), an in-flight analyse joined
+with no second start, an invalidate during a lookup (nothing found, nothing left), a cold Detail
+open (no fingerprint, the page's own analysis, nothing started in the session). `task lint`,
+`task warnings` (none), full `task test`: 3 099 tests, 0 failures (35 skipped, opt-in).
+
+**Device re-bench** — iPhone 17 Pro Max, `SWIFT_OPTIMIZATION_LEVEL=-O`, the same synthetic
+14 644-fix drive; P0 `b2c7efd`, HEAD before `f0d6b78`, HEAD after `1a0f1cd`; three interleaved
+rounds (P0 → before → after), 30 runs of the parts and 20 opens per round after warm-ups, the host
+app given 3 s to finish launching. HEAD opens now carry an empty session, as the app does after a
+launch. Median of the three rounds' p50 and p95, in ms:
+
+| Measure | P0 p50 / p95 | Before p50 / p95 | **After** p50 / p95 |
+|---|---|---|---|
+| First open, nothing cached | 12.08 / 13.00 | 14.31 / 14.89 | **12.58 / 12.95** |
+| Reopen in the session | 0.32 / 0.36 | 0.33 / 0.36 | 0.33 / 0.35 |
+| Open right after saving | — (= first open) | 0.34 / 0.37 | 0.35 / 0.37 |
+| Cold algorithms (unpack + route + detail + dynamics) | 11.65 / 11.96 | 11.68 / 12.15 | 11.43 / 11.81 |
+
+Per round, first open p50: P0 11.73 · 12.08 · 12.54; before 13.38 · 14.31 · 14.45; after
+11.87 · 12.60 · 12.58. The fast path removes the before-state's +2.2 ms; after sits within P0's own
+round-to-round spread (+0.5 ms at p50, equal at p95). The parts are equal on all three.
+
+Longest main-thread stretch of an open: ≤ 0.06 ms in 7 of the 9 runs (20 opens each); two runs
+(one before, one after) read a single 10.95–10.97 ms stretch, the same duration the idle probe saw at the
+host app's launch (§9: 11.0 ms). A fixed 11 ms that does not scale with the drive and appears on
+the settle path at 0.03 ms is the host app's own main-thread work, not the open's; a Time Profiler
+trace would name it if it ever matters.
+
+**Closed:** the §10 follow-up. Temporary worktrees `carodo-ios-bench-head` and `carodo-ios-bench-new`
+removed; the bench file and copied local signing files taken back out of `carodo-ios-bench-p0`.
+TD-104 and TD-105 unchanged.
