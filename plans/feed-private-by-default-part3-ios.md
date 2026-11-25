@@ -192,6 +192,6 @@ test, which decodes the encoded body).
 
 ## Non-goals
 
-- Refreshing page 1 after one's own publish (carodo-handbook TD-75): only if testing shows it.
+- Refreshing page 1 after one's own publish (carodo-handbook TD-75): done 2026-11-25 (`FeedPublishSignal`).
 - Live status, report and block, share links.
 - Part 4 (web privacy page, `privacy.md`, App Review notes).
