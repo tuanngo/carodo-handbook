@@ -25,6 +25,8 @@ parallel.
 | 9 | Device proof | One batch of real drives covering the open pending validations (GPS, Auto Mode, onboarding, live map, places, Feed, replay R.1 checks) | technical-debt.md, Pending validations | Open |
 | 10 | Release prep | Privacy Report, `CollectedDataTypes`, widget "Ready" state, Dynamic Type cap (TD-16) | technical-debt.md | Open |
 
+Steps 5–10 are superseded by [testflight-readiness.md](testflight-readiness.md) (2026-11-25): TD-6 and TD-19 closed, the rest in its slices.
+
 ## Study follow-ups (drive-recorders-study §5)
 
 From [`../references/repos/drive-recorders-study.md`](../references/repos/drive-recorders-study.md).
