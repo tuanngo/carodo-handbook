@@ -57,7 +57,9 @@ was counted: the 226 → 377 MB rise likely coincided with that count. To confir
 **Owner, 2026-11-25: (a)**, the counter builds its index for each run and drops it. Done (carodo-ios
 `7e8c849`): heap after 70 s on the Map tab 113.6 → 81.5 MB, footprint 182.5 → 150.8 MB (simulator,
 2,000 sample drives); one new drive 7.8 → 320 ms off the main actor, the whole history 0.6 s
-unchanged (`NewRoadsPerformanceTests`, -O). iPhone: the same capture after a count, then the Passport.
+unchanged (`NewRoadsPerformanceTests`, -O). iPhone (12 Pro Max, Release `ae6d83d`, 36 drives, 2026-11-25 evening): Map 236 MB, Passport 251 MB;
+the 377 MB did not happen again. The Passport keeps ~33 MB of its own (15 MB layer surfaces).
+**Closed:** no budget needed now (carodo-ios `629e2d4`, device-testing.md).
 
 ## 3. Closing the Explorer: hitches and a colour fade
 
@@ -69,6 +71,16 @@ render detail), why the icon carries the dark appearance (the cover's `colorSche
 zoom source, or the floating bar), and whether opening can show the map's first frame before the
 zoom ends. Fix only what the audit ties to a cause; check again with Animation Hitches on the same
 iPhone.
+
+**iPhone, 2026-11-25 evening:** close hitches 1–3 × 33 ms (59–67 offscreen passes), open 8–10
+single frames, longest 50 ms at the Passport's first appearance; the owner saw no stutter and the
+tab icon no longer fades. **Closed without a change** (polish only what is seen).
+
+## Still open
+
+- Item 1 on the iPhone: Power Profiler, Dark, unplugged: Map tab Routes glow 10 min at rest, 2 min
+  panning. A Release build of `ae6d83d` is installed on the iPhone 12 Pro Max with the restored journal;
+  the worktree `carodo-ios-perf` holds that build.
 
 ## How to run the checks
 
