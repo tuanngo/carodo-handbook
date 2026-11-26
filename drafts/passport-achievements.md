@@ -1,121 +1,130 @@
-# Achievements (one-shot badges)
+# Achievements (illustrated experience badges)
 
-Status: **Proposal** (2026-11-26). Separate feature from Milestones. **No code** until this
-draft is Accepted and an implementation plan exists.
+Status: **Catalogue Accepted** (owner, 2026-11-26). Separate from Milestones.
+**Shipped rules now live in** [`carodo-ios/docs/specs/achievements.md`](../../carodo-ios/docs/specs/achievements.md)
+and the Achievements family in carodo-ios ADR 0013 (core wave Task 1); that spec wins where this
+draft differs. This file stays as the Accepted catalogue and research notes.
+**Core-wave implementation plan:**
+[`../plans/achievements-core-wave.md`](../plans/achievements-core-wave.md) (`two_ways`,
+`province_run` only). Owner notes 2026-11-26 recorded there and in the ios spec: `two_ways`
+ordered by `endedAt`; `province_run` pending stays eligible and reconcile never calls Apple;
+restore/import never new-dot, even inside 24 h; placeholder art.
 
-**Blocked on:** owner approval of this Achievements spec (Faithful Car cars-only UX is
-already shipped — [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md)).
-Milestones catalogue: [`achievements.md`](achievements.md). Rules: carodo-ios ADR 0013
-(Milestones vs Achievements), ADR 0007.
+Faithful Car cars-only UX is shipped
+([`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md)).
+Milestones catalogue: [`achievements.md`](achievements.md). Privacy: ADR 0007.
 
 ## Purpose
 
-Recognise meaningful **experiences** already lived in the journal — exploration, terrain,
-weather, garage diversity — as one-shot illustrated Carodo badges. Not cumulative ladders, not
-personal records, not a game. Offline-first, private by default, no reward for speed, night
-driving, streaks or driving more often.
+Recognise meaningful **experiences** already lived in the journal as **illustrated Carodo
+badges**. Offline-first, private by default, never auto-shared. Not cumulative Milestones, not
+Personal Records, not a game that rewards speed, night driving, streaks or driving more often.
 
-## Three pillars (Passport)
+## Three pillars
 
 | Pillar | Nature | Form |
 |---|---|---|
-| **Milestones** | Cumulative ladders | `CarodoMedal`, metal tiers (ADR 0013) |
-| **Achievements** | One-shot experiences | Illustrated badge, single face, **no** six metals |
-| **Personal Records** | Current best / latest (may move) | Editorial card + `RecordMark` |
+| **Milestones** | Cumulative ladders | `CarodoMedal`, six metals (ADR 0013) |
+| **Achievements** | Lived experiences | Illustrated badges; **not** the six metals. Mostly **one-shot**; tiered I/II/III only after a metric is proven |
+| **Personal Records** | Current best / latest (may move) | Editorial + `RecordMark` |
 
-No double meaning: the same product moment is not both a Record and an Achievement. A drive may
-still cross a Milestone tier and unlock an Achievement (different stories).
+## Form rules
+
+- Illustrated badges (Copper / Ivory / Charcoal). Never milestone metals.
+- V1 prefers **one-shot**. Tiered I/II/III only where verified (Full Circle candidate later).
+- No points, XP, levels, chore progress bars, streak flames, or “collect all seven parts of day”.
 
 ## Non-goals / anti-goals
 
-- Metal tiers, progress rings toward a grind, points, XP, levels.
-- Speed, time of day (Night Owl / Early Bird), streak or drive-count targets, long-drive goals
-  (*Long Hauler*), leaderboards.
-- Overlap with Road Miles / Faithful Car / Provinces or with Personal Records.
-- Feed publish in v1 (place-shaped forever non-publishable).
-- Shipping before Faithful Car Vehicle Detail UX.
+- Speed; Night / Late Night achievements; streaks; drive-count targets; Long Hauler; leaderboards.
+- Checklist of all seven `PartOfDay` values.
+- Overlap with Road Miles / Faithful Car / Provinces or Personal Records.
+- Auto-share / Feed publish in v1.
+- Multi-loop hunting for Full Circle.
 
-## Catalogue V1 (proposed)
+## Data readiness
 
-Stable ids. Thresholds are hypotheses to tune with device drives. English / Vietnamese copy lands
-in String Catalogs when built.
-
-| Id | Name (EN) | Name (VI) | Unlock when | Data source | Backfill note |
-|---|---|---|---|---|---|
-| `first_tunnel` | Under the Mountain | Qua hầm | First tunnel passage on a counted drive | `trip_passages` (`kind = tunnel`) | Evaluate when `road_match` is `done`; `earned_at` = passage `at` |
-| `hill_country` | Into the Hills | Lên đồi | First drive with `ElevationTerrain.significant` | Elevation summary (same thresholds as Journey Detail) | Skip drives that cannot classify |
-| `province_run` | Across the Line | Qua ranh giới | First drive with `ProvincesCrossed.isShown` (≥ 2 provinces, complete) | Route + bundled boundaries | Not the lifetime Provinces **milestone** |
-| `another_country` | Another Country | Đất nước khác | First other country in the journal’s country sequence, or ≥ 2 countries on one drive | `ProvincesCrossed.countries` | Private; rare early |
-| `through_the_rain` | Through the Rain | Trong mưa | First drive with `trip_weather.rain != none` | `trip_weather` | Wait until weather enrichment `done`; copy = memory, not a challenge |
-| `white_roads` | White Roads | Đường trắng | First drive with `snow == true` | `trip_weather` | Sparse; fine as rare |
-| `two_ways` | Two Ways to Drive | Hai cách lái | ≥ 1 counted drive in a **car** and ≥ 1 in a **two-wheeler** | `trips` → `vehicles.kind` | Diversity, not distance |
-| `fresh_stretch` | Fresh Stretch | Cung đường mới | First drive with shown new road ≥ **2 km** | `trip_new_roads` (`NewRoads.shown`) | Soft bar; not a hunt for cells |
-| `full_circle` | Full Circle | Vòng tròn | Distance ≥ 30 km and end within 500 m of start | Display-route ends + `distance_m` | Does not name Home; revisit if chore-like |
-
-**Deferred:** toll-only; explored-area / lifetime-new-road **ladders** (would be milestones if
-ever); landmark POI visits.
-
-**Rejected:** Night Owl, Early Bird, Journal Keeper, Road Warrior, Long Hauler, any speed badge,
-streak flames.
-
-### Owner cut (open)
-
-Ship all nine, or drop `white_roads` / `full_circle` / `another_country` for a smaller v1?
-Fresh Stretch at 2 km vs 5 km vs any shown (≥ 100 m)? Recommendation: nine @ 2 km.
-
-## Unlock rules
-
-- Counted drives only (completed, not Recently Deleted, person drove) — same as milestones.
-- **One-shot:** locked → earned; no metal ladder; no progress bar on the Passport strip (All page
-  may show a plain condition sentence when locked).
-- Immutable unlock row (ledger family `achievement` or dedicated table — chosen at
-  implementation with P6 if schema changes): snapshot, `trip_id`, `earned_at` = drive end or
-  passage time.
-- Never removed when drives are deleted; Journey Detail mark goes with the trip.
-
-## Data already available
-
-| Need | Where | Sync / backup |
+| State | Meaning | Engine |
 |---|---|---|
-| Drives, distance, vehicle | `trips` / passport facts | iCloud trip sync; `.carodo` |
-| Vehicle kind | `vehicles.kind` | synced |
-| Multi-province / country on a drive | `ProvincesCrossed` from route + boundaries | recomputed; offline |
-| New road metres | `trip_new_roads` | **local derived** — not in backup/sync |
-| Tunnels | `trip_passages` | **local derived** |
-| Weather | `trip_weather` | **local derived** |
-| Elevation class | track → `ElevationTerrain` | recomputed from track |
+| **unknown / pending** | Enrichment not finished, failed, gap, or insufficient coverage | **Do not unlock**; pending is **not** negative proof |
+| **ready** | Inputs sufficient at current rules | May evaluate |
+| **negative proof** | Ready and condition false | No unlock; no retry unless rules_version bumps |
 
-Local-only enrichment: a drive cannot prove tunnel / rain / fresh stretch until the row exists;
-when it appears later, insert unlock with the **drive’s** moment. Multi-device: once the unlock
-is in the ledger and sync carries badge rows, other devices show it without re-matching.
+Restore / import / historical backfill: write the ledger only; **no** unlock animation and **no**
+bulk new-dots (same 24 h moment window as milestones: older unlocks are inked as already seen).
 
-## Backfill
+## Catalogue V1 — nine stable ids
 
-Same window as milestones (`AchievementEngine.momentWindow` = 24 h):
+Ship gates: **core** · **enrichment** · **research**. Keep all nine ids forever; enable by gate.
 
-1. First engine run over an existing journal, restore, or import: insert missing unlocks;
-   `earned_at` = real crossing moment; **no** moment animation / new-dot if older than 24 h.
-2. Enrichment completing days later: same — treat as backfill if `now - earned_at > 24 h`.
-3. Earlier crossing proved later (import): move `earned_at` earlier only, never later; never
-   delete.
+### Owner decisions (2026-11-26)
 
-## Presentation (when built)
+1. **First enable (core wave):** `two_ways` and `province_run` only. `another_country` stays a
+   **core candidate** but is **not** enabled until country sequence + backfill are proven safe
+   (no false unlock from GPS gap or import).
+2. **`two_ways`:** requires **counted drives** with both a car and a two-wheeler — not merely
+   two vehicle kinds in the Garage.
+3. **First Light / Golden Hour:** allowed in a **later wave** after ADR + safety review; **not**
+   in V1 enable set. `first_light` may use `early_morning`. `golden_hour` must **not** equal all
+   of `evening` 17–21 — needs real sun data or renamed/copy that matches the window. No Night /
+   Late Night, streaks, or seven-part checklist.
+4. **Full Circle:** research gate; **mandatory spike on real journeys** before any unlock.
+   Grid `retraceShare` is only a heuristic — also study length-weighted overlap, order, and
+   travel direction for loop vs out-and-back. Ambiguous band → no unlock. I/II/III and 30/80/150
+   km remain **deferred, not locked**.
 
-- Passport section under Milestones: earned strip + optional ≤ 3 locked silhouettes; “N of 9
-  experiences”; See All → Achievements page + sheet.
-- Not `CarodoMedal`; distinct illustrated art (Copper / Ivory / Charcoal).
-- Personal Records stay editorial cards.
+### Enabled now (core wave)
 
-## Acceptance (future build)
+| Id | Name (EN / VI) | Shape | Unlock | Reliability |
+|---|---|---|---|---|
+| `two_ways` | Two Ways to Drive / Hai cách lái | one-shot | First moment the journal has ≥ 1 counted drive whose vehicle is `kind == car` **and** ≥ 1 counted drive whose vehicle is `kind == two_wheeler` (from each drive’s `vehicle_id` → garage kind, archived included). Garage inventory alone never unlocks. `earned_at` = end of the drive that first completed the pair | Always evaluable from trips + vehicles once both kinds appear on counted drives |
+| `province_run` | Across the Line / Qua ranh giới | one-shot | First counted drive with `ProvincesCrossed.isShown` (complete sequence, ≥ 2 distinct provinces). Incomplete / gap → **pending** for that drive (not negative). Not the lifetime Provinces milestone. `earned_at` = that drive’s end | Offline boundaries; needs a resolvable display route; pending until sequence is complete |
 
-- Unlocks exactly once at condition; unit tests both sides of each threshold.
-- No Achievement for speed, night/early, streak, drive count, or long-drive goals.
-- Backfill > 24 h has no new-dot.
-- Offline, private; Works with no account.
-- Does not ship in the same change as Faithful Car Vehicle Detail unless the owner explicitly
-  combines them.
+### Core candidate (not enabled)
 
-## Next after approval
+| Id | Name | Hold until |
+|---|---|---|
+| `another_country` | Another Country / Đất nước khác | Country sequence and backfill verified: no unlock across GPS gaps; import/restore does not invent a “first other country” from incomplete geometry |
 
-Implementation plan + ADR 0013 amendment listing the achievement metric whitelist (or a short
-companion ADR). First code moves accepted text into `carodo-ios/docs/specs/`.
+### Enrichment (not in core wave)
+
+| Id | Notes |
+|---|---|
+| `first_tunnel` | `road_match` ready + tunnel passage |
+| `hill_country` | `ElevationTerrain.significant`; unavailable = pending |
+| `through_the_rain` / `white_roads` | weather ready; pending ≠ dry |
+| `fresh_stretch` | `NewRoads.shown` and ≥ **2 km** experimental — validate on real journals before locking |
+
+### Research (not enabled)
+
+| Id | Notes |
+|---|---|
+| `full_circle` | Spike on real journeys first; refine beyond grid retraceShare (length-weighted overlap, order, direction); ambiguous → no unlock; tiers deferred |
+| `first_light` | Later wave; `early_morning` OK after ADR/safety |
+| `golden_hour` | Later wave; not whole `evening` 17–21 without sun data or honest rename/copy |
+
+### Rejected
+
+Night Owl, Late Night achievements, Early Bird grind, Journal Keeper, Road Warrior, Long Hauler,
+speed badges, streak flames, seven-part checklist, multi-lap farming.
+
+## Full Circle research notes (accepted direction)
+
+- End ≈ start alone is insufficient (out-and-back).
+- Spike must use real journeys before any unlock path ships.
+- Study: cell retraceShare **and** length-weighted corridor overlap, visit order, and direction
+  (outbound vs return) to separate loops from out-and-backs.
+- Ambiguous → no unlock.
+- I/II/III and 30/80/150 km: deferred hypotheses only.
+
+## Privacy
+
+Offline-first; private by default; no auto-share. Country/province-shaped achievements never
+Feed when publishing exists later.
+
+## Next
+
+1. Execute [`../plans/achievements-core-wave.md`](../plans/achievements-core-wave.md) only
+   (`two_ways`, `province_run`).
+2. Do not enable enrichment/research ids in that slice.
+3. Later waves: enrichment, then light/sun and Full Circle after their gates.

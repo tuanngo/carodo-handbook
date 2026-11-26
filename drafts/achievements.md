@@ -3,8 +3,10 @@
 Status: Ready (decisions 2026-11-03 … 2026-11-23; revised 2026-11-26 for shipped
 `CarodoMedal` visuals and catalogue). Phase: Passport Milestones (built); Faithful Car
 placement UX: [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md)
-(proposal). One-shot **Achievements** (separate feature): 
-[`passport-achievements.md`](passport-achievements.md) — not in this catalogue until approved.
+(proposal). One-shot **Achievements** (separate feature):
+[`passport-achievements.md`](passport-achievements.md) (Catalogue Accepted) — core wave
+[`../plans/achievements-core-wave.md`](../plans/achievements-core-wave.md) (`two_ways`,
+`province_run` only).
 
 Decisions: carodo-ios ADR 0013, ADR 0014, ADR 0007. Storage / sync / publishing:
 [`badge-ledger.md`](badge-ledger.md). Passport: `carodo-ios/docs/specs/passport.md`.
@@ -57,7 +59,8 @@ longer, later or faster.
   progress); two-wheeler unlocks kept in the ledger but hidden everywhere —
   [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md).
 - **One-shot Achievements** (illustrated, no metal tiers) are a **different feature**, not rows
-  in this catalogue. Spec: [`passport-achievements.md`](passport-achievements.md).
+  in this catalogue. Catalogue Accepted: [`passport-achievements.md`](passport-achievements.md);
+  core wave: [`../plans/achievements-core-wave.md`](../plans/achievements-core-wave.md).
 
 ## Metrics the app accepts
 
