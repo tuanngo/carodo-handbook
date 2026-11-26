@@ -1,105 +1,112 @@
-# Achievements
+# Milestones (catalogue)
 
-Status: Ready (decisions 2026-11-03, revised 2026-11-05). Phase: Passport V2 slice 3 (ledger,
-stamps), slice 4 (Feed). Decisions: carodo-ios ADR 0013 (the rules), ADR 0014 (archived vehicles
-keep their badges), ADR 0007 (what may reach the Feed). Storage, sync and publishing:
-[`badge-ledger.md`](badge-ledger.md). Passport presentation: [`passport-v2.md`](passport-v2.md).
+Status: Ready (decisions 2026-11-03 … 2026-11-23; revised 2026-11-26 for shipped
+`CarodoMedal` visuals and catalogue). Phase: Passport Milestones (built); Faithful Car
+placement UX: [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md)
+(proposal). One-shot **Achievements** (separate feature): 
+[`passport-achievements.md`](passport-achievements.md) — not in this catalogue until approved.
 
-Badges in tiers, earned from the person's own history on the device, recognising distance already
-driven. No points, no levels, no score. A badge stays private unless the person shares it.
+Decisions: carodo-ios ADR 0013, ADR 0014, ADR 0007. Storage / sync / publishing:
+[`badge-ledger.md`](badge-ledger.md). Passport: `carodo-ios/docs/specs/passport.md`.
+
+> **Name.** The app and specs say **Milestones**. This file kept the older “Achievements”
+> filename; it documents the **cumulative medal** catalogue only.
+
+Cumulative distance and province-count badges, earned from the person’s own history on the
+device. No points, no levels, no score. A milestone stays private unless the person shares it
+(Feed V1: not published).
 
 ## Purpose
 
-Mark the moments of a driving life (the first 1,000 km, a car's 10,000th kilometre) as stamps in
-the Driving Passport, without ever rewarding driving more often, longer, later or faster.
+Mark round-number moments of a driving life (the first 1,000 km, a car’s 10,000th kilometre,
+provinces reached) as **medals** in the Driving Passport, without rewarding driving more often,
+longer, later or faster.
 
-## Today
+## Today (shipped)
 
-Nothing beyond a round-number distance milestone drawn on sample Feed data (`FeedMilestone`).
-Contract 0.24 has `BadgePublication`, `FeedBadge` and `PUT`/`DELETE
-/v1/me/badges/{badgeId}/{publicRef}`; the backend baseline has `badge_definitions` and `badges`
-(no routes yet).
+- Pure `AchievementEngine` + bundled `BadgeCatalogue` in
+  `Carodo/Core/Domain/Passport/Achievements.swift`.
+- Ledger: `badge_unlocks` (immutable), `badge_states` (seen / publication); `.carodo` backup
+  carries both; iCloud record types marked, sync engine not carrying them yet.
+- Passport: Milestones strip + All page (`PassportStampsView`); Personal Records are **not**
+  milestones (`PassportRecordsView`, editorial + `RecordMark`).
+- Visual: `CarodoMedal` (`design-system.md#milestone-medals`) — metal ring, painted scene, ivory
+  label; SwiftUI tilt / shine once; Reduce Motion rests. **Not** passport rubber stamps; **not**
+  SceneKit (SceneKit only if SwiftUI later proves short).
+- Journey Detail: small medals for tiers that drive crossed.
+- Moment after the drive: not built yet (new-dot on Passport today).
 
 ## Decided
 
-- **Evaluated on the device,** always: badges read private history, which the server never has.
-  One pure `AchievementEngine` gives personal records (Passport highlights, never badges) and
-  milestone progress (these badges).
-- **Only cumulative distance may be a badge** (ADR 0013): Road Miles and Faithful Car. Never speed,
-  time of day, frequency (drive counts, driving days), streaks or rankings; night drives, driving
-  days and streaks are neutral statistics with no target or progress.
-- **No points, no levels,** and no infrastructure kept for them.
-- **Stable ids:** badge ids and tier ids are never renamed or reused; a tier's threshold never
-  changes under its id. Each unlock keeps a snapshot of its threshold.
-- **An unlock is an immutable fact:** recorded once with the drive that crossed it and that
-  drive's end as `earned_at`; it never goes down when drives are deleted (Recently Deleted, then
-  purged). Archived vehicles keep theirs (ADR 0014).
-- **The catalogue ships in the app;** slice 4 adds `GET /v1/badges/catalogue` (ETag, newer wins).
-  The app accepts only metrics on its whitelist, so a served catalogue can tune thresholds and
-  names but never add a kind ADR 0013 excludes.
-- **Stamps in the Passport** (in the language of the Passport marks, `PassportMarks`,
-  `design/passport-stamp/`): a badge is a stamp inked in the person's Driving Passport, not a medal.
-  - **Shape:** the round stamp (A) for running totals (Road Miles, Faithful Car). The month
-    postmark (D) stays the Passport's month strip, not a badge.
-  - **Tiers** by the impression, in Copper ink only: more rings and the tier's distance in the
-    band, a denser ink, a copper-foil finish at the top tiers. Never gold and silver.
-  - **In the Passport:** earned stamps as inked impressions; the next one as a faint pencil
-    outline with the real progress to it.
-  - **In 3D:** a tapped stamp shows the stamp itself, a rubber die on a handle, on a transparent
-    SceneKit stage (`scenekit-product-stages` skill); turned with a finger, pressed down to ink a
-    fresh impression, with a haptic thump.
-  - **Flat everywhere else:** the impression on Feed items, the Profile and share cards. Reduce
-    Motion: no spin and no press.
-- **The moment:** after the drive that earned it, once, never while a drive is recording, the stamp
-  comes down on the page with a thump; a dot on the Passport until the person has seen it there,
-  on any of their devices. Unlocks found by a backfill (first run over an existing journal, a
-  restore) are inked without a moment.
-- **Sharing is a choice:** earning never posts. The person shares a badge to the Feed (slice 4)
-  and can hide it at any time; hiding hides its Feed item, sharing again restores the same item.
-
-## Future candidates (not in the catalogue)
-
-Long Hauler, Explorer, Cartographer, Trailblazer, Road Warrior, Full Circle. Each needs its own
-product and safety review (fatigue, detours, routine exposure) and an ADR 0013 amendment before it
-may be defined. Removed for good: Night Owl, Early Bird, Journal Keeper.
+- **Evaluated on the device,** always. One pure engine; Passport / Journey Detail / Feed only
+  present results.
+- **Records are not milestones.** First drive, longest drive, longest streak, most-driven car,
+  newest province: recomputed highlights, no tier, never published as a badge.
+- **What may be a milestone:** cumulative GPS distance and provinces driven to (below). Never
+  speed, time of day, frequency, streaks or rankings. Night drives, driving days and streaks are
+  neutral statistics only.
+- **No points, no levels.**
+- **Stable ids;** tier thresholds never change under an id; unlocks are immutable facts;
+  publication is separate state (`badge-ledger.md`).
+- **Medals (`CarodoMedal`).** The tier is the metal (Bronze · Copper · Pewter · Graphite · Brass
+  · Pearl — never gold/silver). The badge is the picture: Road Miles a road (Earth at the last
+  tier), Faithful Car the vehicle in its paint, Provinces mountains. Earned / next (ring
+  progress) / locked.
+- **Faithful Car: cars only** (owner, 2026-11-26; shipped): engine and UI for `VehicleKind.car`
+  only; collection on **Vehicle Detail**; Passport shows earned car medals only (no per-car
+  progress); two-wheeler unlocks kept in the ledger but hidden everywhere —
+  [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md).
+- **One-shot Achievements** (illustrated, no metal tiers) are a **different feature**, not rows
+  in this catalogue. Spec: [`passport-achievements.md`](passport-achievements.md).
 
 ## Metrics the app accepts
 
 | Metric | Measures | Scope | Visibility |
 |---|---|---|---|
-| `total_distance_m` | GPS distance of every counted drive | lifetime | Feed, by choice |
-| `vehicle_distance_m` | GPS distance with one vehicle, archived ones included | vehicle | Feed, by choice |
+| `total_distance_m` | GPS distance of every counted drive | lifetime | Feed later, by choice |
+| `vehicle_distance_m` | GPS distance with one vehicle (archived included) | vehicle | Feed later, by choice |
+| `provinces_count` | Distinct first-level regions where a drive ended (bundled boundaries) | lifetime | **Never** (places) |
 
-A counted drive is completed, not in Recently Deleted, and driven by the person (not a passenger
-drive). GPS distance is never the odometer (P2).
+A counted drive is completed, not in Recently Deleted, and driven by the person. GPS ≠ odometer
+(P2).
 
-## The catalogue
+## The catalogue (bundled)
 
-| Badge | Id | Metric | Tiers (tier id: threshold) |
+| Milestone | Id | Metric | Tiers (tier id · threshold) |
 |---|---|---|---|
-| Road Miles / Quãng đường | `road_miles` | `total_distance_m` | `km_100` 100 · `km_500` 500 · `km_1000` 1,000 · `km_5000` 5,000 · `km_10000` 10,000 · `km_25000` 25,000 · `km_50000` 50,000 km |
-| Faithful Car / Bạn đồng hành | `faithful_car` | `vehicle_distance_m` | `km_1000` 1,000 · `km_5000` 5,000 · `km_10000` 10,000 · `km_50000` 50,000 km with one car |
+| Road Miles / Quãng đường | `road_miles` | `total_distance_m` | `km_100` 100 · `km_500` 500 · `km_1000` 1,000 · `km_5000` 5,000 · `km_10000` 10,000 · `km_40075` 40,075 km (once around the Earth) |
+| Faithful Car / Bạn đồng hành | `faithful_car` | `vehicle_distance_m` | `km_1000` 1,000 · `km_5000` 5,000 · `km_10000` 10,000 · `km_50000` 50,000 km with one vehicle |
+| Provinces / Tỉnh thành | `provinces` | `provinces_count` | `prov_5` 5 · `prov_10` 10 · `prov_20` 20 · `prov_34` 34 (global base top; private only) |
+
+Tier display names (by badge + tier id, never by threshold alone): Road Miles First Steps · Road
+Explorer · Long Rider · Road Wanderer · Distance Keeper · Once around the Earth; Faithful Car
+First Bond · Trusted Companion · Road Partners · Lifelong Companion; Provinces New Horizons ·
+Many Lands · Across the Country · Far and Wide.
+
+Retired before first release (not in catalogue): `km_25000`, `km_50000` on Road Miles. A served
+catalogue may tune names/thresholds only within the metric whitelist (ADR 0013).
+
+## Future candidates (not in the catalogue)
+
+Long Hauler, Explorer, Cartographer, Trailblazer, Road Warrior, and cumulative explored-area /
+lifetime-new-road ladders each need product + safety review and an ADR amendment. Removed for
+good as milestones: Night Owl, Early Bird, Journal Keeper.
+
+One-shot experience badges belong under Achievements, not here.
 
 ## Data and privacy
 
-- **Device:** `badge_unlocks` (immutable facts) and `badge_states` (seen, publication), backed up
-  to iCloud with per-field merge rules (`badge-ledger.md`, carodo-ios `sync.md`).
-- **Server:** `badge_definitions` (the catalogue) and `badges` (what the person chose to show,
-  named by a random reference, never a vehicle or trip id). The server cannot verify a badge; App
-  Attest proves the app sent it, and badges never count toward the leaderboard.
-- Publishing needs "Share my drives"; nothing earned before is posted without the person's action.
+- Device ledger + merge rules: [`badge-ledger.md`](badge-ledger.md), `carodo-ios/docs/sync.md`
+  (Badges).
+- Server catalogue / published badges: later; App Attest; never leaderboard weight.
+- Provinces never publish. Earning never posts.
 
 ## Acceptance
 
-- Each metric, on synthetic journals, reaches each tier exactly at its threshold and not below.
-- With no network, the bundled catalogue awards badges; a definition with an unknown metric or
-  scope, or an excluded kind, is ignored.
-- Deleting the drives that earned a tier leaves the unlock; its Journey Detail stamp goes with the
-  drive.
-- A journal restored or imported later gets each unlock's real `earned_at` (the crossing drive's
-  end), not the import time.
-- The moment shows once per new tier, after the drive, never during recording; the Passport dot
-  clears when the badge is seen on any device.
-- No point, level, progress or target for anything but Road Miles and Faithful Car.
-- With Reduce Motion the stamp neither spins nor presses; VoiceOver reads the badge, its tier and
-  what earned it.
+- Each metric reaches each active tier at its threshold and not below (unit tests).
+- Offline bundled catalogue awards; unknown metrics ignored.
+- Deleting drives leaves unlocks; Journey Detail medals go with the drive.
+- Restore/import uses crossing drive’s end as `earned_at`.
+- Backfill > 24 h: no moment / new-dot.
+- No point, level, or target outside this catalogue’s milestones.
+- `CarodoMedal` + Reduce Motion / VoiceOver as in the design system.

@@ -7,7 +7,8 @@ here in the same step.
 
 | Draft | Feature |
 |---|---|
-| [`achievements.md`](achievements.md) (Ready) | Road Miles and Faithful Car in tiers from the device's history; no points or levels; a bundled catalogue, served later |
+| [`achievements.md`](achievements.md) (Ready; file name = Milestones catalogue) | Cumulative medal catalogue (`CarodoMedal`): Road Miles, Faithful Car, Provinces; no points/levels. Faithful Car Vehicle Detail UX: [`../plans/faithful-car-vehicle-detail.md`](../plans/faithful-car-vehicle-detail.md) |
+| [`passport-achievements.md`](passport-achievements.md) (Proposal; blocked on Faithful Car UX) | One-shot illustrated Achievements family — catalogue V1, unlock/backfill rules; no code until accepted |
 | [`badge-ledger.md`](badge-ledger.md) (Approved) | Badge unlock ledger and instance state, per-field merge rules for iCloud, explicit publishing through the outbox, contract and D1 changes, vehicle archive |
 | [`passport-v2.md`](passport-v2.md) (Draft) | Driving Passport V2: identity, Footprint, Places Visited, highlights and milestones on one achievement engine, Rhythm strip, Garage preview; four slices |
 | [`footprint-explorer.md`](footprint-explorer.md) (Draft) | Footprint Explorer: a full-screen dark history map from the Passport with periods, layers, a three-figure summary and the history glow; the Passport's Footprint as an editorial section |
