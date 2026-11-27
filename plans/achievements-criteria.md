@@ -266,8 +266,8 @@ Owner decisions taken (2026-11-27, chat):
    count, a streak or a reminder. ADR 0013 is amended for it.
 3. **Full Circle** (`full_circle`, a stable id already in the catalogue): a spike on real drives
    first (figures only, no unlock), then the loop rule and its tiers.
-4. The top Full Circle tier stays below 200 km (Long Hauler was rejected for fatigue). A loop
-   counts from **50 km** (floor); the spike checks 50 and 150 km as tiers.
+4. Full Circle tiers **50 / 150 / 300 km** for now, more to be added later (owner, 2026-11-27,
+   after the spike; this replaces the earlier "below 200 km"). A loop counts from 50 km.
 5. Midnight Cruise needs at least **15 minutes** inside 23:00–04:00.
 6. Titles: **First Light / Đón bình minh**, **Midnight Cruise / Chuyến xe nửa đêm**.
 7. **Times earned**, a neutral figure in the earned sheet ("7 drives through a mountain tunnel"),
@@ -331,6 +331,27 @@ The report proposes a rule that separates loops from out-and-backs and errands, 
 verdict and the drives the rule finds ambiguous (which then unlock nothing). It also checks the
 tiers (50 / 150 km) against what the journal holds. The results stay in the scratchpad: no
 coordinates in a commit, nothing sent out. The owner approves the rule and the tiers before Task 8.
+
+### Spike result (Task 5, done 2026-11-27)
+
+The spike looked at 50 pulled drives:
+
+- **None of 50 km or more closes a loop.** All 8 such drives are one-way.
+- **19 drives end near their start (≤ 500 m).** They fall into three groups:
+  - 13 out-and-back: retrace 0.21–0.44, roundness (isoperimetric ratio) 0.01–0.12;
+  - 4 short true loops: retrace 0.00–0.07, roundness 0.30–0.66;
+  - 2 ambiguous.
+
+Approved rule (owner, 2026-11-27):
+
+- the ends are within max(500 m, 1 % of the distance);
+- **roundness ≥ 0.10** is the main condition;
+- **retrace ≤ 0.15** (75 m cells and their neighbours, reached again ≥ 500 m later);
+- going out on one road and back on another, parallel one counts as a loop;
+- anything between the thresholds is ambiguous and unlocks nothing.
+
+A real loop of 50 km or more is still to be checked once one is driven (an entry in technical
+debt with Task 8).
 
 ### Task 6: tiers in the experience engine (refactor, no behaviour change)
 
