@@ -150,6 +150,33 @@
       ],
       "stops": [],
       "road_speed_kmh": 50
+    },
+    {
+      "id": "vinh-hy",
+      "title": "Vĩnh Hy",
+      "start": "2026-11-14T15:30:00",
+      "time_zone": "Asia/Ho_Chi_Minh",
+      "seed": 1114,
+      "waypoints": [
+        {
+          "name": "Bãi biển Ninh Chữ",
+          "lat": 11.5678,
+          "lon": 109.02436
+        },
+        {
+          "name": "Hang Rái",
+          "lat": 11.67799,
+          "lon": 109.1825,
+          "via": false
+        },
+        {
+          "name": "Trên vịnh Vĩnh Hy",
+          "lat": 11.7047,
+          "lon": 109.1878
+        }
+      ],
+      "stops": [],
+      "road_speed_kmh": 50
     }
   ]
 }
