@@ -1,0 +1,252 @@
+# Achievements as criteria over drive facts
+
+Status: **Approved** (2026-11-27). Task 1 done (carodo-ios `f6564aa3`); Task 2 done (carodo-geodata `8a7a59c`, carodo-ios `cdc31157`); Task 3 done (carodo-ios `6860d384`). Task 4 done (carodo-ios `5b235413`): the sheet names the tunnel and the provinces, read back with no schema change.
+
+As built in Task 1: `FactReading` has two cases, `ready` and `pending`. "Unavailable" needs no case
+of its own: the leaf decides from the value (weather with both ends unknown is pending). The
+`tunnel` leaf takes no parameters until Task 3 adds the setting.
+
+Owner decisions taken (2026-11-27, chat):
+
+1. Refactor Achievements into criteria over per-drive facts **before TestFlight**.
+2. `first_tunnel` (Under the Mountain) unlocks on a **mountain** tunnel only; each tunnel's setting
+   is classified in `carodo-geodata`, reviewed by hand.
+3. `through_the_rain` needs **heavy rain**, from the existing `trip_weather.heavy_rain` only: no
+   intensity threshold, no migration.
+4. Milestones: no need to move them onto the same mechanism (this plan says why, and what is shared).
+
+## Outcome
+
+Every enabled Achievement is a **criterion**, a small expression over a fixed set of **drive facts**,
+evaluated by one engine with one three-valued rule for "pending is not negative". Adding an
+Achievement made from facts that already exist then means adding one catalogue entry, not a new
+outcome type, a new engine parameter and a new ledger function. A later served catalogue
+(Phase 2, below) can only define rules over those facts.
+
+## Audit: what the code does today
+
+Files read: `Carodo/Core/Domain/Passport/Experiences.swift`, `Achievements.swift`,
+`Carodo/Core/Achievements/BadgeLedger.swift`, `ProvinceRunCache.swift`,
+`Carodo/Core/Domain/Journey/Passage.swift`, `TripWeatherFacts.swift`,
+`Carodo/Core/Recording/TripWeather.swift`, `RoadMatch.swift`, `Carodo/Core/Weather/WeatherLookup.swift`,
+`WeatherHourReading.swift`, `Carodo/Core/Geodata/GeoLayer.swift`, `DatabaseManager.swift`
+(`badge_unlocks`), `docs/specs/achievements.md`, ADR 0013, `docs/api/carodo-api.yaml`
+(`/v1/badges/catalogue`), `carodo-geodata/layers/vn-tunnels/catalogue.json`, `lib/osm.mjs`,
+`dist/vn-tunnels.json`.
+
+- **One kind = one bespoke path.** `BadgeMetric` holds a case per Achievement
+  (`provinceRun`, `firstTunnel`, `throughTheRain`, `vehicleKindsDriven`) and its switches
+  (`scope`, `isMilestone`, `isPublishable`). Each has its own outcome enum
+  (`ProvinceRunOutcome`, `TunnelPassageOutcome`, `RainDriveOutcome`), its own parameter on
+  `ExperienceEngine.crossings/changes`, its own private function in the engine, and its own
+  `…Outcomes` reader in `BadgeLedger`. Each outcome enum spells pending / negative its own way.
+- **The readers are lazy, and that must stay.** Each `BadgeLedger` reader skips its id once it is
+  unlocked, walks drives by end then id, and stops at the first met drive. `province_run` reads the
+  track through `JourneyProvinceSource` (`lookUp: false`), with settled outcomes kept in
+  `ProvinceRunCache`.
+- **Tunnels have no setting.** `Passage.Kind` is `tunnel` or `toll`. `vn-tunnels` is every OSM
+  `tunnel=yes` way on a motor road, 300 m or longer ("no feature reviewed by hand"): 50 features,
+  28 names, among them urban underpasses (`Hầm Chui HC1-01`, `Hầm chui đầu cầu Trần Thị Lý`,
+  `Hầm chui Vành Đai 3`) and a river tunnel (`Hầm vượt Sông Sài Gòn`). They all unlock "Under the
+  Mountain" today. A passage stores only `featureID`; its name, and so any setting, is read
+  from the layer (`Passage.swift`).
+- **Rain is any rain.** `through_the_rain` is `TripWeatherFacts.rain ∈ {part, all}`: one moment
+  (start, a full hour, end) with `DriveSky.isRain` (`rain`, `heavyRain`, `storm`; drizzle maps to
+  `rain`). `TripWeatherFacts.heavyRain` already exists: true when a known moment's sky is
+  `heavyRain` or `storm` (`storm` covers every thunderstorm condition, hail, tropical storm and
+  hurricane). `heavyRain` comes only from Apple's condition: cloudy plus precipitation maps to
+  `rain`, never `heavyRain` (`WeatherLookup.precipitationSky`).
+- **`badge_unlocks.metric` is a stored string** (iOS invariant 8): the raw values `province_run`,
+  `first_tunnel` and `through_the_rain` stay as the unlock's label whatever the engine becomes.
+- **The served catalogue is milestones only, and not fetched.** `BadgeCatalogue(json:)` decodes
+  the contract's `BadgeCatalogue`, but nothing calls it.
+
+Assumed, not checked: the existing `ExperiencesTests` and `BadgeLedger` tests cover each outcome's
+pending and negative branches well enough to prove that Task 1 keeps behaviour unchanged. Task 1
+reads them first and adds what is missing *before* refactoring.
+
+## Design
+
+### Drive facts (the vocabulary)
+
+A fixed set this build computes on the device, each read as a `FactReading<Value>`:
+`.ready(Value)`, `.pending` (not computed yet, stale rules, failed, a gap: may change), or
+`.unavailable` (the data will never be there, e.g. neither weather end asked).
+
+| Fact | Value | Source (local only) | Pending when |
+|---|---|---|---|
+| `provincesCrossed` | `Bool` (`ProvincesCrossed.isShown`) | `JourneyProvinceSource`, `lookUp: false`, cached | pending / unavailable route, read error |
+| `tunnels` | `[TunnelFact]`: `at`, `lengthM`, `setting` | `road_match` + `trip_passages`, setting from the `vn-tunnels` layer by `featureID` | no done row, `version < RoadMatch.rulesVersion`, layer not read |
+| `weather` | `rain: RainShare`, `heavyRain: Bool`, `isUnknown` | `trip_weather` | no row, `version < TripWeatherFacts.rulesVersion` |
+
+The facts carry no speed, no time of day and no counts across drives: ADR 0013's exclusions
+cannot be expressed, so a later served rule cannot reach them either.
+
+### Criteria
+
+```swift
+indirect enum ExperienceCriterion: Hashable, Sendable {
+    case provincesCrossed
+    case tunnel(settings: Set<TunnelSetting>, minLengthM: Double?)   // met at the earliest matching passage
+    case rain                                                         // rain ∈ {part, all}
+    case heavyRain
+    case all([ExperienceCriterion])
+    case any([ExperienceCriterion])
+}
+enum CriterionVerdict { case met(at: Date?), notMet, pending }
+```
+
+- **Three-valued logic, once** (Kleene): `all` is `notMet` if any part is `notMet`, else `pending`
+  if any part is `pending`, else `met`; `any` is `met` if any part is `met`, else `pending` if any
+  part is `pending`, else `notMet`. A fact that is `.unavailable` gives `pending` for its leaf
+  (never negative proof), matching today's "unavailable is never dry".
+- **`earned_at`:** the drive's end unless a leaf names a moment (a tunnel passage's `at`); `all`
+  takes the latest leaf moment, `any` the earliest met one. That keeps today's `first_tunnel` and
+  `through_the_rain` times.
+- **Only the facts it needs.** `criterion.requiredFacts` names them. The ledger reads only those,
+  drive by drive in end order, stops at the first `met`, and skips an id already unlocked. This
+  keeps today's laziness (the province track is read only for `province_run`, and only until it
+  unlocks).
+- `ExperienceDefinition` = stable `id` + stored `metric` label (unchanged raw value) + `criterion`.
+  `ExperienceEngine` loops definitions × ordered drives and evaluates; it loses its three
+  parameters and three private functions.
+- **`two_ways` stays as it is.** It is a rule across drives (both kinds seen), not over one drive,
+  and it is deferred. Its function is kept apart from the criterion engine and is still not in the
+  enabled set. A rule across drives would be a new criterion family, designed when one is needed.
+
+### Files
+
+- New `Carodo/Core/Domain/Passport/ExperienceCriterion.swift`: `FactReading`, `DriveFacts`,
+  `TunnelFact`, `ExperienceCriterion`, `CriterionVerdict`, `evaluate`, `requiredFacts`. Pure and
+  `nonisolated`, no SwiftUI.
+- `Experiences.swift`: definitions carry criteria; the engine evaluates them; the three outcome
+  enums are removed.
+- New `Carodo/Core/Achievements/DriveFactReader.swift`: reads one drive's required facts from
+  `provinceSource`, `passageStore`, `weatherStore` and the tunnel layer. It replaces
+  `provinceRunOutcomes`, `tunnelOutcomes` and `rainOutcomes` in `BadgeLedger`. `ProvinceRunCache`
+  keeps caching the settled `provincesCrossed` reading (renamed only if its name stops fitting).
+- `BadgeMetric`: the experience cases stay as stored labels; their switches stay as they are.
+
+## Tasks
+
+Each task is one commit and one finished outcome. Checks for each: `task lint`, `task warnings`,
+`task test`.
+
+### Task 1: refactor with no change in behaviour (iOS)
+
+1. Read `CarodoTests/Core/Domain/Passport/ExperiencesTests.swift` and the ledger tests. Add any
+   missing case on both sides for today's three rules, and run them green **before** the refactor.
+2. Build the criterion types, the evaluator and `DriveFactReader`. Express the three rules
+   exactly as today: `.provincesCrossed`, `.tunnel(settings: all, minLengthM: nil)`, `.rain`.
+3. Run the same tests unchanged: they must pass.
+4. New `ExperienceCriterionTests`: the Kleene truth tables for `all` and `any` (met, notMet,
+   pending in every combination), `earned_at` selection, and `requiredFacts`. A ledger test proves
+   only the required facts are read, and that reading stops after the first met drive and is
+   skipped once the id is stored.
+
+Acceptance: no unlock differs on the sample journal and on a pulled `drive-data/` database replayed
+read-only (counts and `earned_at` before and after, given in the report).
+
+### Task 2: tunnel setting in the geodata layer (carodo-geodata, then carodo-ios)
+
+1. `layers/vn-tunnels/catalogue.json` gets a hand-reviewed `settings` table keyed by the OSM way
+   id (stable, `GeoFeature.id`): `mountain`, `water` (under a river or the sea) or `urban`
+   (an underpass). The build **fails on a tunnel with no setting**, so a rebuild that brings new
+   tunnels must classify them by hand. The `reviewed` line is updated with the date.
+2. Output: an optional `setting` field per tunnel feature. It is additive, so the layer `format`
+   stays 1 and old readers ignore it.
+3. Copy `dist/vn-tunnels.json` to `carodo-ios/Carodo/Resources/Geo/`. `GeoLayer` decodes
+   `setting` as optional, into a `TunnelSetting` enum (raw values are data, never renamed).
+   Damaged-input test: an unknown setting value reads as nil, never a crash.
+4. carodo-geodata README: the layer's row says its features carry a reviewed setting.
+
+As built: `RoadMatch.rulesVersion` went 3 → 4 anyway. Copying in a layer build requires it
+(`RoadMatchTests` pins each version's builds), so every drive is matched again once. Until then,
+`first_tunnel` reads as pending. The setting itself is read from the layer at evaluation time.
+
+### Task 3: the two rules change (iOS)
+
+1. `first_tunnel` → `.tunnel(settings: [.mountain], minLengthM: nil)`. A passage whose feature is
+   missing from the layer, or has no setting, reads as `pending` for that passage, never as "not a
+   mountain". The drive is `met` as soon as one passage is a known mountain tunnel.
+2. `through_the_rain` → `.heavyRain`. `heavyRain == false` with `isUnknown` is `pending`
+   (unavailable), never negative. Facts below `TripWeatherFacts.rulesVersion` are pending, as now.
+3. Tests on both sides: urban, water and mountain tunnels on one drive, a missing feature, a
+   missing layer; light rain only, heavy rain at one hour only, storm only, both ends unknown,
+   stale version.
+4. Copy (Passport catalog, English and Vietnamese, owner to approve; drafts below) and symbol:
+   `cloud.heavyrain.fill` for rain.
+5. Docs in the same commit: `docs/specs/achievements.md` (catalogue table, acceptance, surface),
+   ADR 0013 amended in place (criteria over facts; the two rule definitions),
+   `docs/architecture.md#algorithms--one-per-problem` if it lists experience evaluation.
+
+Draft copy:
+
+| Key | English | Vietnamese |
+|---|---|---|
+| `achievements.firstTunnel.title` | Under the Mountain | Xuyên lòng núi |
+| `achievements.firstTunnel.detail` | Drive through a mountain tunnel. | Lái xe xuyên qua một hầm núi. |
+| `achievements.throughTheRain.title` | Through the Rain | Vượt mưa to |
+| `achievements.throughTheRain.detail` | Drive through heavy rain. | Lái xe qua một cơn mưa to. |
+
+## Milestones: not on the same engine
+
+The two families ask different questions:
+
+- **Milestone:** a running **aggregate over the whole journal** (sum of distance, count of distinct
+  end regions, per vehicle or for a lifetime) crossing **tiers** of a ladder. The drive that
+  earns it is the one that pushes the total past a threshold. Its tunable part is the thresholds,
+  which the served `BadgeCatalogue` already covers.
+- **Achievement:** a **predicate on one drive's facts**, once. The earning drive is the first that
+  meets it.
+
+Writing milestones as criteria would need an aggregation layer (sum, distinct, per scope, tiers)
+for three metrics that do not change. That is more code, and nothing gets easier. What they
+genuinely share, they already share or will share:
+
+- `BadgeUnlock`, `badge_unlocks`, `AchievementEngine.changes(computed:stored:)` (insert and move
+  earlier), the quiet-backfill rules;
+- one served catalogue document later (Phase 2): milestone thresholds and experience criteria in
+  one response, each section validated against its own whitelist.
+
+Recommendation: keep `AchievementEngine` as it is.
+
+## Phase 2 (not in this plan's build): a served catalogue for Achievements
+
+Outline only. It needs its own approval because it changes a contract (P6).
+
+- `GET /v1/badges/catalogue` gains an `experiences` section: id, criterion as JSON
+  (`{"all":[{"fact":"tunnels","setting":["mountain"],"minLengthM":1000},{"fact":"heavyRain"}]}`),
+  names in English and Vietnamese, a symbol from the app's allow-list, enabled.
+- The app decodes against the fact vocabulary. It drops an entry with an unknown fact, operator or
+  symbol, and drops an id whose criterion differs from the one this build knows for it (an id
+  never changes its rule). The bundled copy is the fallback; the newer version wins; ETag.
+- Fetched through `BackendService`, on a schedule when online. Recording and reconcile never wait
+  for it (P1, P7).
+- Backend: the catalogue is served from configuration in `carodo-app`, with the same validation in
+  its tests.
+
+## Non-goals
+
+- No schema, sync or API change in Tasks 1–3. No migration.
+- No intensity threshold for rain, and no new weather field.
+- No change to milestones, Faithful Car, records or `two_ways`.
+- No automatic tunnel classification from water or land-use data (50 features are reviewed by
+  hand instead).
+
+## Owner decisions still needed
+
+1. **Copy** (table above): approve or change the titles and details. Recommendation: the drafts.
+2. **`storm` counts as heavy rain** (today's `heavyRain`, every thunderstorm condition included).
+   Recommendation: keep it, as decided ("only the existing `heavyRain`").
+3. **Unlocks already on the owner's iPhone** under the old rules (an urban tunnel, light rain)
+   stay: ADR 0013 makes an unlock an immutable fact. Recommendation: leave them (pre-release,
+   owner's device only; testers start fresh).
+4. **Plan order:** Task 1 → 2 → 3, one commit each, Task 3 after the copy is approved.
+
+## Validation
+
+- `task lint`, `task warnings`, `task test` after the last change of each task.
+- Task 1: before/after unlock list on a pulled database (read-only).
+- Task 3: screenshots of the Passport strip and sheet (Light, Dark, xxxLarge, Vietnamese).
+- Device: none beyond Task 3's screenshots (no tracking or background change).
