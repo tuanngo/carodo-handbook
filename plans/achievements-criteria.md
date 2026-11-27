@@ -250,3 +250,140 @@ Outline only. It needs its own approval because it changes a contract (P6).
 - Task 1: before/after unlock list on a pulled database (read-only).
 - Task 3: screenshots of the Passport strip and sheet (Light, Dark, xxxLarge, Vietnamese).
 - Device: none beyond Task 3's screenshots (no tracking or background change).
+
+---
+
+# Wave 2: moments lived and loops (Tasks 5–8)
+
+Status: **Approved** (2026-11-27). Task 5 (the spike) first.
+
+Owner decisions taken (2026-11-27, chat):
+
+1. **First Light** (`first_light`, a stable id already in the catalogue): a drive under way as the
+   sun came up, never "started between 4 and 7" (that would be a target to get up for).
+2. **Midnight Cruise** (new stable id `midnight_cruise`): one-shot, around midnight (23:00–04:00 in
+   the drive's own zone). Not encouraged: a memorable moment recognised once, never a tier, a
+   count, a streak or a reminder. ADR 0013 is amended for it.
+3. **Full Circle** (`full_circle`, a stable id already in the catalogue): a spike on real drives
+   first (figures only, no unlock), then the loop rule and its tiers.
+4. The top Full Circle tier stays below 200 km (Long Hauler was rejected for fatigue). A loop
+   counts from **50 km** (floor); the spike checks 50 and 150 km as tiers.
+5. Midnight Cruise needs at least **15 minutes** inside 23:00–04:00.
+6. Titles: **First Light / Đón bình minh**, **Midnight Cruise / Chuyến xe nửa đêm**.
+7. **Times earned**, a neutral figure in the earned sheet ("7 drives through a mountain tunnel"),
+   never a target, a tier or "N more to go". It is counted when the sheet opens, from the drives
+   (nothing stored), for: Under the Mountain, Through the Rain, Across the Line (only the drives
+   whose provinces are already known), Full Circle (per tier) and First Light. **Not shown for
+   Midnight Cruise.** Its figure can be counted from the drives at any time, so nothing is lost
+   by not showing it.
+
+## Audit: what exists
+
+- **Part of day:** `PartOfDay` (`Core/Domain/Journey/PartOfDay.swift`): `late_night` 00–04,
+  `early_morning` 04–07, read in the drive's zone (`trips.time_zone`, `Journey.localCalendar`).
+  `PassportFacts.DriveFact` carries `startedAt`, `endedAt` and `timeZone`.
+- **Daylight:** `trip_weather` stores no per-moment day/night flag: only `startSunlit` /
+  `endSunlit` (daylight **and** UV ≥ 3), which is not sunrise. Apple's `isDaylight` lives in the
+  hour cache for a week only. **No solar calculation exists in the codebase.**
+- **Positions:** `trips.start_latitude/longitude` and `end_latitude/longitude` (derived, on the
+  device).
+- **Distance:** `trips.distance_m` (GPS).
+- **Loops:** only `RouteGlyphMaker`'s `isLoop` (ends within max(50 m, 4 % of the frame)), a
+  drawing test. The draft says that ends meeting alone is not a loop (an out-and-back meets too).
+  No loop algorithm exists.
+- **Tiers:** experiences are one-shot (`tier_id = earned`); `badge_unlocks.tier_id` already holds
+  any tier id, so tiers need no schema change.
+
+## Design
+
+- **New facts** (still local, still no speed and no count across drives):
+  - `localWindow`: the drive's start and end as clock times in its own zone.
+  - `sunAtEnds`: the sun's elevation at the drive's start (start position, `startedAt`) and end
+    (end position, `endedAt`), from a pure solar-position function (`SunPosition`, the NOAA
+    approximation, about ±1 minute at the latitudes driven). No network, so it holds for every
+    past drive. A drive with no start or end position is pending.
+- **New leaves:**
+  - `sunrise`: the sun below the horizon at the start (elevation < −0.833°, the standard
+    sunrise) and above it at the end; met at the drive's end.
+  - `underWay(from: 23:00, to: 04:00, atLeastS:)`: the drive spends at least `atLeastS` inside that
+    clock window in its own zone, across midnight; met at the drive's end. Recommendation:
+    `atLeastS` = 15 min, so a drive that only brushes 23:00 does not count.
+- **Tiered experiences:** an `ExperienceDefinition` may carry tiers, each the same criterion with a
+  threshold (Full Circle: a loop of at least N km). Each tier is its own unlock (`tier_id` such as
+  `km_50`), one-shot, earned on the first drive that meets it. No progress bar.
+- **ADR 0013 amendment:** time of day may be an Achievement **only** as one moment lived, earned
+  once: never a tier, a count, a streak, a progress bar or a nudge. The vocabulary statement
+  changes from "no time of day" to that rule.
+
+## Tasks
+
+### Task 5: Full Circle spike (no product code)
+
+An opt-in `DriveData` test (skipped without `CARODO_DRIVE_DATA`) over every drive in
+`drive-data/`. For each drive it prints:
+
+- the distance between its ends;
+- the retrace share by grid cell, and the length-weighted corridor overlap;
+- the direction of the overlap (the same way, or back the way it came);
+- the distance.
+
+The report proposes a rule that separates loops from out-and-backs and errands, with each drive's
+verdict and the drives the rule finds ambiguous (which then unlock nothing). It also checks the
+tiers (50 / 150 km) against what the journal holds. The results stay in the scratchpad: no
+coordinates in a commit, nothing sent out. The owner approves the rule and the tiers before Task 8.
+
+### Task 6: tiers in the experience engine (refactor, no behaviour change)
+
+`ExperienceDefinition` gains optional tiers. The engine emits one unlock per tier met. The three
+enabled experiences keep their single `earned` tier. Same parity check as Task 1 on the pulled
+databases.
+
+### Task 7: First Light and Midnight Cruise
+
+- `SunPosition` with tests against published sunrise times (several latitudes, dates and zones,
+  both sides of the horizon).
+- The `localWindow` and `sunAtEnds` facts and the `sunrise` and `underWay` leaves, each tested on
+  both sides:
+  - First Light: a drive ending one minute before sunrise does not count; one ending one minute
+    after does.
+  - Midnight Cruise: 14 and 15 minutes inside the window; the window crossing midnight; a drive in
+    another zone.
+- Catalogue: `first_light` and `midnight_cruise` enabled.
+- Art: `sunrise.fill`, `moon.stars.fill`.
+- Copy (owner approves):
+
+  | Id | English | Vietnamese |
+  |---|---|---|
+  | `first_light` | First Light: "Drive as the sun comes up." | Đón bình minh: "Lái xe khi mặt trời vừa lên." |
+  | `midnight_cruise` | Midnight Cruise: "A drive under way around midnight." | Chuyến xe nửa đêm: "Một chuyến xe quanh nửa đêm." |
+
+  The copy states a moment and never invites ("drive at night" is never said).
+- The ADR 0013 amendment and `docs/specs/achievements.md` change in the same commit. Screenshots
+  are taken for both.
+
+### Task 8: Full Circle with tiers (after the spike is approved)
+
+- The loop algorithm from Task 5, in `Core/Domain` with its `Configuration`, and its row in
+  `docs/architecture.md#algorithms--one-per-problem`.
+- A `loop` fact, read from the track once per drive, cached like the province fact.
+- Tiers as approved.
+- Copy: Full Circle / Trọn vòng, one line per tier.
+- The sheet names the tier reached.
+- Screenshots are taken for the sheet.
+
+### Task 9: times earned in the sheet
+
+The neutral count of decision 7, read when the sheet opens, for every Achievement except Midnight
+Cruise. Tests cover each count. Screenshots are taken.
+
+## Order
+
+Task 5 (the spike), then 6, 7, 8 and 9.
+
+## Non-goals
+
+- No schema, API or sync change.
+- No sunrise from Apple Weather.
+- No night tiers.
+- No reminder or suggestion to drive at a time of day.
+- No Golden Hour (it stays in research).
