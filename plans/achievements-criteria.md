@@ -255,7 +255,7 @@ Outline only. It needs its own approval because it changes a contract (P6).
 
 # Wave 2: moments lived and loops (Tasks 5–8)
 
-Status: **Approved** (2026-11-27). Task 5 done (spike, no code); Task 6 done (carodo-ios `325e123a`); Task 7 next.
+Status: **Approved** (2026-11-27). Task 5 done (spike, no code); Task 6 done (carodo-ios `325e123a`); Task 7 done (carodo-ios `6d893c2e`, with the Passport showing earned Achievements only); Task 8 next.
 
 Owner decisions taken (2026-11-27, chat):
 
