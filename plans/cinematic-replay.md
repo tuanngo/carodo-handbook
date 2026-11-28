@@ -9,8 +9,8 @@ state and what is still open. Map technology is already decided: `MKMapView` (ca
 |---|---|---|
 | **R.1** Cinematic Route Replay | Full-screen replay from Journey Detail: the recorded route, the Carodo wheel moving on recorded time, one Follow camera in 3D pitch, the speed-profile timeline, play / pause / seek / rate, live distance and speed | R.1a done (2fdd363); R.1b+c done 2026-11-08 (carodo-ios c5e263f); R.1d built 2026-11-08, owner's review; R.1e (device) next |
 | **R.2A** Camera Foundation Polish | Opening (high over the start, down into Follow) and Cruise (dynamic distance on straights), on a pure `CameraDirector` with hysteresis, hold and cooldown in screen time | Done 2026-11-08 (carodo-ios 743ea84, Opening + Cruise) |
-| **R.2B** Contextual Camera | Rest, Hairpin Reveal, Terrain Reveal, Junction Reveal: one at a time, each only once its trigger is proven trustworthy on device drives | Draft (`replay.md`, R.2) |
-| **R.2C** Journey Highlights | Camera moments on verified facts (provinces crossed, Smart Stops, milestones); with R.3 and Journey Enrichment | Later |
+| **R.2B** Contextual Camera | Rest and the Reveal built; **Terrain Reveal** is Phase 2 of [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (after Highlights); Junction merged into the Reveal | Rest + Reveal done; Terrain next after R.2C |
+| **R.2C** Journey Highlights | Telemetry-slot chips: province entered, top speed (own Replay only); no camera move. Order and slices: [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) Phase 1 | H0–H3 done 2026-11-28 (owner reviewed); PV-54 for formal recordings; P1 next; ships to Release before Terrain |
 | **R.2 options** | Driven line Copper or by speed (menu); Standard or Satellite map (menu) | Decided 2026-11-08, after R.2A |
 | **R.3** Replay Highlights & Sharing | Highlights from facts the device already has, the reserved header slot, a 30–60 s Cinematic Recap (an edit, not a faster rate), 9:16 video export, the privacy trim on everything shared | Draft in `replay.md` (R.3); video rendering needs a spike |
 | **V2.3** Journey Enrichment | Smart Stops, POI, Fuel / Charging, Weather | After R.3. Once built, its stops and places become highlight sources; Replay never queries them while playing |
@@ -246,7 +246,8 @@ with the Reveal: seconds turning hard 280 → 83 at 15×, 143 → 45 at 60×; sw
 up 18 % and 30 % of the time on screen. The owner accepted it from simulator recordings of a town drive.
 
 Open: hairpins on a real mountain drive (none in the data); 15 swings left at 60× on very short
-town drives; Terrain Reveal after W3 (it depends on what 3D terrain MapKit has in Vietnam).
+town drives. Terrain Reveal moved to [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md)
+Phase 2 (after Highlights); trigger is trusted elevation grade, not MapKit 3D availability.
 
 ### W3 — what the spike must decide
 
@@ -462,7 +463,7 @@ Open:
 - A test that waits on real time (`AtlasMapViewTests.testATapReleasesTheHoldAfterTheGrace`)
   failed once in four full runs; it is not part of this work.
 
-Not in W4: highlights chips (R.2C), a 1:1 size, music, a 3D car model, web replay, the share card
+Not in W4: highlights chips (R.2C — now [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md)), a 1:1 size, music, a 3D car model, web replay, the share card
 image (its own slice in `share.md`; W4b's frame should be designed so the card can reuse it).
 
 ### W4b result (2026-11-13, carodo-ios 3d2f925; the owner approved the built frames)

@@ -1,7 +1,8 @@
 # Replay Highlights then Terrain Reveal
 
-Status: **Ready for implementation** (catalogue and placement decided, plan approved for code by
-the owner 2026-11-28; start at H0). One plan, two shippable phases. Behaviour contract:
+Status: **Phase 1 shipped in code** (H0–H3 done 2026-11-28; PV-54 still open for formal device
+recordings). Next: P1 (tunnel/toll chip hold). Catalogue and placement decided, plan approved for
+code by the owner 2026-11-28. One plan, two shippable phases. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md) (R.2C, Terrain Reveal
 under R.2). Parent order: [`cinematic-replay.md`](cinematic-replay.md) (R.2B Terrain, R.2C). This
 file holds the order, the catalogue, the slices and the ship gates; thresholds that land in code
@@ -45,6 +46,7 @@ Terrain Reveal.
 | D8 | **One chip slot**: the one over the telemetry, under the wheel, where tunnel/toll and stop/gap already show (owner, 2026-11-24). The header slot reserved for R.3 highlights is dropped from the spec. One chip at a time. |
 | D9 | No camera move for highlights in Phase 1. |
 | D10 | Phase 2 starts with a device spike: does Apple's map draw relief on our mountain drives? If not, Phase 2 stops there and the reason is recorded. |
+| D11 | Tunnel and toll chips stay at least **3 s on screen** (the highlights' `holdS`, one rhythm for the whole chip slot): a drive-through station's 300 m reads under a second at 15× today. Its own commit after Phase 1 (P1 below). |
 
 ## Today (audited 2026-11-28)
 
@@ -120,10 +122,10 @@ Unknown is not zero: a missing or pending fact means no moment, never a placehol
 
 | Slice | Outcome | Done when |
 |---|---|---|
-| **H0** Spec + copy | `replay.md`: R.2C section (catalogue, 3 s moment, priority, seek, Reduce Motion, VoiceOver); the R.2 behaviours row for Highlights and the R.3 Highlights bullet agree with D2/D5/D6; the Layout line reserving a header slot removed and the chip-slot paragraph names highlights; the status lines (top, "Not yet") updated. EN/VI strings with translator comments | Spec matches this plan; `LocalizationTests` green |
-| **H1** `HighlightScript` | Pure: moments (kind, story instant, payload) from crossings + `maxSpeedAt` on the timeline; `Configuration` with `holdS`; `highlight(atStory:rate:)` | Tests: no facts → empty; before / at / just inside / just past the window at two rates; two highlights within `holdS`; instant inside a compressed span moves to its end |
-| **H2** Wire + chip | `replayModel` hands the found crossings beside `marks`; `ReplayViewModel.prepare` builds the script; `ReplayPlayer.Shown` gains `highlight`; `ReplayView` shows it after passing and span; `prepareVideo` / `ReplayVideoDrive` unchanged | Tests: player shows no highlight under a passing or a span; simulator screenshots Light/Dark, xxxLarge, Vietnamese, Reduce Motion, on a drive with a crossing and one without |
-| **H3** Device | Screen recordings on real drives at 15× and 60× | Owner approves the look; PV row if anything waits on more drives |
+| **H0** Spec + copy | `replay.md`: R.2C section (catalogue, 3 s moment, priority, seek, Reduce Motion, VoiceOver); the R.2 behaviours row for Highlights and the R.3 Highlights bullet agree with D2/D5/D6; the Layout line reserving a header slot removed and the chip-slot paragraph names highlights; the status lines (top, "Not yet") updated. EN/VI strings with translator comments | **Done** 2026-11-28 |
+| **H1** `HighlightScript` | Pure: moments (kind, story instant, payload) from crossings + `maxSpeedAt` on the timeline; `Configuration` with `holdS`; `highlight(atStory:rate:)` | **Done** 2026-11-28 (`HighlightScript`, `HighlightScriptTests`) |
+| **H2** Wire + chip | `replayModel` hands the found crossings beside `marks`; `ReplayViewModel.prepare` builds the script; `ReplayPlayer.Shown` gains `highlight`; `ReplayView` shows it after passing and span; `prepareVideo` / `ReplayVideoDrive` unchanged | **Done** 2026-11-28 (owner reviewed Replay in place of H2 screenshots) |
+| **H3** Device | Screen recordings on real drives at 15× and 60× | **Done** 2026-11-28 (owner reviewed Replay); formal recordings still **PV-54** |
 
 ### Acceptance (Phase 1)
 
@@ -145,6 +147,43 @@ Unknown is not zero: a missing or pending fact means no moment, never a placehol
 - Modify: `Carodo/Features/Journeys/ViewModels/Detail/JourneyDetailViewModel.swift` (hand crossings)
 - Modify: `Carodo/Features/Journeys/Views/Replay/ReplayView.swift` (the chip slot)
 - Modify: `carodo-ios/docs/specs/replay.md`; Journeys string catalog (EN + VI)
+
+## P1 — Tunnel and toll chips held on screen (after Phase 1, before Phase 2)
+
+Found reviewing Phase 1 (owner, 2026-11-28): a toll chip is shown over road distance (150 m
+before the station to 150 m after, `ReplayTimeline.marking`, `passingAroundM`), so its time on
+screen falls with the drive's speed and the rate. Through a station without stopping:
+
+| Through at | 300 m takes | At 15× | At 60× |
+|---|---|---|---|
+| 40 km/h | ~27 s | ~1.8 s on screen | ~0.45 s |
+| 80 km/h | ~13.5 s | ~0.9 s | ~0.2 s |
+
+The chip has two lines (name, how the car went through): unreadable under a second. A short
+tunnel (200–300 m) has the same fault. A stop at the station does not (the compressed stop holds
+the chip).
+
+**Rule:** a passing shows over its stretch **or** `holdS × rate` of story on screen, whichever is
+longer (`holdS` = 3, shared with `HighlightScript.Configuration`, one constant, not two):
+
+- a station: the held window centred on its instant (half before, half after), so the chip still
+  comes up as the wheel reaches it;
+- a tunnel: the held window from its portal; a long tunnel (Hải Vân) keeps its whole stretch.
+- Computed at publish from the playhead and the rate playing now, like the highlight window: no
+  state, a seek in or out shows or clears at once; per frame a scan of a handful of passings.
+- Priority unchanged: tunnel/toll > stop/gap > highlight. A highlight inside a passing's held
+  window (not only its stretch) is dropped, so `HighlightScript.make`'s passing check reads the
+  held window at the rate, or the check moves to the player.
+- Video path: `ReplayVideoDrive` names a tunnel by `passing(atStory:)`; decide in the slice whether
+  the video keeps road distance (its rate curve already slows) or takes the same hold, and say so
+  in the spec.
+
+| Slice | Outcome | Done when |
+|---|---|---|
+| **P1** | `passing(atStory:rate:)` (or the selector) with the held window; `ReplayPlayer.makeShown` passes the rate; `replay.md` "Tunnels and toll stations" says the minimum on screen | Tests: a drive-through station at 80 km/h shows ≥ 3 s on screen at 15× and 60×; a long tunnel keeps its stretch; seek into and out of the held window; a highlight in the held window is dropped. `task lint`, `task warnings`, `task test`; device look folded into PV-54 |
+
+Files likely touched: `Carodo/Core/Replay/ReplayTimeline.swift`, `HighlightScript.swift`,
+`Features/Journeys/ViewModels/Replay/ReplayPlayer.swift`, their tests, `carodo-ios/docs/specs/replay.md`.
 
 ## Phase 2 — Terrain Reveal
 
@@ -210,7 +249,8 @@ is looked at, not computed.
 
 1. Owner approved **this plan for code** (2026-11-28).
 2. Phase 1 H0→H3, ship, record PVs / debt.
-3. Phase 2 T0 (spike); on go, T1→T5, ship.
-4. Update [`cinematic-replay.md`](cinematic-replay.md) status rows as each phase completes.
+3. P1 (tunnel and toll chips held 3 s on screen), its own commit.
+4. Phase 2 T0 (spike); on go, T1→T5, ship.
+5. Update [`cinematic-replay.md`](cinematic-replay.md) status rows as each phase completes.
 
 Share link and video-out-of-Developer stay out of scope until their own decisions (terms / product).
