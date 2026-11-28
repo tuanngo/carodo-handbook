@@ -1,7 +1,8 @@
 # Replay: the drive's own light, then an arrival summary
 
 Status: **Drive Light shipped in code** (L0–L3 2026-11-28; PV-55 for device). **Arrival Summary
-shipped in code** (A0–A3 2026-11-28; PV-57 for device). Approved for code 2026-11-28 (D3, D6). One
+shipped in code** (A0–A3 2026-11-28, reworked to one share-card block (D7) and cleaned up after
+review, carodo-ios `2d879e62`; PV-57 for device). Plan closed in code; only the device passes remain. Approved for code 2026-11-28 (D3, D6). One
 plan, two shippable parts, built in order: Drive Light, then Arrival Summary. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md). Follows
 [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (Phase 1 and P1 shipped;
@@ -37,6 +38,7 @@ the badges a drive earned. Both cost nothing per frame while playing.
 | D3 | **The whole Replay screen** (map and chrome) follows the drive's light, not only the map: a dark map under light glass and a light edge fade looks broken. The person's appearance setting still rules every other screen. | Owner, 2026-11-28 |
 | D4 | The light changes at most once a minute of the drive, and one change is one crossfade (about 0.8 s); a seek or a scrub sets it at once, without the fade. Reduce Motion: no fade, a cut. | Owner, 2026-11-28 (with the plan) |
 | D5 | Arrival Summary shows only facts the drive already has; a missing or pending one is left out (never "0", never "—"). At most five lines. | Owner, 2026-11-28 (with the plan) |
+| D7 | The Arrival Summary is **one block in the share card's look** (distance; drive time · average speed; the route drawn across it, start on the left, end on the right) plus a chip row (provinces, new badge). Top speed and climb blocks dropped: top speed already shows as a chip while playing, climb lives on the journey page. Supersedes the five-line list of D5. | Owner, 2026-11-28 |
 | D6 | The summary ends with **Share card** (opens the existing `ShareCardView`) beside Play again. Today the spec says "Replay's way out to others is its video; the image card is shared from the journey's page", but the video is Developer only, so Release Replay has no way out at all. `replay.md` Layout is updated with it (A0). | Owner, 2026-11-28 |
 
 ## Today (audited 2026-11-28)
@@ -134,7 +136,7 @@ Then, in the transport row: **Play again** (the existing Play) and **Share card*
 |---|---|---|
 | **A0** Spec + copy | `replay.md`: Arrival Summary under Playback (lines, order, when hidden, Reduce Motion, VoiceOver, Share card); the Layout line "Replay's way out to others is its video; the image card is shared from the journey's page" rewritten for D6; EN/VI strings with translator comments | **Done** 2026-11-28 (`LocalizationTests` green) |
 | **A1** Data | `ReplayArrivalSummary` (value, `ViewModels/Replay`): built from what `JourneyDetailViewModel` hands over (figures, crossings) plus the trip's badges; unknown → line absent | **Done** 2026-11-28 |
-| **A2** View | The card in `ReplayView` after `onArrived`; stagger; hides on Play/seek/scrub; Share card opens `ShareCardView` (D6) | **Done** 2026-11-28 (device screenshots → PV-57) |
+| **A2** View | The card in `ReplayView` after `onArrived`; stagger; hides on Play/seek/scrub; Share card opens `ShareCardView` (D6) | **Done** 2026-11-28, reworked per D7 (`8b4e04a5`, `2d879e62`; device screenshots → PV-57) |
 | **A3** Device | iPhone look and timing | **PV-57** waiting |
 
 ## Acceptance
