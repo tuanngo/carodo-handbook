@@ -1,8 +1,8 @@
 # Replay: the drive's own light, then an arrival summary
 
-Status: **Drive Light shipped in code** (L0–L3 2026-11-28; PV-55 for device). Next: Arrival
-Summary (A0). Approved for code 2026-11-28 (D3, D6). One plan, two shippable parts, built in order:
-Drive Light, then Arrival Summary. Behaviour contract:
+Status: **Drive Light shipped in code** (L0–L3 2026-11-28; PV-55 for device). Arrival Summary:
+**A0 done** 2026-11-28 (spec + EN/VI copy); next A1. Approved for code 2026-11-28 (D3, D6). One
+plan, two shippable parts, built in order: Drive Light, then Arrival Summary. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md). Follows
 [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (Phase 1 and P1 shipped;
 Terrain Reveal stopped at T0: Apple's map has no relief in Vietnam, 2026-11-28).
@@ -132,7 +132,7 @@ Then, in the transport row: **Play again** (the existing Play) and **Share card*
 
 | Slice | Outcome | Done when |
 |---|---|---|
-| **A0** Spec + copy | `replay.md`: Arrival Summary under Playback (lines, order, when hidden, Reduce Motion, VoiceOver, Share card); the Layout line "Replay's way out to others is its video; the image card is shared from the journey's page" rewritten for D6; EN/VI strings with translator comments | `LocalizationTests` green |
+| **A0** Spec + copy | `replay.md`: Arrival Summary under Playback (lines, order, when hidden, Reduce Motion, VoiceOver, Share card); the Layout line "Replay's way out to others is its video; the image card is shared from the journey's page" rewritten for D6; EN/VI strings with translator comments | **Done** 2026-11-28 (`LocalizationTests` green) |
 | **A1** Data | `ReplayArrivalSummary` (value, `ViewModels/Replay`): built from what `JourneyDetailViewModel` hands over (figures, crossings) plus the trip's badges; unknown → line absent | Tests: all lines; each missing fact drops only its line; badges over two → "+N" |
 | **A2** View | The card in `ReplayView` after `onArrived`; stagger; hides on Play/seek/scrub; Share card opens `ShareCardView` (D6) | Tests where pure; simulator screenshots Light/Dark (and a night drive under Drive Light), xxxLarge, Vietnamese, Reduce Motion, a drive with every line and one with only distance; `task lint`, `task warnings`, `task test` |
 | **A3** Device | iPhone look and timing | Owner approves; PV row |
@@ -168,5 +168,5 @@ Then, in the transport row: **Play again** (the existing Play) and **Share card*
 1. Owner approved this plan for code, D3 and D6 confirmed (2026-11-28).
 2. L0 spike — **Done** (sim 2026-11-28); owner accepted → L1.
 3. L1–L3 Drive Light — **Done** 2026-11-28 (one commit after lint / warnings / test; PV-55 open).
-4. A0 → A3, one Arrival Summary commit (after lint / warnings / test).
+4. A0 → A3, one Arrival Summary commit (after lint / warnings / test). **A0 done** 2026-11-28.
 5. Update `cinematic-replay.md` status rows.
