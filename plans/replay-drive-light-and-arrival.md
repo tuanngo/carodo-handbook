@@ -1,7 +1,8 @@
 # Replay: the drive's own light, then an arrival summary
 
-Status: **L1 done** (2026-11-28); L0 accepted. Next: L2 wire. Approved for code 2026-11-28 (D3, D6).
-One plan, two shippable parts, built in order: Drive Light, then Arrival Summary. Behaviour contract:
+Status: **Drive Light shipped in code** (L0–L3 2026-11-28; PV-55 for device). Next: Arrival
+Summary (A0). Approved for code 2026-11-28 (D3, D6). One plan, two shippable parts, built in order:
+Drive Light, then Arrival Summary. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md). Follows
 [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (Phase 1 and P1 shipped;
 Terrain Reveal stopped at T0: Apple's map has no relief in Vietnam, 2026-11-28).
@@ -78,8 +79,8 @@ the badges a drive earned. Both cost nothing per frame while playing.
 |---|---|---|
 | **L0** Spike | On the Simulator, then an iPhone: switch the Replay map light ↔ dark mid-play; how does it look (flash, tile reload time)? Try the snapshot crossfade. Check that a colour scheme set on the Replay cover does not leak to the screen under it | **Done** (sim 2026-11-28); note below; recording in session scratchpad — **waiting for owner** before L1 |
 | **L1** `DriveLight` | Pure type + `Configuration`; `isDark(atStory:)` | **Done** 2026-11-28 (`DriveLight`, `DriveLightTests`: day / night / dusk / dawn / pair drop / −6° sides) |
-| **L2** Wire | `ReplayViewModel.prepare` builds it; `Shown.isDark`; `ReplayView` passes it to `ReplayMapView` and the screen's colour scheme; crossfade from L0; seek/Reduce Motion rules; `replay.md` (Layout, Playback) says the drive's light | Tests: player `isDark` before/after a flip and after a seek; simulator screenshots: a night drive, a sunset drive before and after the flip, xxxLarge, Vietnamese; `task lint`, `task warnings`, `task test` |
-| **L3** Device | A real evening drive replayed on an iPhone at 15× and 60× | Owner approves the look; PV row |
+| **L2** Wire | `ReplayViewModel.prepare` builds it; `Shown.isDark`; `ReplayView` passes it to `ReplayMapView` and the screen's colour scheme; crossfade from L0; seek/Reduce Motion rules; `replay.md` (Layout, Playback) says the drive's light | **Done** 2026-11-28 (player tests; DEBUG L0 toggles removed; crossfade fallback 0.5 s) |
+| **L3** Device | A real evening drive replayed on an iPhone at 15× and 60× | **Done** for the PV row (**PV-55**); owner still approves the look on device |
 
 ### L0 note (2026-11-28, Simulator — Carodo L0 drive-light)
 
@@ -159,13 +160,13 @@ Then, in the transport row: **Play again** (the existing Play) and **Share card*
 
 | When | What |
 |---|---|
-| After L3 | Drive Light on an iPhone through a real dusk, 15× and 60×; no flash at the change |
+| After L3 | Drive Light on an iPhone through a real dusk, 15× and 60×; no flash at the change (**PV-55**) |
 | After A3 | Arrival Summary on an iPhone, Light/Dark, Reduce Motion |
 
 ## Implementation order
 
 1. Owner approved this plan for code, D3 and D6 confirmed (2026-11-28).
 2. L0 spike — **Done** (sim 2026-11-28); owner accepted → L1.
-3. L1 — **Done** 2026-11-28. L2 → L3, then one Drive Light commit (after lint / warnings / test).
+3. L1–L3 Drive Light — **Done** 2026-11-28 (one commit after lint / warnings / test; PV-55 open).
 4. A0 → A3, one Arrival Summary commit (after lint / warnings / test).
 5. Update `cinematic-replay.md` status rows.
