@@ -9,7 +9,7 @@ Inputs: drives.json (start, seed, stops, road speed), routes/<id>.gpx (the road 
 noise.json (S0: noise measured on real drives). Outputs in out/:
 
 - <id>.json      every fix with every `trip_points` field (carodo-ios TripPointRecord), at 1 Hz
-- <id>.sim.gpx   the same fixes, timed: Xcode's location playback, and the app's GPX import (Replay 3D tests)
+- <id>.sim.gpx   the same fixes in the app's GPX format (speed, course, accuracies): Xcode's playback, the app's import
 - summary.md     length, duration, speeds, stops, climb, noise figures per drive
 - shapes.json    each route simplified (~100 points) and normalised to a unit box, no coordinate
 
@@ -342,15 +342,32 @@ def generate(drive, params, mode):
 
 
 def write_sim_gpx(doc, path):
+    """GPX 1.1 as the app's own export writes it (carodo-ios docs/specs/gpx.md, The file): speed and
+    course in Garmin's TrackPointExtension v2, accuracies and pressure in Carodo's namespace, each
+    only when known, so an import keeps every field of the fix."""
+    i = {name: k for k, name in enumerate(doc["fields"])}
+
+    def el(tag, f, field, digits):
+        v = f[i[field]]
+        return "" if v is None else f"<{tag}>{v:.{digits}f}</{tag}>"
+
     rows = []
     for f in doc["fixes"]:
-        t = datetime.fromtimestamp(f[0], timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        rows.append(f'      <trkpt lat="{f[1]:.7f}" lon="{f[2]:.7f}"><ele>{f[3]:.1f}</ele><time>{t}</time></trkpt>')
+        t = datetime.fromtimestamp(f[i["recorded_at"]], timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        garmin = el("gpxtpx:speed", f, "speed_mps", 2) + el("gpxtpx:course", f, "course_deg", 2)
+        carodo = (el("carodo:hAcc", f, "horizontal_accuracy_m", 2) + el("carodo:vAcc", f, "vertical_accuracy_m", 2)
+                  + el("carodo:speedAcc", f, "speed_accuracy_mps", 2) + el("carodo:courseAcc", f, "course_accuracy_deg", 2)
+                  + el("carodo:pressure", f, "pressure_kpa", 3))
+        ext = f"<gpxtpx:TrackPointExtension>{garmin}</gpxtpx:TrackPointExtension>" if garmin else ""
+        ext = f"<extensions>{ext}{carodo}</extensions>" if ext or carodo else ""
+        rows.append(f'      <trkpt lat="{f[i["latitude"]]:.7f}" lon="{f[i["longitude"]]:.7f}">'
+                    f'{el("ele", f, "altitude_m", 2)}<time>{t}</time>{ext}</trkpt>')
     path.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<gpx version="1.1" creator="carodo-handbook showcase/generate.py" xmlns="http://www.topografix.com/GPX/1/1">\n'
+        '<gpx version="1.1" creator="carodo-handbook showcase/generate.py" xmlns="http://www.topografix.com/GPX/1/1"'
+        ' xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2" xmlns:carodo="https://carodo.app/xmlschemas/gpx/v1">\n'
         f'  <metadata><name>{doc["title"]}</name><desc>Synthetic drive, not recorded. Road © OpenStreetMap contributors.</desc></metadata>\n'
-        f'  <trk><name>{doc["title"]}</name><trkseg>\n' + "\n".join(rows) + "\n  </trkseg></trk>\n</gpx>\n")
+        f'  <trk><name>{doc["title"]}</name><type>driving</type><trkseg>\n' + "\n".join(rows) + "\n  </trkseg></trk>\n</gpx>\n")
 
 
 def simplify(xy, eps):

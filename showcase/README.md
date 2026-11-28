@@ -18,7 +18,7 @@ along the road. Anything shown in public that is drawn from these lines credits 
 | `noise.json` | S0: GPS noise measured on real drives, aggregate figures only |
 | `generate.py` | S2: turns each route into a drive of raw fixes (`--check` runs its self-test) |
 | `out/<id>.json` | Every fix with every `trip_points` field, 1 Hz, UTC; the app's loader (S3) and tests read these |
-| `out/<id>.sim.gpx` | The same fixes, timed: Xcode's location playback, and a file to import in the app (Replay 3D tests); `generate.py --gpx` rewrites them from `out/<id>.json` alone. The only GPX files committed (`.gitignore`) |
+| `out/<id>.sim.gpx` | The same fixes as the app's own GPX export writes them (speed, course, accuracies, pressure): Xcode's location playback, and a file to import in the app (Replay 3D tests); `generate.py --gpx` rewrites them from `out/<id>.json` alone. The only GPX files committed (`.gitignore`) |
 | `out/summary.md`, `out/shapes.json` | Per-drive figures; simplified unit-box shapes for the website (no coordinate) |
 | `sim_drive.py` | Plays a route on the iOS Simulator so the app records it live |
 | `web_shapes.py` | S6: the website's route shapes (Prenn, Mã Pí Lèng, Hải Vân), fitted to each illustration, into carodo-app `apps/web/src/components/site/route-shapes.ts` |
