@@ -10,6 +10,8 @@
 # Location traces: real drives are never committed (AGENTS.md invariant P5)
 *.gpx
 *.kml
+# Except the showcase drives: synthetic, on public roads (showcase/README.md)
+!showcase/out/*.sim.gpx
 
 # Screenshots of other apps: private reference material, never committed (they can show
 # accounts, places and routes). Only the folder's README is tracked.

@@ -3,12 +3,13 @@
 
     python3 showcase/generate.py [id ...] [--noise showcase|measured]
     python3 showcase/generate.py --check        # the model's self-test and determinism
+    python3 showcase/generate.py --gpx [id ...] # only <id>.sim.gpx, from the out/<id>.json already there
 
 Inputs: drives.json (start, seed, stops, road speed), routes/<id>.gpx (the road and its elevation),
 noise.json (S0: noise measured on real drives). Outputs in out/:
 
 - <id>.json      every fix with every `trip_points` field (carodo-ios TripPointRecord), at 1 Hz
-- <id>.sim.gpx   the same fixes, timed, for Xcode's location playback
+- <id>.sim.gpx   the same fixes, timed: Xcode's location playback, and the app's GPX import (Replay 3D tests)
 - summary.md     length, duration, speeds, stops, climb, noise figures per drive
 - shapes.json    each route simplified (~100 points) and normalised to a unit box, no coordinate
 
@@ -349,7 +350,7 @@ def write_sim_gpx(doc, path):
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<gpx version="1.1" creator="carodo-handbook showcase/generate.py" xmlns="http://www.topografix.com/GPX/1/1">\n'
         f'  <metadata><name>{doc["title"]}</name><desc>Synthetic drive, not recorded. Road © OpenStreetMap contributors.</desc></metadata>\n'
-        f'  <trk><name>{doc["id"]}</name><trkseg>\n' + "\n".join(rows) + "\n  </trkseg></trk>\n</gpx>\n")
+        f'  <trk><name>{doc["title"]}</name><trkseg>\n' + "\n".join(rows) + "\n  </trkseg></trk>\n</gpx>\n")
 
 
 def simplify(xy, eps):
@@ -457,12 +458,21 @@ def main():
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--noise", choices=["showcase", "measured"], default="showcase")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--gpx", action="store_true",
+                    help="write only <id>.sim.gpx from the out/<id>.json already there (no routes/<id>.gpx needed)")
     args = ap.parse_args()
     params = json.loads((HERE / "noise.json").read_text())
     if args.check:
         return 0 if check(params) else 1
 
     drives = json.loads((HERE / "drives.json").read_text())["drives"]
+    if args.gpx:
+        for drive in drives:
+            if args.ids and drive["id"] not in args.ids:
+                continue
+            write_sim_gpx(json.loads((OUT / f"{drive['id']}.json").read_text()), OUT / f"{drive['id']}.sim.gpx")
+            print(f"{drive['id']}.sim.gpx")
+        return 0
     OUT.mkdir(exist_ok=True)
     docs, shapes = [], {}
     for drive in drives:
