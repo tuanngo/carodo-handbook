@@ -1,8 +1,8 @@
 # Replay: the drive's own light, then an arrival summary
 
-Status: **Ready for implementation** (approved for code by the owner 2026-11-28, D3 and D6
-confirmed; start at L0). One plan, two shippable parts, built in order: Drive Light, then Arrival
-Summary. Behaviour contract:
+Status: **L0 done — waiting for owner** (spike 2026-11-28; see L0 note below). Approved for code
+2026-11-28 (D3, D6). Next: L1 after the owner accepts the recording. One plan, two shippable parts,
+built in order: Drive Light, then Arrival Summary. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md). Follows
 [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (Phase 1 and P1 shipped;
 Terrain Reveal stopped at T0: Apple's map has no relief in Vietnam, 2026-11-28).
@@ -77,10 +77,29 @@ the badges a drive earned. Both cost nothing per frame while playing.
 
 | Slice | Outcome | Done when |
 |---|---|---|
-| **L0** Spike | On the Simulator, then an iPhone: switch the Replay map light ↔ dark mid-play; how does it look (flash, tile reload time)? Try the snapshot crossfade. Check that a colour scheme set on the Replay cover does not leak to the screen under it | A short note in this plan (technique chosen, reload time seen); owner sees a recording |
+| **L0** Spike | On the Simulator, then an iPhone: switch the Replay map light ↔ dark mid-play; how does it look (flash, tile reload time)? Try the snapshot crossfade. Check that a colour scheme set on the Replay cover does not leak to the screen under it | **Done** (sim 2026-11-28); note below; recording in session scratchpad — **waiting for owner** before L1 |
 | **L1** `DriveLight` | Pure type + `Configuration`; `isDark(atStory:)` | Tests: a day drive (no flip), a night drive (dark, no flip), a drive through dusk (one flip, its story within a few seconds of −6°), through dawn, a flip pair under the minimum dropped; −6° both sides |
 | **L2** Wire | `ReplayViewModel.prepare` builds it; `Shown.isDark`; `ReplayView` passes it to `ReplayMapView` and the screen's colour scheme; crossfade from L0; seek/Reduce Motion rules; `replay.md` (Layout, Playback) says the drive's light | Tests: player `isDark` before/after a flip and after a seek; simulator screenshots: a night drive, a sunset drive before and after the flip, xxxLarge, Vietnamese; `task lint`, `task warnings`, `task test` |
 | **L3** Device | A real evening drive replayed on an iPhone at 15× and 60× | Owner approves the look; PV row |
+
+### L0 note (2026-11-28, Simulator — Carodo L0 drive-light)
+
+Sample evening drive (Củ Chi → Thủ Đức, 21:15), Replay at 15×, DEBUG toggles mid-play. Recording:
+session scratchpad `l0-drive-light-v2.mp4` (and stills `l0-v2-*.png`). **iPhone pass still open** for
+the owner (same toggles left in the Debug working tree until L1).
+
+| What | Result |
+|---|---|
+| Hard cut (`overrideUserInterfaceStyle` + `preferredConfiguration`) | Map and chrome flip; **tile flash** visible while Standard reloads (muted dark ↔ default light). |
+| Snapshot crossfade | **Chosen:** `UIView.drawHierarchy` still of the map (wheel + route included) pinned as a `UIImageView` over `MKMapView`, then fade out (~0.8 s) once tiles are ready. Not `MKMapSnapshotter` (wrong camera / no overlays). |
+| Tile reload time (sim, mid-play) | `mapViewDidFinishLoadingMap` often **does not fire** on a style change. Fallback timer **~1.21 s** then the 0.8 s fade (cover up ~1.2 s, then crossfade). First open of the map: `didFinishLoadingMap` in **~0.075 s**. |
+| Chrome (D3) | `.preferredColorScheme` on the Replay `fullScreenCover` darkens map + Liquid Glass together. |
+| Leak | Close Replay after forcing dark: journey page stayed **light** (system appearance unchanged). |
+
+**Ruling for L1/L2:** ship the snapshot-cover crossfade; do **not** wait only on
+`didFinishLoadingMap` — start the fade on a short fallback (~0.4–0.6 s on device to tune, 1.2 s was
+safe on the sim) or on finish, whichever first. Seek / Reduce Motion: cut (no cover). Remove the
+DEBUG moon / crossfade buttons when wiring `DriveLight`.
 
 ## Part 2 — Arrival Summary
 
@@ -147,6 +166,7 @@ Then, in the transport row: **Play again** (the existing Play) and **Share card*
 ## Implementation order
 
 1. Owner approved this plan for code, D3 and D6 confirmed (2026-11-28).
-2. L0 → L3, commit.
-3. A0 → A3, commit.
-4. Update `cinematic-replay.md` status rows.
+2. L0 spike — **Done** (sim 2026-11-28); **waiting for owner** on the recording before L1.
+3. L1 → L3, one Drive Light commit (after lint / warnings / test).
+4. A0 → A3, one Arrival Summary commit (after lint / warnings / test).
+5. Update `cinematic-replay.md` status rows.
