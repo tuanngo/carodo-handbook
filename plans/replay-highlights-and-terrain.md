@@ -1,7 +1,7 @@
 # Replay Highlights then Terrain Reveal
 
-Status: **Phase 1 shipped in code** (H0–H3 done 2026-11-28; PV-54 still open for formal device
-recordings). Next: P1 (tunnel/toll chip hold). Catalogue and placement decided, plan approved for
+Status: **Phase 1 shipped**; **P1 shipped** (2026-11-28; PV-54 still open for formal device
+recordings). Next: Phase 2 Terrain (T0 first). Catalogue and placement decided, plan approved for
 code by the owner 2026-11-28. One plan, two shippable phases. Behaviour contract:
 [`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md) (R.2C, Terrain Reveal
 under R.2). Parent order: [`cinematic-replay.md`](cinematic-replay.md) (R.2B Terrain, R.2C). This
@@ -180,7 +180,7 @@ longer (`holdS` = 3, shared with `HighlightScript.Configuration`, one constant, 
 
 | Slice | Outcome | Done when |
 |---|---|---|
-| **P1** | `passing(atStory:rate:)` (or the selector) with the held window; `ReplayPlayer.makeShown` passes the rate; `replay.md` "Tunnels and toll stations" says the minimum on screen | Tests: a drive-through station at 80 km/h shows ≥ 3 s on screen at 15× and 60×; a long tunnel keeps its stretch; seek into and out of the held window; a highlight in the held window is dropped. `task lint`, `task warnings`, `task test`; device look folded into PV-54 |
+| **P1** | `passing(atStory:rate:)` (or the selector) with the held window; `ReplayPlayer.makeShown` passes the rate; `replay.md` "Tunnels and toll stations" says the minimum on screen | **Done** 2026-11-28. Tests: station ≥ 3 s at 15×/60×; long tunnel keeps stretch; short tunnel extends from portal; highlight in held window dropped. Device look folded into PV-54 |
 
 Files likely touched: `Carodo/Core/Replay/ReplayTimeline.swift`, `HighlightScript.swift`,
 `Features/Journeys/ViewModels/Replay/ReplayPlayer.swift`, their tests, `carodo-ios/docs/specs/replay.md`.
@@ -242,14 +242,14 @@ is looked at, not computed.
 
 | When | What |
 |---|---|
-| After H3 | Highlight chips on a physical iPhone at 15× and 60× |
+| After H3 / P1 | Highlight and tunnel/toll chips on a physical iPhone at 15× and 60× (**PV-54**) |
 | After T5 | Terrain Reveal on real mountain / pass drives; false-positive check on the flat town set |
 
 ## Implementation order
 
 1. Owner approved **this plan for code** (2026-11-28).
-2. Phase 1 H0→H3, ship, record PVs / debt.
-3. P1 (tunnel and toll chips held 3 s on screen), its own commit.
+2. Phase 1 H0→H3 — **Done** 2026-11-28.
+3. P1 (tunnel and toll chips held 3 s on screen) — **Done** 2026-11-28.
 4. Phase 2 T0 (spike); on go, T1→T5, ship.
 5. Update [`cinematic-replay.md`](cinematic-replay.md) status rows as each phase completes.
 
