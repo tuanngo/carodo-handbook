@@ -9,8 +9,8 @@ state and what is still open. Map technology is already decided: `MKMapView` (ca
 |---|---|---|
 | **R.1** Cinematic Route Replay | Full-screen replay from Journey Detail: the recorded route, the Carodo wheel moving on recorded time, one Follow camera in 3D pitch, the speed-profile timeline, play / pause / seek / rate, live distance and speed | R.1a done (2fdd363); R.1b+c done 2026-11-08 (carodo-ios c5e263f); R.1d built 2026-11-08, owner's review; R.1e (device) next |
 | **R.2A** Camera Foundation Polish | Opening (high over the start, down into Follow) and Cruise (dynamic distance on straights), on a pure `CameraDirector` with hysteresis, hold and cooldown in screen time | Done 2026-11-08 (carodo-ios 743ea84, Opening + Cruise) |
-| **R.2B** Contextual Camera | Rest and the Reveal built; **Terrain Reveal** is Phase 2 of [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) (after Highlights); Junction merged into the Reveal | Rest + Reveal done; Terrain next after R.2C |
-| **R.2C** Journey Highlights | Telemetry-slot chips: province entered, top speed (own Replay only); no camera move. Order and slices: [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) Phase 1 + P1 | H0–H3 + P1 done 2026-11-28; PV-54 for formal recordings; Terrain next |
+| **R.2B** Contextual Camera | Rest and the Reveal built; Junction merged into the Reveal. **Terrain Reveal** stopped at T0 of [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) | Rest + Reveal done. Terrain **not built** (2026-11-28: Mã Pí Lèng Follow 60° flat on Apple's map in Vietnam; drive elevation +482/−563 m) |
+| **R.2C** Journey Highlights | Telemetry-slot chips: province entered, top speed (own Replay only); no camera move. Order and slices: [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) Phase 1 + P1 | H0–H3 + P1 done 2026-11-28; PV-54 for formal recordings; plan closed (Terrain stopped at T0) |
 | **R.2 options** | Driven line Copper or by speed (menu); Standard or Satellite map (menu) | Decided 2026-11-08, after R.2A |
 | **R.3** Replay Highlights & Sharing | Highlights from facts the device already has, the reserved header slot, a 30–60 s Cinematic Recap (an edit, not a faster rate), 9:16 video export, the privacy trim on everything shared | Draft in `replay.md` (R.3); video rendering needs a spike |
 | **V2.3** Journey Enrichment | Smart Stops, POI, Fuel / Charging, Weather | After R.3. Once built, its stops and places become highlight sources; Replay never queries them while playing |
@@ -246,8 +246,10 @@ with the Reveal: seconds turning hard 280 → 83 at 15×, 143 → 45 at 60×; sw
 up 18 % and 30 % of the time on screen. The owner accepted it from simulator recordings of a town drive.
 
 Open: hairpins on a real mountain drive (none in the data); 15 swings left at 60× on very short
-town drives. Terrain Reveal moved to [`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md)
-Phase 2 (after Highlights); trigger is trusted elevation grade, not MapKit 3D availability.
+town drives. **Terrain Reveal** stopped at T0 (2026-11-28): Mã Pí Lèng Replay, Follow at 60°,
+Apple's map flat in Vietnam despite trusted drive elevation (+482/−563 m). No T1–T5. Deferred for
+later consideration: an elevation strip along the scrubber (see
+[`replay-highlights-and-terrain.md`](replay-highlights-and-terrain.md) D5; `replay.md` R.2C Deferred).
 
 ### W3 — what the spike must decide
 

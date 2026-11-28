@@ -1,12 +1,11 @@
 # Replay Highlights then Terrain Reveal
 
-Status: **Phase 1 shipped**; **P1 shipped** (2026-11-28; PV-54 still open for formal device
-recordings). Next: Phase 2 Terrain (T0 first). Catalogue and placement decided, plan approved for
-code by the owner 2026-11-28. One plan, two shippable phases. Behaviour contract:
-[`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md) (R.2C, Terrain Reveal
-under R.2). Parent order: [`cinematic-replay.md`](cinematic-replay.md) (R.2B Terrain, R.2C). This
-file holds the order, the catalogue, the slices and the ship gates; thresholds that land in code
-update `replay.md` in the same change.
+Status: **Closed** 2026-11-28. Phase 1 + P1 shipped; **Phase 2 stopped at T0** (no T1–T5): Apple's
+map draws no relief on Mã Pí Lèng (Follow 60°, flat; drive elevation still +482/−563 m). PV-54
+still open for formal Highlight recordings. Catalogue and placement decided, plan approved for
+code by the owner 2026-11-28. Behaviour contract:
+[`carodo-ios/docs/specs/replay.md`](../../carodo-ios/docs/specs/replay.md) (R.2C; Terrain Reveal
+row records the stop). Parent: [`cinematic-replay.md`](cinematic-replay.md).
 
 ## Outcome
 
@@ -40,7 +39,7 @@ Terrain Reveal.
 | D2 | Phase 1 catalogue: **province entered** and **top speed**. |
 | D3 | Top speed shows in the person's Replay only; never in the video or any shared surface in this plan (ADR 0007). |
 | D4 | Both phases ship to **Release**, not Developer-only. |
-| D5 | Deferred: milestones; long climb as a chip (Terrain handles grade); a stop's saved-place name in the stop pill ("Stopped at Home · 12 min"). |
+| D5 | Deferred: milestones; long climb as a chip (Terrain Reveal will not cover grade while the map is flat); a stop's saved-place name in the stop pill ("Stopped at Home · 12 min"); an **elevation strip along the scrubber** (drive profile under the playhead — consider later). |
 | D6 | No stop highlight: the stop pill ("Stopped 12 min") and Rest already make a stop a moment; a second label would repeat it. |
 | D7 | A highlight is a **moment of 3 s on screen** from its instant, not a stretch of the drive. |
 | D8 | **One chip slot**: the one over the telemetry, under the wheel, where tunnel/toll and stop/gap already show (owner, 2026-11-24). The header slot reserved for R.3 highlights is dropped from the spec. One chip at a time. |
@@ -187,9 +186,9 @@ Files likely touched: `Carodo/Core/Replay/ReplayTimeline.swift`, `HighlightScrip
 
 ## Phase 2 — Terrain Reveal
 
-Starts after Phase 1 is accepted on device.
+**Stopped at T0** (owner, 2026-11-28). No T1–T5 code.
 
-### T0 first: the relief spike (D10)
+### T0 first: the relief spike (D10) — stop
 
 On a physical iPhone, open Replay on a mountain drive (Mã Pí Lèng; Vĩnh Hy's coast road as a
 second), Follow at 15×, and screen-record: does Apple's map draw relief there with the existing
@@ -201,7 +200,12 @@ is looked at, not computed.
   moving for no reason); record the finding in `cinematic-replay.md` and in `replay.md`'s Terrain
   Reveal row (not built: no relief on the map there, with the date checked).
 
-### Behaviour (if T0 passes)
+**Result (stop):** 2026-11-28, Mã Pí Lèng, Replay Follow at 60° — Apple's map stayed **flat** (no 3D
+relief). The drive's elevation summary was enough for a climb trigger (+482 / −563 m); the camera
+move would have had nothing to show. Recorded in `carodo-ios/docs/specs/replay.md` (Terrain Reveal
+row) and below in cinematic-replay. Deferred instead: an elevation strip along the scrubber.
+
+### Behaviour (if T0 had passed)
 
 - Widens and lowers pitch to show a climb or descent ahead.
 - Trigger on **accumulated** climb or descent over the road ahead, not an instantaneous grade (flat
@@ -218,12 +222,8 @@ is looked at, not computed.
 
 | Slice | Outcome | Done when |
 |---|---|---|
-| **T0** Relief spike | Recording on device; go / stop | Owner decides from the recording |
-| **T1** Spec thresholds | Enter/leave, hold, cooldown, ease in `replay.md` (a table like the Reveal's); the row's "falls back to nothing where MapKit has no 3D terrain" replaced by T0's finding | Owner agrees the numbers as hypotheses |
-| **T2** Elevation on the script | The timeline (or `CameraScript` from the route) carries altitude and its source; climb/descent ahead prepared once, reusing `ElevationSummary`'s smoothing and noise rules rather than a second elevation analysis | Tests: trusted climb and descent enter; flat noisy track (3–6 % wobble) stays nil; low coverage / gap → nil |
-| **T3** Director | Intent field (or the existing lift/distance scales); ease in/out; yields to Reveal/Rest/Opening/Arrival | Director tests both sides of each threshold; priority matrix |
-| **T4** Wire | `ReplayCameraRig` reads the climb fact by index each frame | Simulator recording on a hilly showcase or restored drive |
-| **T5** Device | Real climbs/descents; flat town batch stays quiet | Owner approves; thresholds tuned; PV if needed |
+| **T0** Relief spike | Recording on device; go / stop | **Stop** 2026-11-28: Mã Pí Lèng Follow 60° flat; no T1–T5 |
+| **T1**–**T5** | Spec, elevation on script, Director, wire, device | **Cancelled** with Phase 2 (flat MapKit ground) |
 
 ### Acceptance (Phase 2)
 
@@ -243,14 +243,14 @@ is looked at, not computed.
 | When | What |
 |---|---|
 | After H3 / P1 | Highlight and tunnel/toll chips on a physical iPhone at 15× and 60× (**PV-54**) |
-| After T5 | Terrain Reveal on real mountain / pass drives; false-positive check on the flat town set |
+| After T5 | Cancelled: Phase 2 stopped at T0 (no relief on Apple's map in Vietnam) |
 
 ## Implementation order
 
 1. Owner approved **this plan for code** (2026-11-28).
 2. Phase 1 H0→H3 — **Done** 2026-11-28.
 3. P1 (tunnel and toll chips held 3 s on screen) — **Done** 2026-11-28.
-4. Phase 2 T0 (spike); on go, T1→T5, ship.
-5. Update [`cinematic-replay.md`](cinematic-replay.md) status rows as each phase completes.
+4. Phase 2 T0 — **Stop** 2026-11-28 (flat map on Mã Pí Lèng); T1–T5 not built.
+5. [`cinematic-replay.md`](cinematic-replay.md) and `replay.md` Terrain Reveal row updated with the finding.
 
 Share link and video-out-of-Developer stay out of scope until their own decisions (terms / product).
