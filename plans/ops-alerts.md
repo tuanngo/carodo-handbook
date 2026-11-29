@@ -1,9 +1,15 @@
 # Ops alerts: a silent cron, a broken channel, a cron near its limits
 
-Status: **plan, waiting for the owner's approval** (2026-11-29). Repository: `carodo-app`
-(`apps/api`). Follows `notifications.md` (built: carodo-app `945da9a`, `0533c59`, `abda56e`) and
-closes the three gaps its review left: nothing tells the operator when the cron stops, when a
-notification channel stops delivering, or when an invocation nears the platform's limits.
+Status: **built (owner approved D1–D6, 2026-11-29; D4: Workers Paid, shared with the owner's other
+Workers).** carodo-app `f13b863`. Open: the owner picks the heartbeat provider and sets
+`OPS_HEARTBEAT_URL` in production; the staging checks in the brief. As built, two changes from
+section 2: no Analytics Engine event for a near limit (`EVENTS` holds product events; the log line
+and the daily notice carry it), and R2 calls are counted too (`account.erase` lists and deletes).
+Measured: 6 D1 queries a quiet quarter hour, 9 a quiet hour, no other subrequest. Repository:
+`carodo-app` (`apps/api`). Follows `notifications.md` (built: carodo-app `945da9a`, `0533c59`,
+`abda56e`) and closes the three gaps its review left: nothing told the operator when the cron
+stopped, when a notification channel stopped delivering, or when an invocation neared the
+platform's limits.
 
 ## Brief
 
@@ -150,7 +156,7 @@ one-line body) and sends to the given senders, logging like `notify()`. Kinds ad
 | **D1** | A new outside service for the heartbeat (P6): a hosted dead man's switch with a free tier, receiving one bare GET an hour | **Approve**; the owner picks the provider and sets `OPS_HEARTBEAT_URL` in production |
 | **D2** | Ping only when the alert path works (no job crashed, a channel healthy), or after every run as linkto does | **Only when it works**: silence then also covers "alerts cannot reach you" |
 | **D3** | Transient failure threshold before alerting | **1 hour**; permanent failures at once |
-| **D4** | Which plan the account is on (`WORKERS_PLAN`) | Owner states it; `free` until known (the stricter limits) |
+| **D4** | Which plan the account is on (`WORKERS_PLAN`) | **Paid** (owner), shared with other Workers: per-invocation limits are this Worker's, monthly allowances are shared |
 | **D5** | Near-limit warning at 80 %, notified at most once a day per kind | **Approve** |
 | **D6** | Staging gets channel alerts and budget alerts, not the heartbeat | **Approve** (linkto: heartbeat production only) |
 
