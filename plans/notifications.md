@@ -70,8 +70,12 @@ other use in `apps/` or `packages/`).
 type NotificationKind = "feed_report" | "feed_item_hidden" | "feed_report_overdue";
 /** Who caused it, as a class, never an identity. */
 type NotificationActor = "guest" | "member" | "system";
-/** Who reads it; only the operator today. A user-facing audience (a push) is its own decision, with its own content rules. */
-type NotificationAudience = "operator";
+/**
+ * Who reads it, each with its own Telegram URL (one bot may serve both, two chats):
+ * `ops` what must be acted on (moderation, health, the daily digest), `founder` product signals
+ * (a username claimed, feedback), no kind yet. A user-facing audience (a push) is its own decision.
+ */
+type NotificationAudience = "ops" | "founder";
 /** Where it goes; one module per channel, one client each. */
 type NotificationChannel = "email" | "telegram";
 
@@ -142,7 +146,7 @@ Review: task reports ENV=production
 | Channel | Configuration | Cost |
 |---|---|---|
 | **Email** (Cloudflare Email Service) | binding `OPERATOR_EMAIL` in each environment with `destination_address` = the operator's verified address (the binding can mail no one else); var `NOTIFY_EMAIL_FROM` = `notify@carodo.app` (the domain onboarded in Email Sending, Cloudflare DNS); subject `[Carodo <env>] …` | $0 on Workers Free (verified destination, outside the quota) |
-| **Telegram** | secret `OPERATOR_TELEGRAM_NOTIFY_URL` = `telegram://<bot token>@telegram?chats=<chat id>` (linkto's format and parser, copied, not imported: separate repos); `fetch` to `api.telegram.org`, 5 s timeout, `disable_web_page_preview` | free |
+| **Telegram** | secret `OPS_TELEGRAM_NOTIFY_URL` for audience `ops` (later `FOUNDER_TELEGRAM_NOTIFY_URL` for `founder`) = `telegram://<bot token>@telegram?chats=<chat id>` (linkto's format and parser, copied, not imported: separate repos); `fetch` to `api.telegram.org`, 5 s timeout, `disable_web_page_preview` | free |
 
 Locally the email binding is simulated (logged, not sent); Telegram is not configured in
 `.dev.vars.example` unless the developer sets it. Staging gets its own subject prefix.
@@ -198,7 +202,7 @@ with `task reports`. No time finer than the hour, and nothing ties a time to an 
 1. Cloudflare dashboard → Email Service → Email Sending → Onboard `carodo.app` (adds SPF, DKIM,
    DMARC on `cf-bounce`); Email Routing → Destination addresses → verify the operator's address.
 2. Telegram: a bot from BotFather, the chat id of the operator's chat;
-   `wrangler secret put OPERATOR_TELEGRAM_NOTIFY_URL --env production` (and staging).
+   `wrangler secret put OPS_TELEGRAM_NOTIFY_URL --env production` (and staging).
 3. After deploy, one report from a TestFlight build on staging.
 
 ## 7. Assumptions not checked
@@ -214,7 +218,7 @@ A morning summary to the operator on Telegram (and email if wanted), as linkto's
 reuses everything above: the senders, the formatter, the job with its lease and cursor. What it
 adds is one source and one kind:
 
-- Kind `system_daily_digest`, actor `system`, audience `operator`. Its source `daily_digest` is a
+- Kind `system_daily_digest`, actor `system`, audience `ops`. Its source `daily_digest` is a
   snapshot of a day, not events since a cursor: its cursor is the last day sent (`2026-11-29`), so
   it sends once a day and a missed day is sent late, never twice.
 - **No new cron trigger:** it runs on `HOURLY_CRON` and sends when the day it would report is
