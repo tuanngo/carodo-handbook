@@ -32,7 +32,7 @@ Status: **approved (owner, 2026-11-28): D1–D8 as recommended, `v2_trip_tags` s
 |---|---|---|
 | Tag a drive by hand, filter by it | `tags` + `trip_tags` (migration `v2_trip_tags`) | `trip_tags` alone (a tag name inline on each row) makes a rename, an icon or a colour a write on every tagged drive and one iCloud record each, and has no place to keep a tag with no drive yet. |
 | Filter by built-in facts (rain, tunnel, toll, CarPlay, long drive, driver) | **nothing new**: SQL on `trips`, `trip_weather`, `trip_passages` | A copy of these facts in a generic `trip_auto_tags` table would break "one table per shape of fact" and keep a second `rules_version` in step with the first. |
-| Day vs. night time and distance in the Driving Log | `trip_day_night` (migration `v3_day_night`, with Slice 4) | The split needs every fix's time and position: computed once per track, never per read. |
+| Day vs. night time and distance in the Driving Log | analysis `day_night` in `trip_figures` (migration `v3_trip_figures`, with Slice 4; `trip_new_roads` moves in) | The split needs every fix's time and position: computed once per track, never per read. One general table, so the next derived figure needs no migration. |
 | Rules that tag drives automatically | `tag_rules` + three columns on `trip_tags` (migration `v4_tag_rules`, with Slice 3) | Its conditions are the least settled part; frozen only when its screen is built. |
 
 So the first migration is **two tables**, `tags` and `trip_tags`. The others are added, each
@@ -50,7 +50,7 @@ A filter's built-in conditions compile to SQL on the tables that own them (no tr
 | CarPlay / Bluetooth | `trips.car_audio` |
 | Long drive | `trips.distance_m >= 100000` (the `JourneyTag.longDrive` threshold, one constant) |
 | Driver / passenger | `trips.rider`, `trips.passenger_mode` |
-| After dark (Slice 4) | `trip_day_night.night_duration_s > 0` |
+| After dark (Slice 4) | `EXISTS (SELECT 1 FROM trip_figures WHERE trip_id = trips.id AND analysis = 'day_night' AND key = 'night_duration_s' AND rules_version = ? AND value > 0)`; no current row is unknown |
 
 A fact that is still pending for a drive leaves that drive out of a filter that requires it, and
 the filter says how many drives are still being checked (never counted as "no").
@@ -100,44 +100,63 @@ tagging never re-sends a track (each trip push sends its `CKAsset`) and never re
 in WAL. An older build that edits the trip cannot drop its tags, because they are not in its
 payload.
 
-#### `v3_day_night` — `trip_day_night` (derived from a trip, local only; with Slice 4)
+#### `v3_trip_figures` — `trip_figures` (derived from a trip, local only; with Slice 4)
 
-| Column | Type | Notes |
-**Deferred (owner, 2026-11-29):** Slice 4 may wait; not on `trips` (a sweep would rewrite the wide
-row with its `route` blob in WAL). Owner's direction: rather than one more table per analysis, one
-general table of a drive's derived figures, sketched below and decided when Slice 4 is planned. The
-day/night split would be its first analysis, with no table of its own:
+**One general table of a drive's derived figures (owner, 2026-11-29)**, created with its first
+analysis, the day/night split; not on `trips` (a sweep would rewrite the wide row with its `route`
+blob in WAL). It replaces "one table per shape of fact" (owner, 2026-11-23) for figures that are a
+few numbers per drive: a new such figure is a new `analysis` id and its code, with no migration.
+`docs/data-model.md` (the "one table per shape of fact" paragraph and `trip_new_roads`) changes in
+the same change as the migration.
 
 | Column | Type | Notes |
 |---|---|---|
-| `trip_id` | TEXT | → `trips(id)` ON DELETE CASCADE |
-| `analysis` | TEXT | persisted id of the analysis (`day_night`): its rows are computed, versioned and replaced together |
-| `key` | TEXT | persisted figure name carrying its unit (`day_duration_s`, `night_distance_m`) |
+| `trip_id` | TEXT NOT NULL | → `trips(id)` ON DELETE CASCADE |
+| `analysis` | TEXT NOT NULL | persisted id of the analysis (`day_night`, `new_roads`): its rows are computed, versioned and replaced together |
+| `key` | TEXT NOT NULL | persisted figure name carrying its unit (`day_duration_s`, `night_distance_m`) |
 | `value` | REAL NOT NULL | SI |
-| `rules_version` | INTEGER NOT NULL | the analysis's version; older rows are computed again |
+| `rules_version` | INTEGER NOT NULL | the analysis's version; older rows are computed again, other analyses untouched |
 | `basis` | INTEGER | optional: the 64-bit fingerprint of the inputs the figures were computed from (exact as INTEGER, not REAL); a changed input is computed again |
 
-Primary key `(trip_id, analysis, key)`, `WITHOUT ROWID`; no rows for an analysis reads as unknown.
-For an analysis whose output is a few numbers; one with lists, blobs or text values
-(`trip_passages`, `trip_gaps`, `trip_weather`'s sky and rain) keeps a table of its own. **`trip_new_roads` moves into it** (owner, 2026-11-29):
-analysis `new_roads`, key `new_road_m`, its hash in `basis`; one new migration copies its rows,
-then drops the table (`docs/data-model.md#migrations`: a drop is a P6 decision, copy then drop in
-one migration). A TestFlight tester can install an older build after the drop:
-that build must not read a missing table as a failure of the journal (to check when planned).
+Primary key `(trip_id, analysis, key)`, `WITHOUT ROWID`. Rules for every analysis:
 
-|---|---|---|
-| `trip_id` | TEXT PK | → `trips(id)` ON DELETE CASCADE, `WITHOUT ROWID` |
-| `day_duration_s`, `night_duration_s` | REAL NOT NULL | elapsed seconds of the trimmed drive in daylight and after dark (D1); they sum to the trimmed elapsed duration |
-| `day_distance_m`, `night_distance_m` | REAL NOT NULL | GPS distance, the same total as `trips.distance_m` (a healed gap counts at the time it spans) |
-| `rules_version` | INTEGER NOT NULL | `DayNightSplit.rulesVersion`; older is computed again |
+- **Only a few SI numbers per drive.** An analysis with lists, blobs or text values (`trip_passages`,
+  `trip_gaps`, `trip_weather`'s sky and rain) keeps a table of its own.
+- **`analysis` and `key` are names that are data** (iOS invariant 8): never renamed without a
+  migration; a key carries its unit, as a column name does.
+- **An analysis writes all its keys in one transaction, a zero included.** No row for an analysis
+  reads as not computed (unknown, hidden), never as 0; a zero left out would read as unknown and be
+  computed again on every run.
+- Never synced or backed up; a write never sets `ck_pending`, `revision` or `updated_at` on `trips`.
 
-Computed **in the derive that already decodes the track** (`SummaryRefresh`, on completion, trim,
-join, split and arrival from iCloud), in the transaction that writes the derived summary, so no
-second decode and no extra trigger to remember; a sweep selects `rules_version < current` for drives
-derived before the table or under older rules (200 per transaction, off the main actor). Never
-synced or backed up, never sets `ck_pending`, `revision` or `updated_at` on `trips`. The elevation
-comes from `SunPosition` (no second solar model), sampled per fix; a fix pair across the threshold
-is split by interpolating the crossing time.
+**`day_night`** (D1), keys:
+
+| Key | Notes |
+|---|---|
+| `day_duration_s`, `night_duration_s` | elapsed seconds of the trimmed drive in daylight and after dark; they sum to the trimmed elapsed duration |
+| `day_distance_m`, `night_distance_m` | GPS distance, the same total as `trips.distance_m` (a healed gap counts at the time it spans) |
+
+`rules_version` is `DayNightSplit.rulesVersion`; no `basis` (the derive below runs on every input
+change). Computed **in the derive that already decodes the track** (`SummaryRefresh`, on completion,
+trim, join, split and arrival from iCloud), in the transaction that writes the derived summary, so no
+second decode and no extra trigger to remember; a sweep selects the drives with no `day_night` rows
+at the current version, for drives derived before the table or under older rules (200 per
+transaction, off the main actor). The elevation comes from `SunPosition` (no second solar model),
+sampled per fix; a fix pair across the threshold is split by interpolating the crossing time.
+
+**`new_roads` moves in (owner, 2026-11-29):** key `new_road_m`, `NewRoads.rulesVersion`, its hash in
+`basis`; `NewRoadCounter` and its reads (`details(for:)`, `newRoadM(matching:)`, `newRoadHistory()`)
+read and write `trip_figures`, so one mechanism stores and invalidates every derived figure.
+
+- **No copy.** The figures are derived, never synced or backed up, and the whole history counts in
+  under a second (`NewRoadsPerformanceTests`): the first run on the new build counts every drive into
+  the new table; until it finishes the figure is hidden, as for any drive not counted yet.
+- **`trip_new_roads` is not dropped in `v3`.** An older TestFlight build installed over the new one
+  still reads it: `details(for:)` (`GRDBJourneyRepository+Places.swift`) joins it in the read behind
+  the whole Journeys page, so a missing table fails the page, not only the figure. The new build
+  stops writing it; the table stays, small and harmless (an older build finds its figures out of
+  date and counts them again). A later migration drops it (P6) once no tester runs a build that reads
+  it, before the App Store 1.0 build at the latest.
 
 #### `v4_tag_rules` — `tag_rules` (independent, its own iCloud record `TagRule`, `.carodo`; with Slice 3)
 
@@ -179,11 +198,11 @@ record carrying `dismissed_at`). A rule's row never sets `ck_pending`; a dismiss
 | `tag_rules.tag_id` | `tags` | `referencing`: the tag's delete tombstones its rules |
 | `tag_rules.vehicle_id` | `vehicles` | `referencing`: kept; a missing car makes the rule match nothing, and the rule list says so |
 | `trip_tags.rule_id` | `tag_rules` | `referencing`: a deleted rule leaves its rows; a sweep drops a rule's undismissed rows when the rule goes |
-| `trip_day_night.trip_id` | `trips` | `derived` (FK CASCADE) |
+| `trip_figures.trip_id` | `trips` | `derived` (FK CASCADE); `trip_new_roads` stays classified until its drop |
 
 `DataOwnershipTests` reads `*trip_id` / `*vehicle_id` columns only; `tag_id` and `rule_id` are new
 kinds of reference, so a test classifies them in the same change (owner `tags` in
-`DataOwnership.Owner`; `tagRules` with Slice 3). `eraseOrder` adds `trip_day_night` and `trip_tags` before `trips`, then
+`DataOwnership.Owner`; `tagRules` with Slice 3). `eraseOrder` adds `trip_figures` and `trip_tags` before `trips`, then
 `tag_rules`, `tags`.
 
 ### Privacy, backup and sync
@@ -225,7 +244,8 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 3. **Slice 3 — Rules (`v4_tag_rules`):** Add Rule screen (tag, car / CarPlay, driver, distance,
    fact), evaluation after a drive's derive and after its enrichments settle, "Apply to existing
    drives", dismissals; `TagRule` record.
-4. **Slice 4 — Driving Log (`v3_day_night`):** `DayNightSplit` in `SummaryRefresh`, the sweep, the
+4. **Slice 4 — Driving Log (`v3_trip_figures`):** `trip_figures`, `new_roads` moved into it,
+   `DayNightSplit` in `SummaryRefresh`, the sweep, the
    filtered summary (drives, GPS distance, total / daylight / after-dark time) and CSV export.
    Slices 3 and 4 are independent; the migration numbers follow the order they merge.
    User story (learner drivers, first markets US and Australia): "I tag my practice drives, filter
@@ -249,7 +269,9 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 - A drive from 17:30 to 18:40 local across sunset gives `day_duration_s + night_duration_s` equal to
   its trimmed elapsed duration and a split at the sun's crossing, tested in two time zones and
   across a DST change; computing it decodes the track once, in the derive.
-- `trip_day_night` writes never touch `trips`.
+- `trip_figures` writes never touch `trips`.
+- After `v3_trip_figures`, every drive's new road is counted again into `trip_figures` with the same
+  figures as before; an older build opened on the upgraded database still loads the Journeys page.
 - No tag or rule name in a Feed payload, analytics or `tracking_events` (P5).
 - The recording path (`LocationSource → RouteRecorder → DriveSessionManager`) is unchanged; tagging,
   rules and the split run after a drive completes.
@@ -260,7 +282,7 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 |---|---|---|
 | **D1** | **What "after dark" means for the Driving Log.** (a) the sun below the sunrise/sunset horizon (`SunPosition`, already used by the badges); (b) civil twilight (−6°), as some learner logbooks count it; (c) a fixed local clock window (18:00–05:00 or 21:00–04:00). | **(a)**, one rule worldwide on the device; no preset per region (no regional rules, owner, 2026-11-29). The Feed's Night Drive stays 21:00–04:00. |
 | **D2** | **Rule-applied tags: synced or derived?** (a) derived, each device applies the synced rules, only hand-added tags and dismissals sync; (b) every applied tag synced. | **(a)**: a rule applied to hundreds of drives sends nothing, and the result cannot drift from the rules. |
-| **D3** | **Migrations by slice:** `v2_trip_tags` (`tags`, `trip_tags`) now; `trip_day_night` and `tag_rules` each with its slice; or all five tables in one `v2` now. | **By slice.** Migrations freeze when they reach `main`; the rule conditions are the least settled and should freeze last. Each later migration is additive. |
+| **D3** | **Migrations by slice:** `v2_trip_tags` (`tags`, `trip_tags`) now; `trip_figures` and `tag_rules` each with its slice; or all five tables in one `v2` now. | **By slice.** Migrations freeze when they reach `main`; the rule conditions are the least settled and should freeze last. Each later migration is additive. |
 | **D4** | **Start/end place in a rule.** A trip stores no place id; matching needs each trip's end (and start) inside a place's radius, re-evaluated when a place moves or its radius changes, and an index on the start. In Rule v1, or later? | **Later.** Rule v1: car / CarPlay, driver, distance, built-in fact. |
 | **D5** | **Driving Log export:** CSV only; place names in it or not; PDF later. | **CSV first, without place names** (the trip's own name and times only); no PDF (owner, 2026-11-29). |
 | **D6** | **Branching:** a worktree from `main`; each migration merges with its finished slice; never install a build with a new migration on a primary iPhone without a `.carodo` backup first. | **Approve.** |
@@ -280,5 +302,5 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 - **Not addressed here, open for later:** the track decodes that repeat today
   (`DriveFactReader.loop` on each badge count, `RouteProvinceSource` after a relaunch) could become
   derived rows computed in the same derive; a separate plan if measured worth it.
-- **Assumptions:** tens of tags and rules per person; `trip_tags` and `trip_day_night` grow
-  linearly with drives (thousands of rows).
+- **Assumptions:** tens of tags and rules per person; `trip_tags` and `trip_figures` grow
+  linearly with drives (a few rows per drive per analysis: thousands to tens of thousands).
