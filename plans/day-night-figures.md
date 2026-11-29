@@ -1,6 +1,6 @@
 # Day and night figures (`trip_figures`, analysis `day_night`)
 
-Status: **approved (owner, 2026-11-29): N1–N5 as recommended.** The data half of Slice 4 of
+Status: **done (carodo-ios `9f51eaea`, 2026-11-29)**, approved N1–N5. Pulled database: 39 drives split, four keys each, durations and distances sum to `elapsed_duration_s` and `distance_m`, new roads unchanged; 2,000 synthetic drives ~0.25 s from nothing, ~13 ms with nothing stale (Debug, simulator). Open: an iPhone timing. The data half of Slice 4 of
 `trip-tags-and-driving-log.md`: each drive's time and distance in daylight and after dark, stored,
 so a filter or a period total never decodes a track. Nothing on screen changes in this slice; the
 Driving Log screen and the CSV export stay in Slice 4. No migration: `trip_figures` exists
