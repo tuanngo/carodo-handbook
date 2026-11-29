@@ -100,7 +100,9 @@ tagging never re-sends a track (each trip push sends its `CKAsset`) and never re
 in WAL. An older build that edits the trip cannot drop its tags, because they are not in its
 payload.
 
-#### `v3_trip_figures` — `trip_figures` (derived from a trip, local only; with Slice 4)
+#### `v3_trip_figures` — `trip_figures` (derived from a trip, local only; **built early**, `trip-figures.md`)
+
+**Built 2026-11-29 (carodo-ios `3a187fcf`) with `new_roads` only, `trip_new_roads` dropped without a copy (one or two testers). Slice 4 adds the `day_night` analysis and needs no migration.** The text below is the design it followed.
 
 **One general table of a drive's derived figures (owner, 2026-11-29)**, created with its first
 analysis, the day/night split; not on `trips` (a sweep would rewrite the wide row with its `route`
@@ -244,7 +246,7 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 3. **Slice 3 — Rules (`v4_tag_rules`):** Add Rule screen (tag, car / CarPlay, driver, distance,
    fact), evaluation after a drive's derive and after its enrichments settle, "Apply to existing
    drives", dismissals; `TagRule` record.
-4. **Slice 4 — Driving Log (`v3_trip_figures`):** `trip_figures`, `new_roads` moved into it,
+4. **Slice 4 — Driving Log (no migration; `trip_figures` exists):** the `day_night` analysis,
    `DayNightSplit` in `SummaryRefresh`, the sweep, the
    filtered summary (drives, GPS distance, total / daylight / after-dark time) and CSV export.
    Slices 3 and 4 are independent; the migration numbers follow the order they merge.

@@ -1,6 +1,6 @@
 # Trip figures: one table for a drive's derived figures
 
-Status: **approved (owner, 2026-11-29): F1–F3** (schema, P6: a new table and a drop). Direction set by
+Status: **done (carodo-ios `3a187fcf`, 2026-11-29)**, approved by the owner F1–F3 (schema, P6). Pulled database (37 drives): every figure counted again equals the dropped one. Device pass open: install over build 3, Journeys shows the same new-road figures. Direction set by
 the owner 2026-11-29 (`trip-tags-and-driving-log.md`, `v3_trip_figures`); built early, before
 Slice 4, because TestFlight has one or two testers (owner, 2026-11-29).
 
