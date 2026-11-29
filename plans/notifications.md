@@ -89,7 +89,7 @@ interface Notification {
 
 /** One source per kind family: reads what happened since a cursor, in bounded pages (C10). */
 interface NotificationSource {
-  name: string;               // `feed_report`: its jobs are `notify.<source>.<channel>`
+  name: string;               // `feed_report`: its job is `notify.<source>`, a cursor per channel inside it
   collect(env: Env, cursor: string | null, now: number): Promise<{ notifications: Notification[]; cursor: string | null }>;
 }
 
@@ -122,10 +122,13 @@ Review: task reports ENV=production
 - **Why not in the request** (`waitUntil`, as linkto's founder signal): a provider outage, timeout
   or bad token would silently lose the notification, and the request would hold a subrequest it does not
   need. The report request stays exactly as it is: it never knows a channel exists.
-- **Job `notify.feed_report.<channel>`** on `FEED_CRON` (every quarter hour), one job per channel so
-  each keeps its own cursor in `job_states.cursor` (the last `reports.created_at` it delivered) and
-  one channel failing never holds back or repeats the other. The lease already upserts the
-  `job_states` row: **no D1 migration**.
+- **Job `notify.feed_report`** on `FEED_CRON` (every quarter hour), one job per source sending to
+  every configured channel; each channel keeps its own cursor (the last `(created_at, id)` it
+  delivered) as JSON in the job's `job_states.cursor`. Channels in step read one page; a channel
+  behind reads from its own cursor, so one failing never holds back or repeats the other. The lease
+  upserts the `job_states` row and returns the cursor: **no D1 migration**. As built (carodo-app
+  `945da9a`, `0533c59`, `abda56e`): reports younger than `SETTLE_MS` (1 min) wait for the next run,
+  and every run's `job_runs` row and lease release are written in one batch per invocation.
 - The run reads open reports with `created_at > cursor` through `reports_on_open` (C1; the partial
   index's `resolved_at IS NULL` is a literal, C5), capped at 200 rows per run (C10), grouped in
   memory by actor and reason; items hidden since the cursor are counted from those rows' items
@@ -134,7 +137,7 @@ Review: task reports ENV=production
   `E_EMAIL_SENDING_NOT_READY`, Telegram 429/5xx) leaves it, and the next quarter sends the larger
   digest. A permanent refusal (bad token, `E_RECIPIENT_NOT_ALLOWED`, `E_SENDER_NOT_VERIFIED`) also
   leaves it and logs `notification.failed` with `permanent: true`, so a fix sends what was missed.
-- **Overdue reminder** (`feed_report_overdue`): job `notify.feed_report_overdue.<channel>` on `HOURLY_CRON`; open
+- **Overdue reminder** (`feed_report_overdue`): job `notify.feed_report_overdue` on `HOURLY_CRON`; open
   reports older than `OVERDUE_AFTER_MS` (20 h) and not yet reminded (`cursor` = the newest
   `created_at` reminded), so each report is reminded once.
 - **A channel not configured** is skipped without a line (a default writes nothing, C13); a
