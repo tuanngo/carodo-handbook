@@ -1,7 +1,7 @@
 # System notifications: the first kind, a new Feed report reaches the operator (TD-8)
 
-Status: **approved (owner, 2026-11-29): D1–D7 as recommended.** Build in carodo-app; section 8 is later. Repository: `carodo-app`
-(`apps/api`). Closes TD-8 before the first App Store submission.
+Status: **built and deployed (carodo-app `945da9a`, `0533c59`, `abda56e`, 2026-11-29); TD-8 closed by the owner.** D1–D7 as
+approved. The first delivery waits for a report (technical-debt PV-58). Section 8 is later. Repository: `carodo-app` (`apps/api`).
 
 ## Brief
 
