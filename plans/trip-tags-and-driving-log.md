@@ -103,6 +103,28 @@ payload.
 #### `v3_day_night` — `trip_day_night` (derived from a trip, local only; with Slice 4)
 
 | Column | Type | Notes |
+**Deferred (owner, 2026-11-29):** Slice 4 may wait; not on `trips` (a sweep would rewrite the wide
+row with its `route` blob in WAL). Owner's direction: rather than one more table per analysis, one
+general table of a drive's derived figures, sketched below and decided when Slice 4 is planned. The
+day/night split would be its first analysis, with no table of its own:
+
+| Column | Type | Notes |
+|---|---|---|
+| `trip_id` | TEXT | → `trips(id)` ON DELETE CASCADE |
+| `analysis` | TEXT | persisted id of the analysis (`day_night`): its rows are computed, versioned and replaced together |
+| `key` | TEXT | persisted figure name carrying its unit (`day_duration_s`, `night_distance_m`) |
+| `value` | REAL NOT NULL | SI |
+| `rules_version` | INTEGER NOT NULL | the analysis's version; older rows are computed again |
+| `basis` | INTEGER | optional: the 64-bit fingerprint of the inputs the figures were computed from (exact as INTEGER, not REAL); a changed input is computed again |
+
+Primary key `(trip_id, analysis, key)`, `WITHOUT ROWID`; no rows for an analysis reads as unknown.
+For an analysis whose output is a few numbers; one with lists, blobs or text values
+(`trip_passages`, `trip_gaps`, `trip_weather`'s sky and rain) keeps a table of its own. **`trip_new_roads` moves into it** (owner, 2026-11-29):
+analysis `new_roads`, key `new_road_m`, its hash in `basis`; one new migration copies its rows,
+then drops the table (`docs/data-model.md#migrations`: a drop is a P6 decision, copy then drop in
+one migration). A TestFlight tester can install an older build after the drop:
+that build must not read a missing table as a failure of the journal (to check when planned).
+
 |---|---|---|
 | `trip_id` | TEXT PK | → `trips(id)` ON DELETE CASCADE, `WITHOUT ROWID` |
 | `day_duration_s`, `night_duration_s` | REAL NOT NULL | elapsed seconds of the trimmed drive in daylight and after dark (D1); they sum to the trimmed elapsed duration |
@@ -206,8 +228,12 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 4. **Slice 4 — Driving Log (`v3_day_night`):** `DayNightSplit` in `SummaryRefresh`, the sweep, the
    filtered summary (drives, GPS distance, total / daylight / after-dark time) and CSV export.
    Slices 3 and 4 are independent; the migration numbers follow the order they merge.
-5. **Later, separate plan — Learner logbook:** supervisor, transmission, odometer entered by hand,
-   regional goals.
+   User story (learner drivers, first markets US and Australia): "I tag my practice drives, filter
+   by the tag, and see my total and after-dark hours; I export them as CSV to copy into my official
+   log." Carodo keeps a record of the practice and certifies nothing: no goals, no regional rules,
+   no supervisor, no signature, no PDF (owner, 2026-11-29; the learner logbook slice is dropped).
+   Copy says it does not replace an official logbook. Goals or a PDF come back only if real users
+   ask, each as a later additive migration.
 
 ## 3. Acceptance criteria
 
@@ -232,11 +258,11 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **D1** | **What "after dark" means for the Driving Log.** (a) the sun below the sunrise/sunset horizon (`SunPosition`, already used by the badges); (b) civil twilight (−6°), as some learner logbooks count it; (c) a fixed local clock window (18:00–05:00 or 21:00–04:00). | **(a)**, one rule worldwide on the device; a preset per region only when the learner logbook (Slice 5) needs one. The Feed's Night Drive stays 21:00–04:00. |
+| **D1** | **What "after dark" means for the Driving Log.** (a) the sun below the sunrise/sunset horizon (`SunPosition`, already used by the badges); (b) civil twilight (−6°), as some learner logbooks count it; (c) a fixed local clock window (18:00–05:00 or 21:00–04:00). | **(a)**, one rule worldwide on the device; no preset per region (no regional rules, owner, 2026-11-29). The Feed's Night Drive stays 21:00–04:00. |
 | **D2** | **Rule-applied tags: synced or derived?** (a) derived, each device applies the synced rules, only hand-added tags and dismissals sync; (b) every applied tag synced. | **(a)**: a rule applied to hundreds of drives sends nothing, and the result cannot drift from the rules. |
 | **D3** | **Migrations by slice:** `v2_trip_tags` (`tags`, `trip_tags`) now; `trip_day_night` and `tag_rules` each with its slice; or all five tables in one `v2` now. | **By slice.** Migrations freeze when they reach `main`; the rule conditions are the least settled and should freeze last. Each later migration is additive. |
 | **D4** | **Start/end place in a rule.** A trip stores no place id; matching needs each trip's end (and start) inside a place's radius, re-evaluated when a place moves or its radius changes, and an index on the start. In Rule v1, or later? | **Later.** Rule v1: car / CarPlay, driver, distance, built-in fact. |
-| **D5** | **Driving Log export:** CSV only; place names in it or not; PDF later. | **CSV first, without place names** (the trip's own name and times only); PDF with the learner logbook. |
+| **D5** | **Driving Log export:** CSV only; place names in it or not; PDF later. | **CSV first, without place names** (the trip's own name and times only); no PDF (owner, 2026-11-29). |
 | **D6** | **Branching:** a worktree from `main`; each migration merges with its finished slice; never install a build with a new migration on a primary iPhone without a `.carodo` backup first. | **Approve.** |
 | **D7** | **Same tag name made on two devices offline:** merge into the older tag (its drives moved), or keep both and let the person merge. | **Merge into the older** (automatic, tested with out-of-order batches). |
 | **D8** | **A built-in fact still pending** (weather not looked up, road not matched yet) when filtering: leave the drive out and show "N drives still being checked", or treat it as "no". | **Leave out and say so** ("Unknown is not zero"). |
@@ -244,7 +270,8 @@ row in `docs/copy-and-localization.md`, and `DayNightSplit` in code (no `night` 
 ## 5. Non-goals and assumptions
 
 - **Non-goals:** a change to the Feed API; tags shared publicly; replacing `JourneyAnalytics`;
-  inferring an odometer from GPS distance (P2); official logbook submission.
+  inferring an odometer from GPS distance (P2); official logbook submission or a certified record;
+  practice goals, regional rules and a PDF report (owner, 2026-11-29).
 - **Places keep their role, not tags** (2026-11-28): a place already has a fixed `role` (Home, Work,
   School, Family, Other) and its point of interest's category, and a trip keeps no link to a place
   (derived when read). Where places meet tags is a rule condition "starts or ends at a place" (D4,
