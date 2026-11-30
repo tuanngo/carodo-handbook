@@ -254,3 +254,73 @@ them. Audit before merge: right failure lines (open, delete), a drive going live
 and heading put back, the card's actions as small bordered capsules like the fuel log's Add. Debt
 left: TD-77 (journal and timeline symbols), TD-78 (keyboard over the pin);
 device check PV-41.
+
+## Step 3a plan: edit a place inline in the full sheet (2026-11-30, approved and built: carodo-ios `b3027d14`; device check pending)
+
+Mockups: the "Editing a place from its card" row of the Map place canvas (D1–D5, private
+artifact). Follows carodo-ios `93509b03` (the card's rename sheet removed: it changed the card's
+height on the way in and out) and `6b22afb9` (the card's kind follows Apple's category).
+
+**Owner decisions (2026-11-30).**
+- The header is the same at every height: **…** leading, **✕** trailing, the name centred under
+  them in large type, `symbol Kind · Area` under it. One action a side; a glass group only when one
+  side holds two actions. ✕ stays trailing: the card is a non-modal sheet over a usable map.
+- No Edit button on the header, compact or full: **…** holds **Edit** (first), **Make Private**,
+  **Delete Place**. Make Private and Delete are step 3b; in 3a the menu holds Edit only.
+- Edit raises the sheet to full and turns it into a task: **✕ leading cancels, ✓ trailing saves**,
+  the title "Edit Place". While editing, the visits and Details are hidden and the sheet cannot be
+  dragged down or closed by a tap on the map.
+- No "Sight" type.
+
+**Correction to the chat (2026-11-30).** Saving any change to a detected place, a name alone
+included, saves it as the person's own (`source = added`, role Other, same id and visits): this is
+what `PlaceEditorModel(existing:)` does today (`isPromotion`). It costs nothing in Auto Mode: a
+public Other is never watched (`PlaceRegion.isWatchable`). The plan keeps that rule; "a renamed
+detected place stays detected" was wrong.
+
+**The form (D4).**
+- **Name**: `PlaceNameRows` (a small label over a large value, focused when editing opens), the
+  shown name in the field (`Place.shownName`), empty shows it as the placeholder.
+- **Type**: a menu row, Home · Work · School · Family · Other; Other reads with Apple's category
+  when known ("Other · Café"). A role defaults Private as in the editor today (`role.didSet`); the
+  Private switch itself is not in this form (3b).
+- **Nearby**: the editor's nearby chips/rows (`loadNearbySuggestions`, its rules unchanged: one
+  search when editing opens, only while the type is Other, a typed name never replaced).
+- Not in the form: radius, centre (no pin: a start, a stop or an end is where the GPS put it),
+  Private, Delete.
+- ✓ saves through `PlaceEditorModel.save()`; then, as before, the card reads its page again, the
+  markers reload, the journal re-titles. A failed save keeps the form open with the failure line.
+  ✕ drops the draft. A drive going live ends the edit without saving.
+
+**Files.**
+- `Features/Map/Views/PlaceCard.swift`: the new header (… / ✕ / centred title), the editing state
+  (`PlaceEditorModel?`), hides visits and Details while editing.
+- `Features/Map/Views/PlaceSheet.swift` (`PlaceSheetScroll`): a full-height editing mode beside
+  the New Place card's compact one (`isEditing` today collapses the sheet): locked at full, no drag
+  to dismiss.
+- `Features/Map/Views/PlaceEditingHeader.swift`: reused for ✕ / "Edit Place" / ✓.
+- `Features/Places/Views/PlaceNameRows.swift` + a small Type row (Places feature), handed to the
+  Map through `App/AppDestination.swift` as today (the Map never names a Places view).
+- `Resources/Localization/Map.xcstrings`, `Places.xcstrings`: "More", "Edit", "Edit Place",
+  "Type", English and Vietnamese.
+- `docs/specs/navigation.md` and `docs/specs/places.md` (A place's card on the Map): the header,
+  the … menu, editing in the full sheet.
+
+**Tests.** `PlaceEditorModel`: a detected place renamed saves as added/Other with its id; a role
+picked saves that role and its private default; the Other category label. LocalizationTests for
+the new strings.
+
+**Evidence.** Simulator screenshots: compact and full headers, the … menu, the form (Light, Dark,
+xxxLarge, Vietnamese), the keyboard up over the form. Device: the sheet does not jump entering or
+leaving the edit (the reason the rename sheet was removed).
+
+**One commit:** `feat(map): edit a place inline from its card`.
+
+**Revised after the owner's first look (2026-11-30), as built.** One card, two modes, not a form
+replacing the card: Edit turns the same card (held full) into its editing mode, ✕ where … was, ✓
+where ✕ was, and the name becomes its field where the title stood (a small label over the value in
+the title's size, tap to edit, no pencil, no field ground, a placeholder while empty). **Only the
+name** is edited on the card: no Type row, no nearby chips (they stay in the place editor). The
+visits stay, dimmed; Details hide. Back from an edit, the card keeps the height it had (it came back
+full) and no longer rides up on the leaving keyboard before dropping (a bounce the owner saw).
+Commit: `feat(map): edit a place's name in place on its card`.
