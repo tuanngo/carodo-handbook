@@ -324,3 +324,17 @@ name** is edited on the card: no Type row, no nearby chips (they stay in the pla
 visits stay, dimmed; Details hide. Back from an edit, the card keeps the height it had (it came back
 full) and no longer rides up on the leaving keyboard before dropping (a bounce the owner saw).
 Commit: `feat(map): edit a place's name in place on its card`.
+
+## Step 3b: Private and Delete in the card's … (2026-11-30, approved and built: carodo-ios `748e6d65` on `feat/place-card-3b`; device check pending)
+
+**Owner decisions (2026-11-30).** Delete Place for a saved place only (a detected one deleted is
+detected again on the next drive there). Private from the card sets the circle to 100 m. There is
+only Private (the cut on shares): never "Make Public"; the menu holds one Private switch, on or off,
+with the line "Hide route starts and ends near this place."
+
+**As built.** … holds Edit, the Private switch (absent for a private area with no role) and Delete
+Place (saved places). Private saves at once through `PlaceEditorModel.savePrivate` (a detected place
+is promoted, private, its offset drawn); a lock follows the card's kind line. Delete asks first
+(existing strings), then the card closes, the markers reload, the journal re-titles. No new strings,
+no schema change. Simulator: Light English, Dark Vietnamese xxxLarge (menu, lock, delete). Not seen
+on the simulator: a detected place made private (the sample data has none; unit-tested).
