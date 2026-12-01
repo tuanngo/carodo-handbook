@@ -1,6 +1,7 @@
 # Integrations: messages read through Shortcuts (tolls first)
 
-Status: **S1 built** on `feat/integrations` (carodo-ios `61fa6d83`, worktree
+Status: **S1, S2 built** on `feat/integrations`; handoff in §7b (S3, empty state, Set Up with
+ready-made shortcuts, FAQ). Earlier: **S1 built** on `feat/integrations` (carodo-ios `61fa6d83`, worktree
 `carodo-ws/carodo-ios-integrations`, not merged): Process Messages, `v4_received_messages`, Settings →
 Integrations (Set Up with VETC, ePass; Activity). No parser yet. Next: S0 on the owner's iPhone (the
 automation reaching Carodo, locked, without asking), real VETC notifications, then S2.
@@ -257,6 +258,80 @@ first (e.g. a salted hash kept on the device only); until then the rule is per p
 - **S5 (later) — Screenshot/paste import** (Vision on device), same parsers and matching.
 - **S6 (later) — A receipt's car: link rule per source (§5.9).**
 - **S7 (later) — Transaction trigger** for fuel and parking (Apple Pay).
+
+## 7b. Handoff (2026-12-02): what is left
+
+State: `feat/integrations` in `carodo-ws/carodo-ios-integrations` (carodo-ios `61fa6d83`, `ed6d48c5`,
+`c4e9509b`, `2b6ab01f`, merge of `main` `b9bbb98e`; not merged to `main`, not pushed). Installed on the
+owner's iPhone 2026-12-02 (its database has run `v4_received_messages`). S0 on the road pending.
+
+### H1. S3: matching (not started)
+
+1. `status` gains `matched` and `no_passage` (stored raw values; data-model.md row).
+2. `MessageMatcher` (pure, `Configuration`: window ±10 min when the message has a time, −60…+5 min
+   when approximate): a charge → the toll `Passage` of the drive running at `charged_at`
+   (`trip_passages_on_kind_at`), station by name (folded; for a section `A - B`, the exit `B`),
+   exactly one candidate or none. A test on both sides of each window edge.
+3. When matched, one transaction: `received_messages.trip_id/vehicle_id/expense_id` set and a
+   `vehicle_logs` row (`expense`, category `toll`, `trip_id`, `occurred_at` = the passage's time, the
+   drive's car). Never twice (`expense_id`); the receipt's delete removes its expense.
+4. No passage but inside a drive: the expense is **suggested** on that drive (the existing
+   `declined_trip_id` flow). No drive at all: `no_passage`, Activity says a drive may be missing.
+5. Matching runs at intake and again when a drive completes (a charge can arrive before its
+   passage is stored: enrichment runs after the drive ends).
+6. Journey Detail: the station's line shows the fee from the drive's toll expense (works after an
+   iCloud restore: read from `vehicle_logs`, not from `received_messages`).
+7. Activity: Match to a drive (drives around its time, then their toll stations) and Unmatch.
+8. Docs: integrations.md, data-model.md (statuses), journey-detail.md (the fee), garage.md (the
+   toll expense's origin).
+
+### H2. Empty state of Received Messages
+
+Today: `ContentUnavailableView` "No Messages Yet / Messages your automations hand to Carodo appear
+here." Wanted: says what will appear and leads to the fix. Proposal: title "No toll charges yet",
+body "Set up a toll app's notifications and each charge appears here after your next toll
+station.", a button **Set Up** pushing `AppRoute.integrationsSetUp` (only where
+`MessageRecipe.available()` is not empty). Light/Dark, xxxLarge, Vietnamese screenshots.
+
+### H3. Set Up: ready-made shortcuts, as Auto Mode's CarPlay one
+
+Model: `AutomationStepsView` (`Features/Drive/Views/AutoModeSheet.swift`) and
+`Configuration.carPlayAutomationURL`: on iOS 27 a shared shortcut **carries its automation** and
+installs it switched off; one tap installs, the person turns it on; manual steps behind a link.
+
+- Three rows, each opening a fitted sheet like `AutomationStepsView`:
+  - **VETC**: link to the shared **"Carodo VETC"** shortcut: automation *When I get a notification
+    from VETC*, filter *Message contains "Tru phi qua"*, Run Immediately → Dictionary
+    `{channel: notification, sender, subject, body}` → Text → **Process Messages**.
+  - **ePass**: the same for ePass, once its wording (and filter words) is known; until then the row
+    shows "Coming soon" or is left out (owner's call).
+  - **Other apps (general)**: the shared **"Carodo Messages"** shortcut with no automation: takes
+    Shortcut Input, builds the dictionary, runs Process Messages. The person attaches it to their
+    own automation (an SMS, an email, another app's notification).
+- `Configuration.vetcAutomationURL`, `ePassAutomationURL`, `messagesShortcutURL`, nil until set;
+  `MessageRecipe` reads them. The sheet: intro, two quick steps (Add · turn it on), **Add** primary
+  button, "Set it up by hand" link to the manual steps (today's footer text).
+- **Owner, on an iPhone with iOS 27, once each:** Shortcuts → new shortcut → add the automation at
+  the top (Notification · VETC · filter) → the actions above → name it → Share → Copy iCloud Link;
+  send the three links. They call `app.carodo.ios.ProcessMessagesIntent`: a test pins the intent's
+  type name and bundle id, as `StartDriveIntentTests` does.
+- Per provider status: "Ready" once a message from that provider arrived (`count(provider:)`).
+
+### H4. FAQ, one short group at the foot of Set Up
+
+A `FAQTopic.integrations` group in `FAQCatalog`, shown at the foot of Set Up with `FAQQuestionRow`
+(as Drive diagnostics shows `FAQCatalog.diagnostics`) and in the FAQ page. Four entries, two lines
+each:
+1. Why does Carodo need a shortcut? iOS lets no app read another app's notifications; your
+   automation hands them over.
+2. What does Carodo keep? The station, time and fee; never the message, your balance, account or
+   plate; on this iPhone only.
+3. Nothing arrives? Turn the automation on, Run Immediately, the toll app's notifications allowed;
+   run it once by hand.
+4. Does a charge start a drive? No: it may arrive late or be for another car on your account.
+
+The Set Up page then keeps only the rows and the intro; today's long footers move into the sheets
+and the FAQ.
 
 ## 8. Decisions for the owner
 
