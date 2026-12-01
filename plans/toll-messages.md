@@ -1,7 +1,9 @@
 # Integrations: messages read through Shortcuts (tolls first)
 
-Status: **plan approved (owner, 2026-12-01: §8 Q3–Q6); awaiting the iOS 27 spike (S0) and real
-VETC notifications before S1. No code.**
+Status: **S1 built** on `feat/integrations` (carodo-ios `61fa6d83`, worktree
+`carodo-ws/carodo-ios-integrations`, not merged): Process Messages, `v4_received_messages`, Settings →
+Integrations (Set Up with VETC, ePass; Activity). No parser yet. Next: S0 on the owner's iPhone (the
+automation reaching Carodo, locked, without asking), real VETC notifications, then S2.
 
 ## 1. Intent (owner, 2026-12-01)
 
