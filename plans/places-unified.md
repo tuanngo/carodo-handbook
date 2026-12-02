@@ -317,3 +317,50 @@ handover):
   script, otherwise the diff rewrites the whole file.
 - A feature never names the Places view: it reaches it through `PlaceSheetMaker` or an
   `AppDestination` builder.
+
+## New Place, a name only (owner, 2026-12-02; for approval)
+
+**Decision.** New Place on the Map is a pin dropped where the person is, or wants to come back
+to: it asks for a **name only**. No Type, no Private, no radius on screen; the place is saved as
+Other, public, at the default size, and everything else is changed afterwards on its sheet (… →
+Type, Private). Then the radius pass (handoff item 4): only a place Auto Mode watches
+(`PlaceRegion.isWatchable`: a role other than Other, or private) shows and edits a radius.
+
+**Audit** (carodo-ios `main` at `146d6de4`): `NewPlaceCard` hosts `PlaceEditorPanel(showsRadius:
+false)` under `PlaceEditingHeader` (✕ · New Place · ✓, title centred); the panel has Type (menu),
+Name + nearby chips (`PlaceNameRows`), Private (switch + note) and the 19-places note; the Map
+draws `PlaceEditPin` with its circle, `PlaceRadiusRuler` (`MapAtlasView`) and `PlaceEditHint`.
+The model starts the Map's place at `Place.mapRadiusM` (75 m), `PlaceStartRadius` sizes it from a
+picked chip's category.
+
+**Step N1 — `feat(places): a new place on the Map asks for its name only`**
+- Card: the place sheet's editing state. ✕ leading, ✓ trailing (as the sheet when editing); under
+  them the title (`PlaceDetailTitle` style: the name as typed, "New Place" dimmed while empty;
+  the area under it), then `PlaceDetailNameEditor` (Name, field, hairline, nearby chips), reused
+  as is. `PlaceEditingHeader` and the Map's use of `PlaceEditorPanel` go.
+- Map: the pin alone (no circle), no ruler; the hint "Move the map to put the pin on the place"
+  stays.
+- Saved as: role Other, public; radius `PlaceStartRadius` from a picked chip, else 75 m; same
+  POI within 300 m still saves into that row; after ✓ the place's sheet opens (as today).
+- Unchanged: Settings → Private Places' editor (type, ruler, quick adds), its own pass (item 5).
+- Removed only if nothing else uses them: `PlaceEditingHeader`, `showsRadius`, the Map's ruler
+  overlay and its scale state, strings only New Place used.
+- Spec: `docs/specs/places.md` (Saving a place from the Map; A place's radius).
+- Tests: the Map's editor saves Other, public, 75 m; a picked chip's size; a picked chip that is a
+  live place's POI saves into it. Simulator evidence: Light, Dark, xxxLarge, Vietnamese, with chips
+  (`-carodo.debugSamplePlaces YES`). Device: the keyboard over the card, the pin while panning.
+- **"Other" is never shown** (owner, 2026-12-02): it is the stored value of a place with no
+  role. A place shows Apple's category when it has one, else no kind (the line under its name is
+  its area only); an unnamed place falls back to its address, then its area, never "Other". In
+  … → Type, the last item reads Apple's category with its symbol ("☕ Café"), else "None"
+  ("Không").
+- **The name field is the title** (owner, 2026-12-02): New Place has no separate title and no
+  "Name" label; the field, at the title's size, heads the card ("New Place" as its prompt).
+- **Apple's place card for a nearby place** (owner, 2026-12-02): a tap on a chip still picks
+  it; once one is picked, "Info ⓘ" beside its category opens Apple's own place card
+  (`mapItemDetailSheet`), asked by its id through an adapter in `Core/MapLookup`, only on the
+  tap. The saved place's sheet may offer it later (not in this change).
+- **New Place committed** (carodo-ios `3fbe4879`, owner approved 2026-12-02). Device check still
+  required: the keyboard over the card, the pin while panning, Apple's card over the floating
+  card. Left open: an unnamed Other saved before still reads "Other" in a drive's title
+  (`Place.label`).
