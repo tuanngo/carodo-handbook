@@ -422,3 +422,28 @@ The full rest does not follow the finger through the rests (it slides and spring
   the iPhone: taps, drag and tab switch right. **Back to the place committed** (`62b16cff`): the
   system sheet comes back every time; on the Map it comes back only sometimes (TD-112, later).
   Open: the figures fall to two by two at the default text size in Vietnamese ("4 ngày, 13 giờ").
+
+## Handoff: polish the place sheet's summary (2026-12-02)
+
+**State.** carodo-ios `main` at `a3a0dfa4`, not pushed: New Place name only (`3fbe4879`), sheet
+taps (`d2f33af5`), back to the place (`62b16cff`, Map side flaky: TD-112, later), drive map taken
+down under the place sheet (`a3a0dfa4`). Lint, warnings and 3393 tests pass. Owner checked taps,
+drag and tab switch on the iPhone.
+
+**The summary** is what the place sheet shows under its title at the card and the middle: the
+`symbol Kind · Area` line, the visit figures (`PlaceVisitFigures`: Latest · Visits · First · Usual
+stay) and the latest stay's line or the latest visits.
+
+**Open, for the owner to choose first:**
+1. **Figures at the default text size in Vietnamese** fall to two by two ("4 ngày, 13 giờ" is too
+   wide for one row), so the card grows a line and the grid's columns read unaligned. Options:
+   (a) three figures in the row, Usual stay as a line of text under it; (b) a shorter stay format
+   ("4 ng 13 g") so one row fits; (c) keep two by two, aligned (Grid columns, dividers).
+2. What the card needs at a glance vs what the middle adds (the card today: title, figures, the
+   latest stay's line; the middle: + the three latest visits and "All N ›").
+3. The empty place (no visit): figures as dashes and "No drive ended here yet": one line instead?
+
+**Where:** `DesignSystem/Components/PlaceVisitFigures.swift`, `Features/Places/Views/PlaceDetailVisits.swift`,
+`PlaceDetailTitle.swift`, `Core/Formatting` (`PlaceVisitFormat.stay`); spec `docs/specs/places.md`
+(A place's sheet: Visits). Simulator: `-carodo.sampleData YES -carodo.debugFootprint allPrivate`
+(Home, 72 visits), `axe tap --label "Nhà"`, a tap on the card steps it up.
