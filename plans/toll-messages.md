@@ -399,8 +399,10 @@ CarPlay sheet uses it, not re-screenshotted), `ProcessMessagesIntentTests`, Sett
 2. ~~H2, H4~~ built 2026-12-02, uncommitted with the Set Up work: Activity's empty state "No Payments
    Yet" with Set Up (over the List: a NavigationLink in a List draws as a row); `FAQTopic.payments`,
    four entries, at the foot of Set Up and in the FAQ only where `MessageRecipe.available()`.
-3. S3d plate learning (ADR 0023): HMAC key in Keychain (`KeychainItem` `.thisDevice`), links role
-   `vehicle_plate`, learnt when a charge is placed on a car by hand; VETCParser reads the plate in memory only.
+3. ~~S3d~~ built, carodo-ios `54e45780` (owner, 2026-12-02: D1 `received_messages.vehicle_hash`
+   in v4, D2 a plate's car takes a charge no drive of it passed; one generic `PlateReader`, not in
+   VETCParser; a plate counts only after a vehicle word, so a bank reference never replaces it;
+   a drive with no car takes the plate's car). Device check: a real VETC plate read, then learnt on a hand placing.
 4. Device checks: matching on real drives (owner resets the app first), the model's Vietnamese and
    background run, the Garage's new Parking tile (not screenshotted).
 5. Open risk: VETC's station names vs OSM (e.g. "Km133+770"): real messages wanted for aliases.
