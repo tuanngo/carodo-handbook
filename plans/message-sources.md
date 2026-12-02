@@ -1,7 +1,7 @@
 # Message sources: filter words, a source catalog, more sources
 
-Status (2026-12-03): owner approved the order. Phase 1 shipped (carodo-ios `2da79a88`); phases 2
-and 3 not started. Insurance is deferred.
+Status (2026-12-03): owner approved the order. Phase 1 shipped (carodo-ios `2da79a88`), phase 2
+shipped (`581a8c06`); phase 3 waits for real messages from ePass and banks. Insurance is deferred.
 
 ## Phase 1 — Filter words (shipped)
 
@@ -19,7 +19,7 @@ Device check still required: the shortcut's automation with filter words set, in
 Deferred by the owner: "Only my cars" (drop charges whose plate hash is no garage car's; shown only
 once a plate is linked, otherwise every charge would be dropped before the first is learnt).
 
-## Phase 2 — One source catalog (no behaviour change)
+## Phase 2 — One source catalog (shipped)
 
 Today "which source" (`MessageRecipe`) and "how it is read" (`VETCParser`, named after one app) are
 apart. Replace both with a bundled catalog, edited by no one but Carodo:
@@ -38,6 +38,11 @@ struct MessageSource {
 Flow: filter words → source (sender + words) → format reads the transaction → kind: the source's
 only kind, else `MessageRules` then the model, both limited to `source.kinds`. VETC becomes one
 catalog entry; `VETCParserTests` must pass unchanged.
+
+Built as planned: `MessageSource` (catalog, `MessageSource.all`), `MessageFormat` (regexes as
+`@Sendable` closures returning `Regex<AnyRegexOutput>`, so the literals stay compile-checked),
+`MessageSourceParser` (one parser for every source with a format). ePass is in the catalog with no
+format, so it is not offered. Spec: carodo-ios `docs/specs/integrations.md#sources`.
 
 ## Phase 3 — More sources
 
