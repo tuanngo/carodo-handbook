@@ -1,7 +1,8 @@
 # Message sources: filter words, a source catalog, more sources
 
 Status (2026-12-03): owner approved the order. Phase 1 shipped (carodo-ios `2da79a88`), phase 2
-shipped (`581a8c06`); phase 3 waits for real messages from ePass and banks. Insurance is deferred.
+shipped (`581a8c06`), and a generic debit reader behind filter words (`f410422e`); phase 3 waits
+for real messages from ePass and banks. Insurance is deferred.
 
 ## Phase 1 — Filter words (shipped)
 
@@ -46,5 +47,8 @@ format, so it is not offered. Spec: carodo-ios `docs/specs/integrations.md#sourc
 
 ## Phase 3 — More sources
 
-ePass and banks once their real wording is known; each a catalog entry. A new kind such as
+ePass and banks once their real wording is known; each a catalog entry. Until then, with a filter
+word set, `FilteredPaymentParser` reads any app's debit (amount and time, no place, the kind left to
+the rules); its patterns were written on synthetic messages and need real samples to tune.
+Still open: the Shortcuts automation with filter words, run in the background on a device. A new kind such as
 `insurance` adds a stored raw value and an expense kind: a product decision first (owner, deferred).
