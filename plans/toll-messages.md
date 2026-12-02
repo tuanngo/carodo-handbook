@@ -265,7 +265,7 @@ State: `feat/integrations` in `carodo-ws/carodo-ios-integrations` (carodo-ios `6
 `c4e9509b`, `2b6ab01f`, merge of `main` `b9bbb98e`; not merged to `main`, not pushed). Installed on the
 owner's iPhone 2026-12-02 (its database has run `v4_received_messages`). S0 on the road pending.
 
-### H1. S3: matching (not started)
+### H1. S3: matching (S3a built 2026-12-02, carodo-ios `16cf01a5`: steps 1–5 and 8's integrations/data-model parts; S3b (step 6) built, uncommitted on `feat/integrations`, waiting for an iPhone check; approved 2026-12-02, order S3a matching + expense → S3b fee on Journey Detail → S3c match by hand → H2 → H4)
 
 1. `status` gains `matched` and `no_passage` (stored raw values; data-model.md row).
 2. `MessageMatcher` (pure, `Configuration`: window ±10 min when the message has a time, −60…+5 min
@@ -275,8 +275,11 @@ owner's iPhone 2026-12-02 (its database has run `v4_received_messages`). S0 on t
 3. When matched, one transaction: `received_messages.trip_id/vehicle_id/expense_id` set and a
    `vehicle_logs` row (`expense`, category `toll`, `trip_id`, `occurred_at` = the passage's time, the
    drive's car). Never twice (`expense_id`); the receipt's delete removes its expense.
-4. No passage but inside a drive: the expense is **suggested** on that drive (the existing
-   `declined_trip_id` flow). No drive at all: `no_passage`, Activity says a drive may be missing.
+4. No passage matched: **no expense** (owner, 2026-12-02: a charge for another car on a shared
+   account must never land in this car's log); the receipt is `no_passage` and waits in Activity
+   for a match by hand (7). Inside a drive whose stations are known: a station not detected; no
+   drive at all: a drive may be missing. A drive still recording or not road-matched yet: stays
+   `read` until it is.
 5. Matching runs at intake and again when a drive completes (a charge can arrive before its
    passage is stored: enrichment runs after the drive ends).
 6. Journey Detail: the station's line shows the fee from the drive's toll expense (works after an
@@ -332,6 +335,75 @@ each:
 
 The Set Up page then keeps only the rows and the intro; today's long footers move into the sheets
 and the FAQ.
+
+## 7c. Concept realigned (owner, 2026-12-02): one shortcut, any source, classified on the device
+
+- **One shared shortcut** ("Carodo Messages"): it only builds `{channel, sender, subject, body}` and
+  runs Process Messages. What differs per source is the person's automation (which app, SMS or
+  email) and its trigger words. A person who builds their own shortcut decides for themselves.
+- **Tiers:** (1) a source parser (VETC, ePass, a bank, a wallet) reads a *transaction* (amount,
+  currency, time, merchant or description); (2) a rules classifier, per region pack, names its kind
+  (toll, fuel, parking, wash, service/repair, warranty…); (3) **Apple's on-device model**
+  (Foundation Models), when available, classifies what the rules could not, with a confidence.
+  Then one handler per kind (toll: the passage match built in S3).
+- **Not recognised by tier 1: dropped. Nothing stored, nothing counted** (owner). `unreadable` stays
+  only for a known source whose wording changed.
+- **Trigger words** per source and language, folded (case, accents): the automation's filter is a
+  coarse gate only; the classifier decides.
+- Decided (owner, 2026-12-02): a model's kind is only a suggestion the person confirms; a
+  transaction no tier names is dropped; `classified_by` + `confidence` go into `v4` (edited in
+  place: only the owner's iPhone ran it, the owner resets it); fuel becomes an amount-only fill-up;
+  warranty is `service`. Built, uncommitted on `feat/integrations` (tiers, rules, the model, kinds,
+  Paid for picker, `parking` expense category). Open: one shared shortcut in Set Up (H3 reworked),
+  bank parsers (real samples first), the model on a device (Vietnamese, in the background).
+
+## 7d. Handoff (2026-12-02, 10:15)
+
+Branch `feat/integrations` (worktree `carodo-ws/carodo-ios-integrations`), not merged, not pushed.
+Committed today: `16cf01a5` S3a matching, `b3f26dd5` ADR 0023 (plate/VIN as keyed hash),
+`dec68985` S3b fee on the station line + S3c placing by hand, `0569f0c5` three tiers (parser,
+rules, on-device model suggestion; kinds toll/fuel/parking/wash/service; `v4` edited in place with
+`classified_by`, `confidence`: the owner resets his iPhone app before installing).
+
+**Uncommitted, waiting for the owner's look:** Set Up with one shared shortcut ("Carodo Messages",
+`Configuration.messagesShortcutURL` nil until the owner sends the iCloud link), `SourceAutomationSheet`
+per source (5 steps, Copy the Words), only sources with a parser (VETC), Received per source
+(`ReceivedMessageRepository.providers()`), `NumberedSteps` extracted to DesignSystem (Auto Mode's
+CarPlay sheet uses it, not re-screenshotted), `ProcessMessagesIntentTests`, Settings row renamed
+"Payment Notifications" / "Thông báo thanh toán" (owner). 3445 tests pass, lint and warnings clean.
+
+**Next:**
+1. The shared shortcut: the owner's synced "VETC" shortcut (visible on the Mac, `shortcuts list`)
+   becomes "Carodo Messages": Dictionary {sender, subject, body} from Shortcut Input → Text →
+   Process Messages; no trigger inside; the VETC automation runs it (filter "Tru phi qua", Run
+   Immediately). Its iCloud link goes into `messagesShortcutURL`; then commit.
+1b. **Decided (owner, 2026-12-02, option C):** the shared shortcut carries a VETC notification
+   automation (installs off, like CarPlay); more apps are ticked in that automation or cloned per
+   app, both work; no filter words, the parser decides; a message that is no payment leaves **no
+   row** (`not_charge` and its 30-day window removed; `unreadable` kept: a charge missed). Built,
+   uncommitted. A signed `Carodo Messages.shortcut` built from the CarPlay one's format waits for the
+   owner's iPhone test; its iCloud link is the final `messagesShortcutURL`.
+1c. **Approved (owner, 2026-12-02):** Set Up's **Try a Message**: paste (PasteButton) or type a
+   notification, read by the real tiers with nothing stored, then **Add This Charge** (stored and
+   matched like the shortcut's; older messages can be added by hand). Built with the branch audit's
+   fixes (double placing, a failed unmatch now said, step numbers read by VoiceOver), uncommitted.
+   A pasted message shows its source's name (`MessageRecipe.appName(of:)`). The keyboard's Read
+   above the keys did not answer an AXe tap on the Simulator: check by hand on the iPhone.
+1d. **Decided (owner, 2026-12-02):** Set Up is one button (the shortcut, which carries the VETC
+   automation), Try a Message and the FAQ (+ "How do I add another app?"). The per-app list, its
+   steps sheet (`SourceAutomationSheet`), `providers()` and `MessageRecipe.Trigger` removed.
+1e. **Committed** carodo-ios `73681809` (feat/integrations, unpushed): Set Up, Try a Message, option C,
+   H2, H4, audit fixes. Shared shortcuts (owner, 2026-12-02): Vietnam
+   `aff0b280ac1a4c7aae63037913643de5` (VETC), elsewhere `8368e6883a394830b2275bac580b7e14` (Messages,
+   a sample). Outside Vietnam Settings still hides Set Up (no parser there): the SMS link waits for one.
+2. ~~H2, H4~~ built 2026-12-02, uncommitted with the Set Up work: Activity's empty state "No Payments
+   Yet" with Set Up (over the List: a NavigationLink in a List draws as a row); `FAQTopic.payments`,
+   four entries, at the foot of Set Up and in the FAQ only where `MessageRecipe.available()`.
+3. S3d plate learning (ADR 0023): HMAC key in Keychain (`KeychainItem` `.thisDevice`), links role
+   `vehicle_plate`, learnt when a charge is placed on a car by hand; VETCParser reads the plate in memory only.
+4. Device checks: matching on real drives (owner resets the app first), the model's Vietnamese and
+   background run, the Garage's new Parking tile (not screenshotted).
+5. Open risk: VETC's station names vs OSM (e.g. "Km133+770"): real messages wanted for aliases.
 
 ## 8. Decisions for the owner
 
