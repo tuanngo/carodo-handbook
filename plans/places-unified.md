@@ -417,3 +417,8 @@ The full rest does not follow the finger through the rests (it slides and spring
   (card → middle → full; card → full without visits), the grabber's tap at full.
 - Evidence: simulator screenshots of each rest (Light, Dark, xxxLarge, Vietnamese). **Device check
   required**: tap vs drag on the card, a drag from full to the middle, CPU at rest at each height.
+- **Sheet taps committed** (carodo-ios `d2f33af5`): a tap steps the Map's place sheet up, the
+  grabber's tap, full follows the finger, figures without the sideways scroll. Owner checked on
+  the iPhone: taps, drag and tab switch right. **Back to the place committed** (`62b16cff`): the
+  system sheet comes back every time; on the Map it comes back only sometimes (TD-112, later).
+  Open: the figures fall to two by two at the default text size in Vietnamese ("4 ngày, 13 giờ").
