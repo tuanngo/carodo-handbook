@@ -364,3 +364,56 @@ picked chip's category.
   required: the keyboard over the card, the pin while panning, Apple's card over the floating
   card. Left open: an unnamed Other saved before still reads "Other" in a drive's title
   (`Place.label`).
+
+## The Map's place sheet: a tap steps up (owner, 2026-12-02; for approval)
+
+**Why.** `PlaceSheetScroll` (Map tab only; the system sheet elsewhere) is custom on purpose: a glass
+card floating over the live map and above the floating bar, which a system sheet cannot be. What is
+hard is the drag sharing a touch with what can be tapped; the fix so far was the drag winning on
+the compact card (2026-11-30, a drag down opened a visit). The owner's direction: keep the custom
+sheet and the drag, add taps, and take touches that compete out of the sheet.
+
+**Audit** (carodo-ios `main` at `3fbe4879`): three hosts, `PlaceCard` (rests: card, middle with
+visits, full), `PlaceGroupSheet` (card, full), `NewPlaceCard` (locked while editing).
+
+| Rest | What a finger can do there today | Competes with the drag |
+|---|---|---|
+| Card | … (menu), the figures row scrolls sideways, the grabber (36×5, its row 19 pt) | the figures' sideways scroll; anything else is text |
+| Middle | …, figures (sideways), "All N ›", 3 visit rows (each **leaves the Map** for the drive) | figures; a row under a finger that meant to drag |
+| Full | ✕, Edit, …, figures (sideways), every visit (rows leave the Map), the content scrolls | figures; a drag down at the top vs the scroll |
+| Group card | ✕, rows (pick a place: stays on the Map) | none that leaves the Map |
+| New Place | ✕, ✓, name field, chips scroll sideways, Info | locked: no drag |
+
+The full rest does not follow the finger through the rests (it slides and springs back,
+`dragOffset`), unlike the card and the middle (`SheetDrag`).
+
+**Rules.**
+1. **A tap steps up.** On the card, a tap anywhere that is not a button opens one rest higher:
+   the middle when the place has visits, else full. On the middle, a tap on the head (title,
+   figures; not the list) opens full. "All N ›" opens full directly. A button always wins over the
+   sheet's tap (it is the inner control).
+2. **The grabber's tap**: one rest up; at full, down to the middle (or the card). Its hit area is
+   the whole top strip (44 pt), not the capsule's 19 pt row.
+3. **One drag for every rest**: from full the sheet follows the finger down through the middle as
+   it does up from the card; a light tick (`sensoryFeedback`) when it settles at another rest.
+   Swipe down on the card still closes it.
+4. **Nothing in the sheet scrolls sideways except where choosing is the point**: the figures row
+   no longer scrolls (all four fit in one row; at large text sizes two by two, `ViewThatFits`).
+   New Place's chips keep scrolling (the card is locked: no drag to compete).
+5. **What leaves the Map is only ever a row with a chevron** (a visit), never the sheet's own
+   tap area: the middle's list sits under its "Latest" heading, apart from the head a tap expands.
+   The card (no rows) leaves the Map by nothing but … actions.
+6. VoiceOver: the card and the middle's head get the action "Show more" (`accessibilityAction`),
+   as the grabber's adjustable action does today.
+
+**Step S1 — `feat(map): the place sheet steps up on a tap`** (one commit: rules 1–6)
+- `PlaceSheetScroll`: an `onTapGesture` on the content while not full (`stepUp()`), the grabber's
+  tap and 44 pt strip, full following the finger (`dragHeight` through `restHeights` from the
+  top, `dragOffset` kept only for the card sliding away), the settle tick.
+- `PlaceDetailVisits`: the head's tap area at the middle; `PlaceVisitFigures` without the
+  sideways scroll (`scrollsWithMargin` removed if nothing else uses it).
+- Spec: `docs/specs/places.md` (A place's sheet), `navigation.md` (Places on the Map).
+- Tests: `SheetDrag` settle from full (down one rest, down past it, back up), the step-up order
+  (card → middle → full; card → full without visits), the grabber's tap at full.
+- Evidence: simulator screenshots of each rest (Light, Dark, xxxLarge, Vietnamese). **Device check
+  required**: tap vs drag on the card, a drag from full to the middle, CPU at rest at each height.
