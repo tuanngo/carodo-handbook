@@ -217,6 +217,11 @@ every frame keeping MapKit drawing: the owner chose D1 (b). A2 (b): `MapSheetEdg
 the map once it has not moved for 100 ms (a sheet appearing or closing at once), and the logo
 moves there in one step (a glide on a spring redrew the map for 0.4 s as the sheet landed, and
 the owner felt it as a stutter; without it the stutter was gone, 2026-12-02); `docs/specs/navigation.md` says so.
+Then, so a drag down reads as the logo appearing rather than jumping, a resting sheet that starts
+to move signals once (`onLift`) and the logo drops under the lowest card in one step until the
+sheet rests: one more margin change per drag, which the owner did not feel (2026-12-02, carodo-ios
+`caf3e244`; the path that held the logo for a sheet coming down from full went with it, as it no
+longer ran).
 
 Then, cooled and unplugged between runs, back to back, Release, wired (Wi-Fi off on the iPhone:
 plugged in, it had connected over the network, and those traces saved nothing), 60 s each with one
