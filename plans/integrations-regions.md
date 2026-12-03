@@ -1,7 +1,6 @@
 # Integrations in any region: learnt and configured, not shipped per country
 
-Status (2026-12-03): slices 1 to 4 shipped (carodo-ios `2c2e6040`, `fe26c893`, `dabc99d2`, `992bb885`, unpushed; slice 4's copy is a draft the owner rewrites after trying it). Next: slice 5's audit
-and plan, then the owner's approval, then code (`AGENT_WORKFLOW.md`). Owner's direction:
+Status (2026-12-03): slices 1 to 5 shipped (carodo-ios `2c2e6040`, `fe26c893`, `dabc99d2`, `992bb885`, `42b883da`, unpushed; the copy of slices 4 and 5 is a draft the owner rewrites after trying it). Next: the device checks, then what the owner picks. Owner's direction:
 Integrations should work in other countries the way filter words already do, **by what the
 person configures and what Carodo learns from them**, not by a data pack Carodo ships for each
 country.
@@ -282,7 +281,47 @@ Read first: carodo-ios `docs/message-pipeline.md`, `docs/specs/integrations.md`,
      English and Vietnamese for the owner to rewrite.
    - No schema, API, entitlement or dependency change.
 
-5. **Noise learnt.** "Not a payment" on a received charge keeps a `noise` word for that sender.
+5. **Shipped (`42b883da`). Noise learnt.** Taught in Test a Message, not on a received charge (owner, 2026-12-03); a taught word wins over "money moved" (owner, 2026-12-03).
+   **Audit (2026-12-03, carodo-ios `992bb885`):**
+   - **A received charge cannot teach a word:** `received_messages` keeps no message text, only
+     the sender, the place written (`placeText`), the amount and what was read. The word that says
+     "not a payment" (a promotion, a cashback, a code) is gone by the time the person sees the row.
+   - **Neither field left is a sound noise word:**
+     - the sender (an app's name, an SMS sender) also sends the real debits: "not a payment for
+       this sender" would drop every later charge from the same bank;
+     - the place ("PLX", a station) is the signal a real charge is kept by: as noise it would drop
+       the next fuel charge.
+   - **Where the text still is:** Test a Message. A message read wrongly as a charge reaches
+     `MessageTryModel.Outcome.read`, and the slice 4 lesson sheet already turns a pasted message
+     into tappable words, keeps only the word, and previews the result.
+   - `MessageNoise` is shipped words in four lists; `topUps` wins over everything, `moved` ("da
+     tru", "debited") overrides codes, promotions and notices. `NoiseStage()` is built without the
+     person's words (`MessagePipeline.standard`); `TaughtWords` has no noise.
+   - A wrong row is already removable: swipe → Delete in Payment Activity.
+
+   **Plan:**
+   - **Where:** taught in Test a Message, not on a received row. A message that was read offers
+     **Not a Payment? Teach Carodo** beside **Not Right?**. The received row keeps its Delete; no
+     new action there (it has nothing to learn from).
+   - **Role:** `FilterWord.Role.noise` (stored raw value `noise`), taught like `debit`: the tapped
+     word, letters only, at least 3, folded, at most 100 (`FilterWordsDocument.taughtPerRole`);
+     never a car signal (`marksCar` stays `car`/`plate`).
+   - **Rule:** a taught noise word drops the message like a top-up, before any "money moved" word
+     (the person said so for this wording).
+   - **Pipeline:** `TaughtWords.noise`; `MessageNoise.Configuration.taught`; `NoiseStage` takes it;
+     `MessagePipeline.standard(taught:)` and `messageIntake` pass `FilterWordsStore().words`, so
+     the next message applies it.
+   - **Sheet:** `MessageLessonModel` gets a goal: `.read` (slice 4's three steps) or `.ignore` (one
+     step: tap the word that says it is no payment). The preview for `.ignore` says whether Carodo
+     would still keep a charge from this message. Save through `FilterWordsStore.teach`.
+   - **Review:** Filter Words lists noise words with their role, removable.
+   - A charge already kept stays until the person deletes it (its text is gone; nothing to re-check).
+   - Tests: `MessageNoise` with a taught word (beats "money moved"; absent, nothing changes), the
+     lesson's noise word, the model's `.ignore` goal and preview, the document with `noise`
+     (an older build skips the word alone).
+   - Docs: `specs/integrations.md#teaching-carodo`, `message-pipeline.md` stage 2. Draft copy
+     (owner rewrites), screenshots (Light, Dark, xxxLarge, Vietnamese).
+   - No schema, API, entitlement or dependency change.
 
 ## Rules that hold
 
