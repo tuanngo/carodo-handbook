@@ -1,6 +1,6 @@
 # Integrations in any region: learnt and configured, not shipped per country
 
-Status (2026-12-03): slice 1 shipped (carodo-ios `2c2e6040`, unpushed). Next: slice 2's audit
+Status (2026-12-03): slices 1 and 2 shipped (carodo-ios `2c2e6040`, `fe26c893`, unpushed). Next: slice 3's audit
 and plan, then the owner's approval, then code (`AGENT_WORKFLOW.md`). Owner's direction:
 Integrations should work in other countries the way filter words already do, **by what the
 person configures and what Carodo learns from them**, not by a data pack Carodo ships for each
@@ -120,11 +120,63 @@ Read first: carodo-ios `docs/message-pipeline.md`, `docs/specs/integrations.md`,
      and `privacy.md` for the erase.
    - Nothing on screen changes. No schema, API, entitlement or dependency change.
 
-2. **Neutral reading.** `GenericPaymentReader` takes currency, separators, date order and time
+2. **Shipped (`fe26c893`). Neutral reading.** `GenericPaymentReader` takes currency, separators, date order and time
    zone from the iPhone's `Locale` (the currency can be set once in Set Up). Debit by a sign or
-   the person's `debit` words beside a short English list. The Vietnamese words become the
-   defaults chosen for Vietnam's region. The model's instructions are neutral. Synthetic US and
+   the person's `debit` words beside a short English list. The word lists stay English plus
+   Vietnamese in every region (owner, 2026-12-03). The model's instructions are neutral. Synthetic US and
    EU fixtures. Every Vietnam fixture still passes.
+
+   **Audit (2026-12-03, carodo-ios `2c2e6040`):**
+   - `GenericPaymentReader` (`debit@1`) is Vietnam's in every part:
+     - **Debit:** only a minus before the amount. Messages in English usually have no minus
+       ("You spent $12.50 at …", "Purchase of EUR 12,50").
+     - **Currency:** `VND|VNĐ|đ|d` after the amount, fixed `"VND"`. A symbol before the amount
+       ("$12.50") is never read.
+     - **Amount:** `Int(digits only)`, right for VND only. "$12.50" reads 1250 by chance; "$12"
+       reads 12 where the minor unit is 1200; "12,50 €" is unread. `Money.fractionDigits` and
+       `Money.defaultCurrency` already exist and are reused.
+     - **Time:** `dd/mm/yyyy` with `hh:mm`, the zone fixed to Asia/Ho_Chi_Minh. A US
+       `mm/dd/yyyy`, `dd.mm.yyyy`, `yyyy-mm-dd` and `h:mm PM` are unread or misread.
+     - **Payee:** only after "ND:" / "Nội dung:". English writes "at <payee>".
+   - `MessageNoise`, `MessageRules`, `contentNoise`: folded word lists, Vietnamese and English mixed.
+     They apply everywhere today and cost nothing elsewhere.
+   - The model's instructions say "often in Vietnamese without accents".
+   - `MessageReaders.all` is a static list holding `GenericPaymentReader()` with its default
+     configuration. Nothing from the iPhone's `Locale` reaches it.
+   - Skills: pure parsing on value types, no concurrency or SwiftUI change; swift-concurrency-pro
+     and swiftui-pro are run again on the diff in review.
+
+   **Plan:**
+   - `GenericPaymentReader.Configuration.init(locale:)`, built at the composition root
+     (`DependencyContainer.messageIntake`) from `Locale.current`; tests pass a locale.
+     - **Currency:** the iPhone's (`Money.defaultCurrency`) with its symbols (`$`, `€`, `₫`/`đ`
+       for VND), before or after the amount. Any ISO 4217 code written beside an amount is read
+       as that currency too (a Vietnamese debit on a phone set to another region).
+     - **Amount:** separators judged by the currency's `Money.fractionDigits`: the last separator
+       followed by exactly that many digits is the decimal mark, every other one groups. Whole
+       units scale to the minor unit. The amount is bounded (`VehicleLogEntry.maxAmount`), never
+       a trapping conversion.
+     - **Debit:** a minus before the amount, or a debit word near it ("spent", "purchase", "paid",
+       "debited", "charged", "payment of", and the Vietnamese ones). A credit word ("received",
+       "refund", "deposit", "cong", "nhan") or `+` makes it no payment. The person's `debit` words
+       come with slice 4, where they are taught.
+     - **Time:** day-first or month-first from the locale's short date pattern; `yyyy-mm-dd`
+       always; `/`, `.` or `-` between parts; 24-hour or `AM/PM`. A time written without a zone
+       is the iPhone's zone. An impossible day stays nil (the time received stands in), as today.
+     - **Payee:** after a content label ("ND:", "Nội dung:") or after "at" / "tai" up to the next
+       "on" / date / end of the sentence, cut as today.
+   - All word lists stay together in every region: English plus Vietnamese, folded (owner,
+     2026-12-03: a Vietnamese person with the iPhone set to another region still reads their
+     banks). Each stays in its stage's `Configuration`.
+   - `formatID` becomes `debit@2`: what it reads changed. Rows already stored keep `debit@1`.
+   - The model's instructions say "in any language, perhaps without accents".
+   - Tests: every Vietnamese case of `GenericPaymentReaderTests` unchanged and passing. Synthetic
+     US cases (`$12.50`, `$12`, `12/03/2026 2:28 PM`, "at SHELL 123") and EU cases (`-12,50 EUR`,
+     `1.234,56 €`, `03.12.2026 14:28`). Bounds: a huge amount and too many decimals are no payment.
+     A VND debit on a US locale.
+   - Docs: `docs/message-pipeline.md` (stage 4), `docs/specs/integrations.md` (reading any app).
+   - Not in this slice: the currency set by the person in Set Up (slice 3, with the screen).
+   - Nothing on screen changes. No schema, API, entitlement or dependency change.
 3. **Every region.** `MessageSource.available` gates on iOS 27+ only. Set Up outside a catalog
    region starts from pasting a message. The spec is updated.
 4. **Learnt format from one sample.** "Test a Message" shows what it read, with the words around
