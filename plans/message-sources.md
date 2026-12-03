@@ -1,6 +1,7 @@
 # Message sources: filter words, a source catalog, more sources
 
-Status (2026-12-03): owner approved the order. Phase 1 shipped (carodo-ios `2da79a88`), phase 2
+Status (2026-12-03): owner approved the order. **Pipeline v2 built** (2026-12-03, uncommitted, see
+below); phase 3 still waits for real messages. Earlier: Phase 1 shipped (carodo-ios `2da79a88`), phase 2
 shipped (`581a8c06`), and a generic debit reader behind filter words (`f410422e`); phase 3 waits
 for real messages from ePass and banks. Insurance is deferred.
 
@@ -52,3 +53,43 @@ word set, `FilteredPaymentParser` reads any app's debit (amount and time, no pla
 the rules); its patterns were written on synthetic messages and need real samples to tune.
 Still open: the Shortcuts automation with filter words, run in the background on a device. A new kind such as
 `insurance` adds a stored raw value and an expense kind: a product decision first (owner, deferred).
+
+## Pipeline v2 — any app, judged about a car (built 2026-12-03)
+
+Owner, 2026-12-03: Carodo depends on no app's notifications. Every payment has the same shape
+(amount with its unit, a time, words); read that first, then decide whether it is about a car
+(a garage plate, a filter word, a source that names its kind, one kind's words, a plate; the
+model only weakly), then the kind, then linking. A source's format only sharpens the reading.
+Weak or unsure: `suggested`, with a hint to add a filter word.
+
+Built in carodo-ios: `Core/Integrations/Pipeline/` (`MessagePipeline` of pluggable stages, each
+declaring the facts it needs and gives, the order checked at init; `@concurrent` run), the generic
+debit reader always on (`GenericPaymentReader`, `debit@1`, never an amount after a balance word),
+`MessageNoise`, two-key duplicate check (`MessageDeduplication`, 10 min window for untimed
+charges), the notification's `date` from the shortcut, `MessageDelivery` (Ready once a shortcut
+ran). `v4_received_messages` changed in place (owner approved; the owner's iPhone reinstalls):
+`notified_at`, `source` (was `provider`), `format_id`, `relevance`, `direction`,
+`status_changed_at`; the charge index on `(amount, charged_at)`. Docs: carodo-ios
+`docs/message-pipeline.md`.
+
+Ideas taken from studying other ledgers (owner, 2026-12-03), recorded as Carodo's rules: stages
+in a fixed order with a generic fallback after per-source formats; versioned formats; fixtures
+from real, anonymised wording; one-time codes ignored unless money moved; balance-aware amount
+picking; an exact and a near duplicate key; "exactly one, else nothing"; the automation's health
+from a last-delivery time; the notification's date bound in the shortcut. Not taken: storing the
+message text; a person-built format editor.
+
+Still open:
+- Real messages from ePass and two or three banks, anonymised, as fixtures; then their formats.
+- Device check: does iOS 27's notification trigger give the shortcut a Date? If so, add `date`
+  to the shared shortcut's dictionary.
+- Built (2026-12-03, owner): filter words are a signal, never a gate; a word may name a kind
+  ("PLX" → Fuel, `classified_by` person); Place Charge asks "Remember for Next Time?" after a kind
+  the person named (UI idea from studying another ledger, in Carodo's terms). `plx` in the fuel rules.
+- Built (2026-12-03, owner): longest filter word wins; the generic reader keeps the bank's content
+  cut down to the payee (≤ 40 characters, no number over three digits); "Remember and Update
+  Earlier"; the model held back while a drive records (`pending`, asked in the next on-screen
+  enrichment pass after the drive, deleted if not about a car or after 7 days).
+- Device check still required: a message during a recording drive stays hidden, then becomes a
+  suggestion after the drive with the app open; CPU and heat with the model off the drive.
+- Planned: "Add as filter word" on a suggested row; a warning when no message has arrived for days; refunds (`direction`).
