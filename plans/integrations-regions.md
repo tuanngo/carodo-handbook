@@ -1,6 +1,6 @@
 # Integrations in any region: learnt and configured, not shipped per country
 
-Status (2026-12-03): slices 1 and 2 shipped (carodo-ios `2c2e6040`, `fe26c893`, unpushed). Next: slice 3's audit
+Status (2026-12-03): slices 1 to 3 shipped (carodo-ios `2c2e6040`, `fe26c893`, `dabc99d2`, unpushed). Next: slice 4's audit
 and plan, then the owner's approval, then code (`AGENT_WORKFLOW.md`). Owner's direction:
 Integrations should work in other countries the way filter words already do, **by what the
 person configures and what Carodo learns from them**, not by a data pack Carodo ships for each
@@ -177,8 +177,52 @@ Read first: carodo-ios `docs/message-pipeline.md`, `docs/specs/integrations.md`,
    - Docs: `docs/message-pipeline.md` (stage 4), `docs/specs/integrations.md` (reading any app).
    - Not in this slice: the currency set by the person in Set Up (slice 3, with the screen).
    - Nothing on screen changes. No schema, API, entitlement or dependency change.
-3. **Every region.** `MessageSource.available` gates on iOS 27+ only. Set Up outside a catalog
+3. **Shipped (`dabc99d2`). Every region.** `MessageSource.available` gates on iOS 27+ only. Set Up outside a catalog
    region starts from pasting a message. The spec is updated.
+
+   **Audit (2026-12-03, carodo-ios `fe26c893`):**
+   - The gate `MessageSource.available()` (the iPhone's region has a catalog source with a format,
+     and iOS 27+) is read in four places: the Settings Integrations section
+     (`SettingsView`), Set Up from Received Messages' empty state (`AppDestination`, `canSetUp`),
+     the FAQ's Payment Notifications topic (`FAQCatalog.topics`, through `AppDestination`), and
+     its doc comment in `MessageActivityView`. Nothing else uses it.
+   - **Settings → Currency already exists** (`CurrencyPreference` in `AppState`: Automatic follows
+     the region, or a code from a short list). The reader takes the locale's currency instead and
+     ignores it. No new currency setting in Set Up: the existing one is reused.
+   - Copy written for Vietnam or no longer true:
+     - `filter.footer` "such as PLX or your plate": PLX is a Vietnamese brand.
+     - `paymentsAnotherApp.answer` "Carodo reads only payments from apps it knows": wrong since any
+       app's debit is read, in every region.
+     - The rest (Set Up steps, the privacy note, the other answers, the empty state) names no
+       country.
+   - The Set Up page already has Test a Message below Filter Words. A page reordered for regions
+     without a source is left out: the order is the same everywhere.
+   - Specs: `specs/settings.md` item 4 ("only in a region with recipes", "Toll Notifications"),
+     `specs/integrations.md#settings--integrations` (region `VN`).
+   - Skills: swiftui-pro for the two views touched (only their gate changes), run again on the diff.
+
+   **Plan:**
+   - `PaymentNotifications.isAvailable(hasNotificationTrigger:)` in `Core/Integrations`: iOS 27+
+     only. It replaces `MessageSource.available()` at the four places. `MessageSource.available`
+     and its region filter go; its tests move to the new type.
+   - The reader's currency is Settings → Currency (`currencyPreference.resolved(in: .current)`),
+     passed by `DependencyContainer.messageIntake` (`Configuration(locale:timeZone:currency:)`).
+     Automatic stays the locale's.
+   - Copy, English and Vietnamese:
+     - `filter.footer`: "Words that say a message is for your car, such as a fuel brand or your
+       plate. Messages without them are still read. Changes are saved automatically." /
+       "Những chữ cho biết tin nhắn là của xe bạn, như tên hãng xăng hay biển số. Tin không có
+       chúng vẫn được đọc. Thay đổi được lưu tự động."
+     - `paymentsAnotherApp.answer`: "… and choose one more. Carodo reads payments from any app and
+       keeps only those for your car." / "… rồi chọn thêm. Carodo đọc thanh toán từ mọi ứng dụng
+       và chỉ giữ những khoản cho xe của bạn."
+   - Specs: `settings.md` item 4 and `integrations.md#settings--integrations` say every region on
+     iOS 27+; the currency follows Settings → Currency.
+   - Tests: the gate (iOS 26 hidden, 27 shown, any region), the reader given a currency.
+   - Screenshots (a simulator of the session's own, region set to the US): Settings with
+     Integrations, Set Up with the new footer, the FAQ answer; Light and Dark, xxxLarge,
+     Vietnamese, on the iOS 27.2 runtime already installed.
+   - No schema, API, entitlement or dependency change.
 4. **Learnt format from one sample.** "Test a Message" shows what it read, with the words around
    it. The person corrects the amount, the payee or the money-out word once, and that is kept as
    a stored format for that sender: anchors and positions, no free regex, never the message's
