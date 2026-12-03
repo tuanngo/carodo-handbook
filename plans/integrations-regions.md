@@ -1,6 +1,6 @@
 # Integrations in any region: learnt and configured, not shipped per country
 
-Status (2026-12-03): the owner answered the questions (Decisions, below). Next: slice 1's audit
+Status (2026-12-03): slice 1 shipped (carodo-ios `2c2e6040`, unpushed). Next: slice 2's audit
 and plan, then the owner's approval, then code (`AGENT_WORKFLOW.md`). Owner's direction:
 Integrations should work in other countries the way filter words already do, **by what the
 person configures and what Carodo learns from them**, not by a data pack Carodo ships for each
@@ -81,9 +81,45 @@ Read first: carodo-ios `docs/message-pipeline.md`, `docs/specs/integrations.md`,
 
 ## Slices (each its own audit, plan and approval)
 
-1. **One document, words with a role.** `FilterWord.role` replaces `isPlate`. The item holds a
+1. **Shipped (`2c2e6040`). One document, words with a role.** `FilterWord.role` replaces `isPlate`. The item holds a
    document (`words`, room for `formats`), and the saved array and plain strings still decode.
    Damaged-input tests. No behaviour change on screen.
+   **Audit (2026-12-03, carodo-ios `6b6877c4`):**
+   - One Keychain item already: `FilterWordsStore`, account `message-filter-words`, a JSON array
+     of `FilterWord {text, kind?, isPlate}`. An older array of strings still decodes.
+   - Writers: `FilterWordsModel.save(_:)` writes back the whole list the screen holds.
+     `FilterWordsStore.remember` (from Place Charge) reads the list, changes it and writes it.
+     Reader: `DependencyContainer.messageIntake`, once per message.
+   - **Defect:** `words` returns `[]` for both "nothing kept" and "could not read" (a Keychain
+     failure or damaged bytes). `remember` then writes `[]` plus one word over a list it could not
+     read, and every earlier word is lost. With a document that also holds formats and words of
+     other roles, `FilterWordsModel.save` writing its own list would drop the rest too.
+   - **Gap:** Erase Data on This iPhone deletes the identifier hash key but not this item, and it
+     can hold a plate in readable form typed by the person.
+   - `isPlate` is used only through `plateKey` (`FilterWordsStage`, `FilterWords`,
+     `FilterWordsModel`) and in tests.
+
+   **Plan:**
+   - `FilterWord.Role` (`car`, `plate`; stored raw values, iOS invariant 8) replaces `isPlate`.
+     `kind` only for `car`. `noise` and `debit` are added by the slices that use them, never as
+     unused cases. A word decodes `role`, else `isPlate` (true → `plate`), else `car`. A word whose
+     role this build does not know is skipped, never the whole list.
+   - `FilterWordsDocument {version, words}`, written as an object; it reads the document, the old
+     array of words or the old array of strings.
+   - The store: `load() throws` tells absent (empty document) from failed (throws).
+     `update(_:)` loads, changes, writes, and never writes over what it could not read. `add`,
+     `remove` and `remember` go through it. `save([FilterWord])` goes. The pipeline's `words`
+     still falls back to none on failure: a signal less, never a wrong fact.
+   - `FilterWordsModel` adds and removes one word through the store, never writes back its whole
+     list.
+   - Erase Data on This iPhone deletes the item (owner's call).
+   - Tests (`FilterWordsStoreTests`): the document, the old array with `isPlate`, the old strings,
+     an unknown role skipped, damaged bytes make `load` throw and `update` leave the item as it
+     was. Existing tests move from `isPlate: true` to `role: .plate`.
+   - Docs: `docs/specs/integrations.md#filter-words` (the document, roles); `specs/settings.md`
+     and `privacy.md` for the erase.
+   - Nothing on screen changes. No schema, API, entitlement or dependency change.
+
 2. **Neutral reading.** `GenericPaymentReader` takes currency, separators, date order and time
    zone from the iPhone's `Locale` (the currency can be set once in Set Up). Debit by a sign or
    the person's `debit` words beside a short English list. The Vietnamese words become the
