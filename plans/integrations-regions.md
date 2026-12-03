@@ -1,6 +1,6 @@
 # Integrations in any region: learnt and configured, not shipped per country
 
-Status (2026-12-03): slices 1 to 3 shipped (carodo-ios `2c2e6040`, `fe26c893`, `dabc99d2`, unpushed). Next: slice 4's audit
+Status (2026-12-03): slices 1 to 4 shipped (carodo-ios `2c2e6040`, `fe26c893`, `dabc99d2`, `992bb885`, unpushed; slice 4's copy is a draft the owner rewrites after trying it). Next: slice 5's audit
 and plan, then the owner's approval, then code (`AGENT_WORKFLOW.md`). Owner's direction:
 Integrations should work in other countries the way filter words already do, **by what the
 person configures and what Carodo learns from them**, not by a data pack Carodo ships for each
@@ -223,10 +223,65 @@ Read first: carodo-ios `docs/message-pipeline.md`, `docs/specs/integrations.md`,
      Integrations, Set Up with the new footer, the FAQ answer; Light and Dark, xxxLarge,
      Vietnamese, on the iOS 27.2 runtime already installed.
    - No schema, API, entitlement or dependency change.
-4. **Learnt format from one sample.** "Test a Message" shows what it read, with the words around
+4. **Shipped (`992bb885`), as words with a role (owner, 2026-12-03). Learnt format from one sample.** "Test a Message" shows what it read, with the words around
    it. The person corrects the amount, the payee or the money-out word once, and that is kept as
    a stored format for that sender: anchors and positions, no free regex, never the message's
    text. It is read through `TransactionStage` like a catalog format.
+   **Audit (2026-12-03, carodo-ios `dabc99d2`):**
+   - **A per-sender format cannot be taught from Test a Message:** a pasted message has no
+     sender (`IncomingMessage.sender` is nil; only the shortcut's JSON carries one). Keyed by
+     sender, a lesson made in Set Up would never apply to the shortcut's messages, or the person
+     would have to name the app by hand.
+   - **What the generic reader misses is mostly words, not shapes** (`debit@2`): it already finds
+     an amount beside a currency, any separator, any day order and any zone. It misses three things
+     a person can point at:
+     - money out written in another language ("Abbuchung", "Lastschrift");
+     - an amount with no currency beside it ("Betrag: 12,50", "So tien 500.000");
+     - the payee after a label it does not know ("bei", "Empfänger:", "Merchant:").
+   - Those three fit slice 1's document as **roles of a word**, not a stored format:
+     `debit`, `amountLabel`, `payeeLabel`. A word is region-free, needs no sender, applies at once
+     to the shortcut's messages, and is bounded by design (no regex typed, no message text kept).
+     `MessageFormat` (regex closures) stays the catalog's, and nothing new is compiled from data.
+   - `MessageTryModel.Outcome.notRead` folds "no payment found" and "a payment, nothing says it is
+     about a car" into one. Teaching applies to the first; filter words already answer the second.
+     The pipeline returns only a row or nil (`MessagePipeline.run`), with no reason.
+   - `MessageTrySection` (200 lines) shows the outcome; a teaching flow is a view of its own
+     (AGENTS.md, Files and views).
+   - Skills: swiftui-pro and swift-concurrency-pro before the UI is written and again on its diff
+     (the flow keeps an `async` read and its generation check).
+
+   **Plan (the owner writes the final copy once the UI is in place, 2026-12-03):**
+   - **Roles:** `FilterWord.Role` gains `debit`, `amountLabel`, `payeeLabel` (stored raw values).
+     Folded, 1 to 3 words, letters only, at most 100 words per role (`FilterWordsDocument`
+     configuration: the Keychain item stays a few KB). Slice 5 adds `noise` the same way.
+   - **Reader:** `GenericPaymentReader.Configuration` takes the person's words beside its own:
+     `debit` joins `debitWords`; an amount right after an `amountLabel` is read without a currency,
+     in Settings → Currency; a payee is read after a `payeeLabel` like after "ND:". The composition
+     root passes them from `FilterWordsStore` (`messageIntake`, built per message, so a lesson
+     applies to the next one).
+   - **Why not read:** `MessagePipeline` returns the stage that dropped a message.
+     `MessageTryModel.Outcome` splits `notRead` into `noPayment` (offers **Teach Carodo**) and
+     `notAboutCar` (points to Filter Words). A row that was read also offers **Not Right?**.
+   - **Lesson, pure, in Core** (`MessageLesson`, tested): from the message's words and the word the
+     person tapped, the label it teaches: for the amount, the 1 to 3 words right before it (no
+     number, no currency); for the payee, the words right before where it starts; for money out,
+     the tapped word itself. A tap on a number for a label, or a label already known, teaches
+     nothing.
+   - **Teach sheet** (`MessageLessonSheet`, its own view and model): the message as tappable word
+     chips, three steps: the amount, where the payee starts, the word that says money left (each
+     skippable). Below, what Carodo would now read, recomputed after each tap. **Save** keeps the
+     words through `FilterWordsStore.update`. Nothing of the message is kept.
+   - **Review:** Filter Words lists the taught words under their role, removable like any word
+     (the chip shows the role). The car and plate words stay as today.
+   - Tests: the reader with each role (synthetic German and Vietnamese cases), `MessageLesson`
+     (a label of 1 to 3 words, a number tapped, a known label, the bounds), the outcome split, the
+     document with the new roles (a build without them skips them alone).
+   - Docs: `specs/integrations.md` (Test a Message, teaching, roles), `message-pipeline.md`
+     (stage 4 reads the person's words).
+   - Screenshots of the sheet and the outcome (Light, Dark, xxxLarge, Vietnamese), draft copy in
+     English and Vietnamese for the owner to rewrite.
+   - No schema, API, entitlement or dependency change.
+
 5. **Noise learnt.** "Not a payment" on a received charge keeps a `noise` word for that sender.
 
 ## Rules that hold
